@@ -128,7 +128,7 @@ export function EmptyIllustration({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 px-4 py-8 text-center">
-      <EnglaVoxMascot state="sneaky" size={132} motion="float" />
+      <EnglaVoxMascot state="sneaky" size={132} motion="none" />
       <p className="text-sm text-muted max-w-[280px]">{title}</p>
       {action}
     </div>

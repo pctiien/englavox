@@ -90,7 +90,7 @@ export default function DashboardPage() {
           <EnglaVoxMascot
             state="sneaky"
             size={150}
-            motion="float"
+            motion="none"
             className="pointer-events-none absolute -bottom-5 right-1 hidden sm:block"
           />
         </div>
@@ -107,7 +107,7 @@ export default function DashboardPage() {
             key={streakMascot}
             state={streakMascot}
             size={118}
-            motion="float"
+            motion="none"
             className="pointer-events-none absolute -bottom-4 right-0 hidden sm:block"
           />
         </div>

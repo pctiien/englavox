@@ -357,7 +357,7 @@ export default function FlashcardPage() {
             </div>
           ) : empty ? (
             <div className="flex flex-col items-center py-8 text-center">
-              <EnglaVoxMascot state="vocab_review" size={140} motion="float" />
+              <EnglaVoxMascot state="vocab_review" size={140} motion="none" />
               <h3 className="mt-2 text-lg font-extrabold text-ink">Chưa có từ nào để ôn</h3>
               <p className="mt-1 max-w-[320px] text-sm text-muted">
                 Lưu từ hoặc cụm từ từ kết quả chấm, hoặc thêm mới trong Sổ từ vựng — sau đó quay lại đây để ôn.
@@ -373,7 +373,7 @@ export default function FlashcardPage() {
             </div>
           ) : noSelection ? (
             <div className="flex flex-col items-center py-8 text-center">
-              <EnglaVoxMascot state="vocab_review" size={140} motion="float" />
+              <EnglaVoxMascot state="vocab_review" size={140} motion="none" />
               <h3 className="mt-2 text-lg font-extrabold text-ink">Chọn ít nhất một sổ để bắt đầu</h3>
               <p className="mt-1 max-w-[320px] text-sm text-muted">
                 Flashcard chỉ lấy từ trong các sổ được chọn. Bật một sổ ở trên, hoặc chọn tất cả.
@@ -388,7 +388,7 @@ export default function FlashcardPage() {
             </div>
           ) : finished ? (
             <div className="flex flex-col items-center py-8 text-center">
-              <EnglaVoxMascot state="victory" size={140} motion="pop" />
+              <EnglaVoxMascot state="victory" size={140} motion="none" />
               <h3 className="mt-2 text-lg font-extrabold text-ink">Bạn đã ôn xong hôm nay</h3>
               <p className="mt-1 max-w-[330px] text-sm text-muted">
                 Các từ đã thuộc sẽ quay lại sau 3–7 ngày. Bạn có thể ôn lại toàn bộ nếu muốn chắc hơn.
@@ -415,7 +415,7 @@ export default function FlashcardPage() {
               <EnglaVoxMascot
                 state="vocab_review"
                 size={132}
-                motion="float"
+                motion="none"
                 className="pointer-events-none absolute right-0 top-0 hidden md:block"
               />
               <div className="max-w-[72%]">
