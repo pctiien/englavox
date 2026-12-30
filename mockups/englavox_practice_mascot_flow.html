@@ -456,9 +456,9 @@
             <td>—</td>
           </tr>
           <tr>
-            <td><b>L · Lỗi gửi/chấm</b><br>(mạng, LLM...)</td>
-            <td>Giữ nguyên lựa chọn: mascot <code>determined</code> + pill, hoặc Forecast mở</td>
-            <td>Thẻ lỗi bên trái: “Chấm bài thất bại. Lượt chấm đã được hoàn.” Bấm micro → ghi lại.</td>
+            <td><b>L · Lỗi khi gửi / chấm</b><br>(mạng vs server)</td>
+            <td>Lỗi mạng/gửi bài: mascot <code>audio_error</code> + pill, tiêu đề “Kết nối chưa ổn”. Lỗi chấm phía server: mascot <code>determined</code> + pill (tiêu đề “Có lỗi khi chấm bài”). Forecast mở thì giữ nguyên.</td>
+            <td>Thẻ lỗi bên trái; lỗi chấm ghi “Chấm bài thất bại. Lượt chấm đã được hoàn.”, lỗi gửi ghi “Gửi bài thất bại. Vui lòng thử lại.” Bấm micro → ghi lại.</td>
             <td>Free. Đổi layer không làm mất thẻ lỗi.</td>
             <td>Được (đang idle).</td>
             <td>—</td>
@@ -674,7 +674,8 @@
   }
   function infoFor(s){
     if (s.error === "mic") return {state:"audio_error", tag:"Chưa nghe được bạn", cap:"Kiểm tra quyền micro hoặc kết nối rồi thử lại"};
-    if (s.error === "grade" || s.error === "submit") return {state:"determined", tag:"Có lỗi khi chấm bài", cap:"Thử lại — lượt chấm đã được hoàn"};
+    if (s.error === "grade") return {state:"determined", tag:"Có lỗi khi chấm bài", cap:"Thử lại — lượt chấm đã được hoàn"};
+    if (s.error === "submit") return {state:"audio_error", tag:"Kết nối chưa ổn", cap:"Kiểm tra mạng rồi bấm micro để thử lại."};
     if (s.mic === "recording") return {state:"listening", tag:"Listening · mic đang bật", cap:"Nhấn micro để dừng khi nói xong"};
     if (s.mic === "uploading") return {state:"analyzing", tag:"Đang phân tích câu trả lời…", cap:"AI đang nghe lại và chấm điểm"};
     if (s.mic === "preview") return {state:"sneaky", tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nghe lại rồi bấm Gửi bài"};
@@ -803,7 +804,7 @@
     if (s.error === "mic") return "Lỗi micro · Forecast tự thu · mascot audio_error";
     const names = {idle:"Chưa ghi âm", recording:"Đang ghi âm", preview:"Nghe lại", uploading:"Đang chấm"};
     const right = s.view === "forecast" ? "Forecast mở · không mascot" : "Forecast thu · mascot " + infoFor(s).state;
-    const err = (s.error === "grade" || s.error === "submit") ? " · lỗi chấm" : "";
+    const err = s.error === "grade" ? " · lỗi chấm" : s.error === "submit" ? " · lỗi gửi/mạng" : "";
     if (s.mic === "idle" && s.view === "forecast" && !s.error) return "Mặc định: Forecast mở · không mascot";
     return names[s.mic] + " · " + right + err;
   }
@@ -979,8 +980,8 @@
     },
     {
       letter:"L",
-      title:"Gửi / chấm thất bại — giữ nguyên lựa chọn cột phải",
-      desc:"Thẻ lỗi bên trái, lượt chấm được hoàn. Nếu mascot đang hiện → determined (“Thử lại”); nếu Forecast đang mở → vẫn mở. Lỗi không tự đổi layer; bấm micro để ghi lại.",
+      title:"Lỗi chấm phía server — giữ nguyên lựa chọn cột phải",
+      desc:"Lỗi chấm (LLM/worker): thẻ lỗi bên trái, lượt chấm được hoàn; mascot đang hiện → determined (“Có lỗi khi chấm bài”), Forecast đang mở → vẫn mở. Lỗi mạng khi gửi bài dùng pose audio_error (tiêu đề “Kết nối chưa ổn”) nhưng cũng không tự đổi layer. Bấm micro để ghi lại.",
       opts:{view:"mascot", mic:"idle", error:"grade"}
     }
   ];
