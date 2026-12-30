@@ -38,7 +38,7 @@ function findIpa(
   if (!priority) return null;
   const key = normalizeWord(word);
   const hit = priority.find((p) => normalizeWord(p.word) === key);
-  return hit ? { ipa: hit.ipa, issue: hit.issue } : null;
+  return hit ? { ipa: hit.ipa, issue: humanizeRawPhonemeDiff(hit.issue) ?? hit.issue } : null;
 }
 
 /** Pronunciation fix id; includes the clicked occurrence offset when known. */
@@ -55,6 +55,88 @@ function wordClass(score: number) {
   if (score >= 75) return "underline decoration-brand decoration-2 underline-offset-2";
   if (score >= 50) return "underline decoration-amber-deep decoration-2 underline-offset-2";
   return "underline decoration-danger decoration-2 underline-offset-2";
+}
+
+/** Convert ARPAbet phones (with stress digits) into a readable IPA string. */
+const ARPABET_TO_IPA: Record<string, string> = {
+  AA: "ɑ", AE: "æ", AH: "ʌ", AO: "ɔ", AW: "aʊ", AY: "aɪ",
+  B: "b", CH: "tʃ", D: "d", DH: "ð", EH: "e", ER: "ɜr",
+  EY: "eɪ", F: "f", G: "ɡ", HH: "h", IH: "ɪ", IY: "i",
+  JH: "dʒ", K: "k", L: "l", M: "m", N: "n", NG: "ŋ",
+  OW: "oʊ", OY: "ɔɪ", P: "p", R: "r", S: "s", SH: "ʃ",
+  T: "t", TH: "θ", UH: "ʊ", UW: "u", V: "v", W: "w",
+  Y: "j", Z: "z", ZH: "ʒ",
+};
+
+function phonesToIpaList(phones: string[]): string[] {
+  const out: string[] = [];
+  for (const ph of phones) {
+    const sym = ARPABET_TO_IPA[ph.replace(/\d+/g, "").toUpperCase()];
+    if (sym) out.push(sym);
+  }
+  return out;
+}
+
+function phonesToIpa(phones: string[]): string {
+  const parts = phonesToIpaList(phones);
+  return parts.length ? "/" + parts.join("") + "/" : "";
+}
+
+/**
+ * The acoustic model stores raw ARPAbet diffs like `expected: [IH0 N] -> heard:
+ * [unclear]`. That is not meaningful to a learner, so translate it into a
+ * short Vietnamese explanation with IPA symbols. Returns null when the text is
+ * not in that raw format (e.g. LLM already wrote a proper Vietnamese issue).
+ */
+function humanizeRawPhonemeDiff(issue: string | undefined): string | null {
+  if (!issue) return null;
+  const m = issue.match(/^\s*expected:\s*\[([^\]]*)\]\s*->\s*heard:\s*\[([^\]]*)\]\s*$/i);
+  if (!m) return null;
+  const expected = m[1].split(/\s+/).filter((p) => p && p.toLowerCase() !== "unclear");
+  const heard = m[2].split(/\s+/).filter((p) => p && p.toLowerCase() !== "unclear");
+  const expectedIpa = phonesToIpa(expected);
+  const heardIpa = phonesToIpa(heard);
+  if (!heard.length) {
+    return expectedIpa
+      ? `Bạn chưa đọc rõ âm ${expectedIpa} — máy không nhận diện được âm nào trong từ này.`
+      : "Bạn chưa đọc rõ từ này — máy không nhận diện được âm nào.";
+  }
+  const expectedParts = phonesToIpaList(expected);
+  const heardParts = phonesToIpaList(heard);
+  const base = (arr: string[]) => arr.map((p) => p.replace(/\d+/g, ""));
+  if (base(expected).join(" ") === base(heard).join(" ")) {
+    return `Phát âm đúng âm ${expectedIpa} nhưng chưa rõ nét — hãy đọc chậm và nhấn rõ từng âm.`;
+  }
+  const missing = expectedParts.filter((p) => !heardParts.includes(p));
+  const extra = heardParts.filter((p) => !expectedParts.includes(p));
+  if (extra.length && !missing.length) {
+    return `Nghe thành ${heardIpa} thay vì ${expectedIpa} — có âm thừa, hãy bỏ âm đó khi đọc.`;
+  }
+  if (missing.length && !extra.length) {
+    return `Nghe thành ${heardIpa} thay vì ${expectedIpa} — bạn đã lược mất âm ${missing.join(", ")}.`;
+  }
+  const pairs: string[] = [];
+  for (let k = 0; k < Math.min(expectedParts.length, heardParts.length); k++) {
+    if (expectedParts[k] !== heardParts[k]) pairs.push(`/${expectedParts[k]}/ thành /${heardParts[k]}/`);
+  }
+  if (pairs.length) {
+    return `Nghe thành ${heardIpa} thay vì ${expectedIpa} — bạn đọc sai ${pairs.slice(0, 2).join(", ")}.`;
+  }
+  return `Nghe thành ${heardIpa} thay vì ${expectedIpa} — hãy luyện lại các âm này.`;
+}
+
+/** Readable issue text for a flagged pronunciation word. */
+function pronunciationIssueText(fw: {
+  word: string;
+  score?: number;
+  detected_phonemes?: string;
+  ipa?: string;
+}): string {
+  const human = humanizeRawPhonemeDiff(fw.detected_phonemes);
+  if (human) return human;
+  if (fw.detected_phonemes) return fw.detected_phonemes;
+  const ipa = fw.ipa ? ` (${fw.ipa})` : "";
+  return `Điểm phát âm ${typeof fw.score === "number" ? fw.score.toFixed(0) : "?"}/100${ipa} — từ "${fw.word}" chưa được phát âm rõ, hãy luyện lại.`;
 }
 
 function highlightText(text: string, k: number) {
@@ -379,9 +461,7 @@ function ScanResult({
       list.push({
         word: fw.word,
         ipa: fw.ipa ?? "",
-        issue:
-          fw.detected_phonemes ||
-          `Điểm phát âm thấp (${typeof fw.score === "number" ? fw.score.toFixed(0) : "?"}/100) — cần luyện phát âm rõ hơn.`,
+        issue: pronunciationIssueText(fw),
       });
     }
     return list;
@@ -1238,9 +1318,7 @@ export function ResultPanel(
       list.push({
         word: fw.word,
         ipa: fw.ipa ?? "",
-        issue:
-          fw.detected_phonemes ||
-          `Điểm phát âm thấp (${typeof fw.score === "number" ? fw.score.toFixed(0) : "?"}/100) — cần luyện phát âm rõ hơn.`,
+        issue: pronunciationIssueText(fw),
       });
     }
     return list;
@@ -1669,7 +1747,7 @@ export function ResultPanel(
                             word: normalizeWord(w.word),
                             ipa: w.ipa,
                             score: byWordScoreFor(w.word),
-                            issue: w.issue,
+                            issue: humanizeRawPhonemeDiff(w.issue) ?? w.issue,
                           });
                         }}
                         title={`Luyện phát âm ${w.word}`}
@@ -1680,7 +1758,7 @@ export function ResultPanel(
                       </button>
                     </div>
                     <div className="mt-1.5 text-[14px] leading-relaxed text-ink">
-                      {renderRichText(w.issue, `pf${i}`)}
+                      {renderRichText(humanizeRawPhonemeDiff(w.issue) ?? w.issue, `pf${i}`)}
                     </div>
                   </div>
                 ))}

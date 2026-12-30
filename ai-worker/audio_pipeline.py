@@ -29,6 +29,88 @@ def phones_to_ipa(phones: list[str]) -> str:
             out.append(sym)
     return "/" + "".join(out) + "/" if out else ""
 
+
+def _phonemes_to_ipa_list(phones: list[str]) -> list[str]:
+    """Convert ARPAbet phones (with stress digits) into individual IPA symbols."""
+    out: list[str] = []
+    for ph in phones:
+        base = re.sub(r"\d+", "", ph)
+        sym = _ARPABET_TO_IPA.get(base)
+        if sym:
+            out.append(sym)
+    return out
+
+
+def _join_ipa(phones: list[str]) -> str:
+    """Join IPA symbols into a readable /.../ string (empty when unavailable)."""
+    parts = _phonemes_to_ipa_list(phones)
+    return "/" + "".join(parts) + "/" if parts else ""
+
+
+def describe_phoneme_diff(expected_phones: list[str], heard_phones: list[str]) -> str:
+    """Build a human-readable Vietnamese description of a pronunciation mismatch.
+
+    The upstream acoustic model emits raw ARPAbet tokens such as
+    ``expected: [IH1 Z] -> heard: [unclear]``. That is meaningless to a learner,
+    so translate it into plain Vietnamese with IPA symbols instead. When the
+    model could not recognise any sound in the clip, say so explicitly rather
+    than showing its internal ``unclear`` token.
+    """
+    expected_ipa = _join_ipa(expected_phones)
+    heard_ipa = _join_ipa(heard_phones)
+
+    if not heard_phones:
+        if expected_ipa:
+            return f"Bạn chưa đọc rõ âm {expected_ipa} — máy không nhận diện được âm nào trong từ này."
+        return "Bạn chưa đọc rõ từ này — máy không nhận diện được âm nào."
+
+    expected_parts = _phonemes_to_ipa_list(expected_phones)
+    heard_parts = _phonemes_to_ipa_list(heard_phones)
+
+    # Skip stress digits when comparing: the same sound in a different stress
+    # position is not a pronunciation error.
+    exp_base = [re.sub(r"\d+", "", p) for p in expected_phones]
+    heard_base = [re.sub(r"\d+", "", p) for p in heard_phones]
+
+    if exp_base == heard_base:
+        return f"Phát âm đúng âm {expected_ipa} nhưng chưa rõ nét — hãy đọc chậm và nhấn rõ từng âm."
+
+    missing = [p for p in expected_parts if p not in heard_parts]
+    extra = [p for p in heard_parts if p not in expected_parts]
+
+    if not heard_ipa:
+        return f"Bạn chưa đọc rõ âm {expected_ipa} — máy không nhận diện được âm nào trong từ này."
+
+    if extra and not missing:
+        return (
+            f"Nghe thành {heard_ipa} thay vì {expected_ipa} — "
+            "có âm thừa, hãy bỏ âm đó khi đọc."
+        )
+
+    if missing and not extra:
+        missing_str = ", ".join(missing)
+        return (
+            f"Nghe thành {heard_ipa} thay vì {expected_ipa} — "
+            f"bạn đã lược mất âm {missing_str}."
+        )
+
+    replace_pairs = []
+    for e, h in zip(expected_parts, heard_parts):
+        if e != h:
+            replace_pairs.append(f"/{e}/ thành /{h}/")
+    if missing and not replace_pairs:
+        return (
+            f"Nghe thành {heard_ipa} thay vì {expected_ipa} — "
+            f"thiếu âm {', '.join(missing)}."
+        )
+    if replace_pairs:
+        return (
+            f"Nghe thành {heard_ipa} thay vì {expected_ipa} — "
+            f"bạn đọc sai {', '.join(replace_pairs[:2])}."
+        )
+
+    return f"Nghe thành {heard_ipa} thay vì {expected_ipa} — hãy luyện lại các âm này."
+
 class IELTSAudioAnalyzer:
     def __init__(
         self,
@@ -84,11 +166,10 @@ class IELTSAudioAnalyzer:
                 word_score = max(word_score, 75.0)
         else:
             word_score = 75.0
-        expected_str = " ".join(expected_phones)
-        heard_str = " ".join(detail["heard"]) if detail["heard"] else "unclear"
+        phoneme_diff = describe_phoneme_diff(expected_phones, detail["heard"])
         return {
             "score": word_score,
-            "phoneme_diff": f"expected: [{expected_str}] -> heard: [{heard_str}]",
+            "phoneme_diff": phoneme_diff,
             "phonemes": detail["phonemes"],
             "heard": detail["heard"],
             "ipa": phones_to_ipa(expected_phones),
@@ -182,9 +263,7 @@ class IELTSAudioAnalyzer:
             scores.append(phone_score)
 
         word_score = round(float(np.mean(scores)), 1) if scores else 75.0
-        expected_str = " ".join(expected_phones)
-        heard_str = " ".join(heard_phones) if heard_phones else "unclear"
-        phoneme_diff = f"expected: [{expected_str}] -> heard: [{heard_str}]"
+        phoneme_diff = describe_phoneme_diff(expected_phones, heard_phones)
 
         return word_score, phoneme_diff
 
