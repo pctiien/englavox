@@ -69,7 +69,7 @@ export default function AccountPage() {
           <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">GÓI HIỆN TẠI</div>
           <h2 className="mt-1.5 text-2xl font-extrabold">Free</h2>
           <div className="text-[13px] text-muted">
-            {account?.trial_ends_at ? `Dùng thử đến ${fmtDate(account.trial_ends_at)}` : "Gói miễn phí"} · {q?.free_daily_limit ?? 3} lượt miễn phí mỗi ngày
+            {account?.trial_ends_at ? `Dùng thử đến ${fmtDate(account.trial_ends_at)}` : "Gói miễn phí"} · {q?.free_daily_limit ?? 7} lượt miễn phí mỗi ngày
           </div>
           <Link href="/pricing" className="mt-3 inline-flex rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white">
             Xem gói Pro →

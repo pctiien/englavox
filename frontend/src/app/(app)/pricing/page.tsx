@@ -59,7 +59,7 @@ function useCountdown(endsAt: string | null | undefined) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function PlanCard({ pkg, busy, onPay }: { pkg: PackageInfo; busy: boolean; onPay: () => void }) {
+function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: boolean; onPay: () => void; highlighted?: boolean }) {
   const meta = PLAN_META[pkg.code] ?? { icon: "PRO", iconBg: "bg-brand", iconColor: "text-white", perks: [], cta: "Nâng cấp" };
   const countdown = useCountdown(pkg.discount_ends_at);
   const hasDiscount = pkg.discount_vnd > 0;
@@ -67,7 +67,7 @@ function PlanCard({ pkg, busy, onPay }: { pkg: PackageInfo; busy: boolean; onPay
   return (
     <div
       className={`relative flex flex-col rounded-[20px] border bg-surface p-6 transition-transform duration-150 hover:-translate-y-[3px] hover:shadow-card ${
-        meta.hot ? "border-[#BCE5CC] bg-gradient-to-b from-[#F3FBF6] to-surface shadow-[0_8px_24px_rgba(22,163,74,.10)]" : "border-line"
+        meta.hot || highlighted ? "border-[#BCE5CC] bg-gradient-to-b from-[#F3FBF6] to-surface shadow-[0_8px_24px_rgba(22,163,74,.10)]" : "border-line"
       }`}
     >
       {meta.ribbon && (
@@ -144,6 +144,7 @@ export default function PricingPage() {
   const q = account?.quota;
   const packages = useQuery({ queryKey: ["packages"], queryFn: getPackages });
   const list = useMemo(() => packages.data ?? [], [packages.data]);
+  const [period, setPeriod] = useState<"PRO_WEEKLY" | "PRO_MONTHLY" | "PRO_YEARLY">("PRO_WEEKLY");
 
   const pay = async (code: string) => {
     setBusy(code);
@@ -191,11 +192,24 @@ export default function PricingPage() {
         <h2 className="text-[30px] font-extrabold">Bảng giá luyện IELTS Speaking</h2>
         <p className="mt-1.5 text-[15px] opacity-85">Chọn gói phù hợp — thanh toán qua VietQR, kích hoạt tự động trong vài giây.</p>
         <div className="relative z-10 mt-4 inline-flex flex-wrap gap-1 rounded-xl border border-white/25 bg-white/15 p-1 text-[13px] font-bold sm:text-[14px]">
-          <span className="rounded-[9px] bg-white px-5 py-2 text-[#0E3D24]">Tuần</span>
-          <span className="px-5 py-2">Tháng</span>
-          <span className="px-5 py-2">
-            Năm <small className="font-extrabold">−17%</small>
-          </span>
+          {([
+            ["PRO_WEEKLY", "Tuần"],
+            ["PRO_MONTHLY", "Tháng"],
+            ["PRO_YEARLY", "Năm"],
+          ] as const).map(([code, label]) => (
+            <button
+              key={code}
+              type="button"
+              aria-pressed={period === code}
+              onClick={() => setPeriod(code)}
+              className={`rounded-[9px] px-5 py-2 transition-colors ${
+                period === code ? "bg-white text-[#0E3D24]" : "text-white/85 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              {label}
+              {code === "PRO_YEARLY" && <small className="ml-1 font-extrabold">−17%</small>}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -209,9 +223,11 @@ export default function PricingPage() {
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-3 gap-5">
-          {list.map((p) => (
-            <PlanCard key={p.code} pkg={p} busy={busy === p.code} onPay={() => void pay(p.code)} />
-          ))}
+          {[...list]
+            .sort((a, b) => (a.code === period ? -1 : b.code === period ? 1 : 0))
+            .map((p) => (
+              <PlanCard key={p.code} pkg={p} busy={busy === p.code} onPay={() => void pay(p.code)} highlighted={p.code === period} />
+            ))}
         </div>
       )}
     </div>

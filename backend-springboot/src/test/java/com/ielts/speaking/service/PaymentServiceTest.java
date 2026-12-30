@@ -50,11 +50,11 @@ class PaymentServiceTest {
     @Test
     void proWeeklyFulfillmentEnqueuesPlan() {
         long orderCode = 12345681L;
-        PaymentOrder order = pendingOrder(orderCode, "PRO_WEEKLY", 99000L);
-        when(orderRepository.markPaidIfPending(eq(orderCode), any(), any(), eq(99000L))).thenReturn(1);
+        PaymentOrder order = pendingOrder(orderCode, "PRO_WEEKLY", 1000L);
+        when(orderRepository.markPaidIfPending(eq(orderCode), any(), any(), eq(1000L))).thenReturn(1);
         when(orderRepository.findByOrderCode(orderCode)).thenReturn(Optional.of(order));
 
-        assertTrue(paymentService.fulfillOrder(orderCode, 99000L, "tx-4"));
+        assertTrue(paymentService.fulfillOrder(orderCode, 1000L, "tx-4"));
         verify(planQueueService).enqueue(eq(order.getUserId()), eq(SubscriptionPackage.PRO_WEEKLY), eq(order.getId()), any());
     }
 
@@ -75,7 +75,7 @@ class PaymentServiceTest {
         var packages = paymentService.getPackages();
         assertEquals(3, packages.size());
         assertEquals("PRO_WEEKLY", packages.get(0).code());
-        assertEquals(99000L, packages.get(0).price_vnd());
+        assertEquals(1000L, packages.get(0).price_vnd());
         assertEquals("PRO_MONTHLY", packages.get(1).code());
         assertEquals(399000L, packages.get(1).price_vnd());
         assertEquals("PRO_YEARLY", packages.get(2).code());

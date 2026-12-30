@@ -33,7 +33,7 @@ import java.util.UUID;
 @Service
 public class SpeakingSubmissionService {
 
-    private static final int FREE_DAILY_LIMIT = 3;
+    private static final int FREE_DAILY_LIMIT = 7;
     private static final int FREE_MAX_DURATION_SEC = 65;
     private static final int PRO_MAX_DURATION_SEC = 185;
     private static final long MAX_QUEUE_BACKLOG = 30;

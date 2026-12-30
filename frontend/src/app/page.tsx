@@ -56,7 +56,7 @@ export default function LandingPage() {
               <Link href="/login" className="rounded-xl bg-brand text-white font-semibold px-5 py-3">
                 Thử ngay, không cần đăng nhập
               </Link>
-              <span className="text-sm text-muted">Đăng nhập nhận 3 lượt chấm miễn phí mỗi ngày</span>
+              <span className="text-sm text-muted">Đăng nhập nhận 7 lượt chấm miễn phí mỗi ngày</span>
             </div>
           </div>
           <div className="text-center relative">
@@ -78,7 +78,7 @@ export default function LandingPage() {
         <div className="border-t border-line bg-surface-2">
           <div className="max-w-6xl mx-auto px-4 py-4 grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              ["3", "lượt chấm miễn phí / ngày"],
+              ["7", "lượt chấm miễn phí / ngày"],
               ["4", "tiêu chí IELTS"],
               ["65‒185s", "giới hạn theo gói"],
               ["AI", "chấm điểm tức thì"],
@@ -159,7 +159,7 @@ export default function LandingPage() {
         <div className="space-y-3">
           {[
             ["Điểm của tôi có chính xác không?", "Đây là điểm ước tính AI dùng để tham khảo luyện tập, không phải điểm thi chính thức."],
-            ["Tôi được chấm miễn phí bao nhiêu lần?", "Mỗi ngày 3 lượt miễn phí trong thời gian dùng thử; sau đó dùng credits hoặc gói Pro."],
+            ["Tôi được chấm miễn phí bao nhiêu lần?", "Mỗi ngày 7 lượt miễn phí trong thời gian dùng thử; sau đó dùng gói Pro."],
           ].map(([q, a]) => (
             <div key={q} className="rounded-card border border-line bg-surface p-4">
               <b className="block text-sm">{q}</b>
