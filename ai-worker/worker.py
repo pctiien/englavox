@@ -1,5 +1,6 @@
 import json
 import os
+import threading
 import time
 import tempfile
 import redis
@@ -216,43 +217,66 @@ def process_ipa_text(data: dict):
         )
 
 
-def start_worker():
-    print(f"[Worker] Listening on queue '{QUEUE_NAME}', '{WORD_CHECK_QUEUE}' and '{IPA_TEXT_QUEUE}'...")
+_thread_local = threading.local()
+
+
+def _thread_redis():
+    """One Redis connection per consumer thread (redis-py pools are shared-safe,
+    but a dedicated client keeps blocking BRPOP sockets isolated)."""
+    client = getattr(_thread_local, "client", None)
+    if client is None:
+        client = redis.Redis.from_url(
+            REDIS_URL,
+            decode_responses=True,
+            socket_timeout=None,
+            socket_connect_timeout=5,
+        )
+        _thread_local.client = client
+    return client
+
+
+def _run_queue_loop(queue_name: str, handler, timeout: int = 5):
+    """Consume one Redis queue forever; used by each dedicated worker thread."""
+    client = _thread_redis()
     while True:
-        # Word-pronunciation checks are fast: drain them first.
         try:
-            word_item = redis_client.rpop(WORD_CHECK_QUEUE)
+            item = client.brpop(queue_name, timeout=timeout)
         except Exception as e:
-            print(f"[Worker] Redis error while checking word queue: {e}")
-            word_item = None
-        if word_item:
-            try:
-                process_word_check(json.loads(word_item))
-            except Exception as e:
-                print(f"[Worker] Failed to handle word check: {e}")
-            continue
-        try:
-            ipa_item = redis_client.rpop(IPA_TEXT_QUEUE)
-        except Exception:
-            ipa_item = None
-        if ipa_item:
-            try:
-                process_ipa_text(json.loads(ipa_item))
-            except Exception as e:
-                print(f"[Worker] Failed to handle IPA text: {e}")
-            continue
-        try:
-            item = redis_client.brpop(QUEUE_NAME, timeout=5)
-        except Exception as e:
-            print(f"[Worker] Redis error while waiting for jobs: {e}")
+            print(f"[Worker] Redis error while waiting for {queue_name}: {e}")
             time.sleep(2)
             continue
-        if item:
-            _, raw_message = item
-            try:
-                process_single_job(json.loads(raw_message))
-            except Exception as e:
-                print(f"[Worker] Failed to handle queue message: {e}")
+        if not item:
+            continue
+        try:
+            handler(item[1])
+        except Exception as e:
+            print(f"[Worker] Failed to handle message from {queue_name}: {e}")
+
+
+def start_worker():
+    """Run one independent consumer thread per queue.
+
+    The grading pass (WhisperX + DeepSeek) can take tens of seconds. With a
+    single loop that blocks on `speaking_jobs_queue`, fast lookups such as
+    single-word pronunciation checks and IPA g2p requests would wait behind
+    the long job. Dedicated threads keep those interactive queues responsive
+    while the heavy queue continues in parallel. The shared analyzer must be
+    thread-safe: PyTorch/ONNX Runtime inference and g2p are read-only calls;
+    each Redis call uses a thread-local connection.
+    """
+    print(f"[Worker] Listening on queue '{QUEUE_NAME}', '{WORD_CHECK_QUEUE}' and '{IPA_TEXT_QUEUE}'...")
+    queues = [
+        (QUEUE_NAME, lambda raw: process_single_job(json.loads(raw))),
+        (WORD_CHECK_QUEUE, lambda raw: process_word_check(json.loads(raw))),
+        (IPA_TEXT_QUEUE, lambda raw: process_ipa_text(json.loads(raw))),
+    ]
+    threads = []
+    for name, handler in queues:
+        t = threading.Thread(target=_run_queue_loop, args=(name, handler), name=f"worker-{name}", daemon=True)
+        t.start()
+        threads.append(t)
+    for t in threads:
+        t.join()
 
 
 if __name__ == "__main__":
