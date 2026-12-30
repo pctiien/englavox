@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import type { PackageInfo } from "@/lib/types";
 import { Card, PageTitle } from "@/components/ui";
 import { CheckIcon, FlameIcon, SparklesIcon, StarIcon } from "@/components/Icons";
+import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 
 const PLAN_META: Record<
   string,
@@ -234,6 +235,12 @@ export default function PricingPage() {
           <i className="absolute -bottom-14 right-28 h-28 w-28 rounded-full bg-white/10" />
           <i className="absolute right-80 top-5 h-16 w-16 rounded-full bg-[#F97316]/20" />
         </div>
+        <EnglaVoxMascot
+          state="sneaky"
+          size={128}
+          motion="float"
+          className="pointer-events-none absolute -bottom-5 right-5 z-10 hidden sm:block"
+        />
         <h2 className="text-[30px] font-extrabold">Bảng giá luyện IELTS Speaking</h2>
         <p className="mt-1.5 text-[15px] opacity-85">Chọn gói phù hợp — thanh toán qua VietQR, kích hoạt tự động trong vài giây.</p>
         <div className="relative z-10 mt-4 inline-flex flex-wrap gap-1 rounded-xl border border-white/25 bg-white/15 p-1 text-[13px] font-bold sm:text-[14px]">

@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { PageTitle } from "@/components/ui";
 import { CloseIcon, PauseIcon, PlayIcon } from "@/components/Icons";
 import { PronunciationModal } from "@/components/PronunciationModal";
+import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 import {
   addEntry,
   createNotebook,
@@ -291,6 +293,12 @@ export default function VocabPage() {
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-4">
+            <EnglaVoxMascot
+              state="vocab_review"
+              size={88}
+              motion="float"
+              className="hidden shrink-0 sm:block"
+            />
             <div className="min-w-0 flex-1">
               <h3 className="text-[16px] font-extrabold text-ink">
                 Hôm nay ôn {reviewItems.length} từ
@@ -317,6 +325,12 @@ export default function VocabPage() {
             >
               Đổi từ
             </button>
+            <Link
+              href="/flashcard"
+              className="rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface-3"
+            >
+              Flashcard →
+            </Link>
           </div>
         )}
       </div>

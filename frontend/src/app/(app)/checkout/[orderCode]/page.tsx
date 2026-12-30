@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import type { OrderStatus } from "@/lib/types";
 import { Card, PageTitle } from "@/components/ui";
 import { CheckIcon, CopyIcon, WaveIcon } from "@/components/Icons";
+import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 
 interface FullOrderStatus extends OrderStatus {
   transfer_note?: string;
@@ -200,7 +201,7 @@ export default function CheckoutPage() {
                 </Link>
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-[12.5px] text-muted">
+              <div className="flex w-full items-center gap-2 text-[12.5px] text-muted">
                 <span className="flex h-[18px] items-end gap-[3px]" aria-hidden>
                   {[6, 12, 18, 9, 14, 7].map((h, i) => (
                     <i
@@ -211,6 +212,12 @@ export default function CheckoutPage() {
                   ))}
                 </span>
                 Đang chờ xác nhận thanh toán…
+                <EnglaVoxMascot
+                  state="analyzing"
+                  size={56}
+                  motion="float"
+                  className="ml-auto hidden shrink-0 sm:block"
+                />
               </div>
             )}
             <p className="m-0 text-center text-xs text-muted">Tiền về là tự lên gói, kể cả khi bạn đã rời trang này.</p>
@@ -326,6 +333,7 @@ export default function CheckoutPage() {
               Mã đơn {orderCode}
               {order?.paid_at ? ` · ${new Date(order.paid_at).toLocaleString("vi-VN", { hour12: false })}` : ""}
             </p>
+            <EnglaVoxMascot state="victory" size={88} motion="pop" className="mx-auto -mt-1 mb-1" />
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"

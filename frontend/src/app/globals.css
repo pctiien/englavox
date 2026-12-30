@@ -24,10 +24,12 @@
   --danger: 244 63 94;
   --danger-soft: 255 241 242;
 
-  --gram: 4 120 87;
-  --gram-soft: 209 250 229;
-  --vocab: 5 150 105;
-  --vocab-soft: 236 253 245;
+  /* Semantic error colours stay distinct from the EnglaVox greens:
+     pronunciation = coral/amber, grammar = violet, vocabulary = blue. */
+  --gram: 109 40 217;
+  --gram-soft: 196 181 253;
+  --vocab: 37 99 235;
+  --vocab-soft: 191 219 254;
   --phrase: 255 247 237;
   --phrase-ink: 154 52 18;
 
@@ -55,10 +57,10 @@
   --danger: 251 113 133;
   --danger-soft: 62 21 28;
 
-  --gram: 110 231 183;
-  --gram-soft: 6 78 59;
-  --vocab: 52 211 153;
-  --vocab-soft: 6 56 43;
+  --gram: 196 181 253;
+  --gram-soft: 76 29 149;
+  --vocab: 147 197 253;
+  --vocab-soft: 30 58 138;
   --phrase: 67 30 17;
   --phrase-ink: 253 186 116;
 
