@@ -1,6 +1,7 @@
 package com.ielts.speaking.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ielts.speaking.dto.SubmitAudioResponse;
 import com.ielts.speaking.entity.PlanType;
 import com.ielts.speaking.entity.QuotaSource;
 import com.ielts.speaking.entity.SpeakingSubmission;
@@ -69,7 +70,7 @@ public class SpeakingSubmissionService {
     }
 
     @Transactional
-    public Map<String, Object> submitSpeakingAudio(
+    public SubmitAudioResponse submitSpeakingAudio(
             UUID userId,
             String ieltsPart,
             String questionText,
@@ -95,7 +96,7 @@ public class SpeakingSubmissionService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
 
-        boolean isProActive = user.getPlanType() == PlanType.PRO_MONTHLY
+        boolean isProActive = user.getPlanType() != null && user.getPlanType().isPro()
                 && user.getPlanExpiresAt() != null
                 && user.getPlanExpiresAt().isAfter(Instant.now());
 
@@ -151,11 +152,11 @@ public class SpeakingSubmissionService {
             );
             redisTemplate.opsForList().leftPush(REDIS_QUEUE_KEY, objectMapper.writeValueAsString(jobPayload));
 
-            return Map.of(
-                    "job_id", submissionId.toString(),
-                    "status", SubmissionStatus.PENDING.name(),
-                    "duration_seconds", actualDuration,
-                    "quota_used", quotaSource.name()
+            return new SubmitAudioResponse(
+                    submissionId.toString(),
+                    SubmissionStatus.PENDING.name(),
+                    actualDuration,
+                    quotaSource.name()
             );
 
         } catch (ResponseStatusException e) {

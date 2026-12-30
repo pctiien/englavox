@@ -1,6 +1,7 @@
 package com.ielts.speaking.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ielts.speaking.dto.PronunciationSubmitResponse;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -38,7 +39,7 @@ public class PronunciationCheckService {
         this.objectMapper = objectMapper;
     }
 
-    public Map<String, Object> requestCheck(UUID userId, String word, MultipartFile audioFile) {
+    public PronunciationSubmitResponse requestCheck(UUID userId, String word, MultipartFile audioFile) {
         if (word == null || word.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Word is required.");
         }
@@ -64,7 +65,7 @@ public class PronunciationCheckService {
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to queue pronunciation check.", e);
         }
-        return Map.of("check_id", checkId, "status", "PENDING");
+        return new PronunciationSubmitResponse(checkId, "PENDING");
     }
 
     public Map<String, Object> getCheckResult(String checkId) {

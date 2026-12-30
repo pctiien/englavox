@@ -22,11 +22,14 @@ export interface Account {
   email: string;
   role: string;
   plan_type: string;
+  plan_name?: string;
   plan_expires_at: string | null;
   paid_credits: number;
   trial_ends_at: string | null;
   is_banned: boolean;
   quota: AccountQuota;
+  plan_queue?: PlanQueueItem[];
+  active_plan?: { package_code: string; display_name: string; starts_at: string; ends_at: string } | null;
 }
 
 export interface MispronouncedWord {
@@ -117,6 +120,56 @@ export interface HistoryItem {
   created_at: string;
 }
 
+export interface PlanQueueItem {
+  id: string;
+  package_code: string;
+  display_name: string;
+  status: "QUEUED" | "ACTIVE" | "EXPIRED";
+  starts_at: string;
+  ends_at: string;
+}
+
+export interface PackageInfo {
+  code: string;
+  name: string;
+  description: string;
+  price_vnd: number;
+  discount_vnd: number;
+  final_price_vnd: number;
+  discount_name: string | null;
+  discount_type: "PERCENT" | "AMOUNT" | null;
+  discount_value: number | null;
+  discount_ends_at: string | null;
+  duration_days: number;
+}
+
+export interface PaymentHistoryItem {
+  order_code: number;
+  package_code: string;
+  package_name: string;
+  amount_vnd: number;
+  discount_vnd: number;
+  status: string;
+  paid_at: string | null;
+  created_at: string | null;
+}
+
+export interface DiscountInfo {
+  id: string;
+  name: string;
+  discount_type: "PERCENT" | "AMOUNT";
+  discount_value: number;
+  package_code: string | null;
+  code: string | null;
+  enabled: boolean;
+  starts_at: string | null;
+  ends_at: string | null;
+  max_uses: number | null;
+  used_count: number;
+  active_now: boolean;
+  created_at: string | null;
+}
+
 export interface OrderResponse {
   order_code: number;
   package_code: string;
@@ -133,6 +186,11 @@ export interface OrderResponse {
   plan_expires_at?: string | null;
   projected_plan_expires_at?: string | null;
   current_plan_expires_at?: string | null;
+  package_name?: string;
+  original_amount_vnd?: number;
+  discount_vnd?: number;
+  discount_name?: string | null;
+  pending_plans?: string[];
 }
 
 export interface OrderStatus {
@@ -141,4 +199,13 @@ export interface OrderStatus {
   amount_vnd: number;
   status: string;
   paid_at: string;
+  package_name?: string;
+  discount_vnd?: number;
+  transfer_note?: string;
+  vietqr_url?: string;
+  bank_name?: string;
+  account_number?: string;
+  account_name?: string;
+  plan_extension_days?: number;
+  plan_expires_at?: string | null;
 }

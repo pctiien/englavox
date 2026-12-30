@@ -1,5 +1,9 @@
 package com.ielts.speaking.controller;
 
+import com.ielts.speaking.dto.IpaResponse;
+import com.ielts.speaking.dto.JobStatusResponse;
+import com.ielts.speaking.dto.PronunciationHistoryItem;
+import com.ielts.speaking.dto.SubmitAudioResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ielts.speaking.entity.SpeakingSubmission;
 import com.ielts.speaking.repository.SpeakingSubmissionRepository;
@@ -62,13 +66,13 @@ public class SpeakingController {
             description = "Validates the audio server-side with ffprobe, deducts atomic quota/credit, "
                     + "uploads to S3 and pushes a grading job to Redis. Returns accepted job id.")
     @PostMapping(value = "/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Map<String, Object>> submitAudio(
+    public ResponseEntity<SubmitAudioResponse> submitAudio(
             @AuthenticationPrincipal UUID userId,
             @RequestParam("ielts_part") String ieltsPart,
             @RequestParam("question") String question,
             @RequestParam("audio") MultipartFile audioFile
     ) {
-        Map<String, Object> response = submissionService.submitSpeakingAudio(userId, ieltsPart, question, audioFile);
+        SubmitAudioResponse response = submissionService.submitSpeakingAudio(userId, ieltsPart, question, audioFile);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }
 
@@ -90,12 +94,10 @@ public class SpeakingController {
         if (rawJson != null) {
             return ResponseEntity.ok(objectMapper.readTree(rawJson));
         }
-        Map<String, Object> body = new java.util.HashMap<>();
-        body.put("job_id", jobId);
-        body.put("status", submission.getStatus().name());
-        if (submission.getResultJson() != null) {
-            body.put("result", submission.getResultJson());
-        }
+        JobStatusResponse body = new JobStatusResponse(
+                jobId,
+                submission.getStatus().name(),
+                submission.getResultJson());
         return ResponseEntity.ok(body);
     }
 
@@ -145,8 +147,8 @@ public class SpeakingController {
     @Operation(summary = "Get my submission history",
             description = "Lists the authenticated user's submissions, newest first.")
     @GetMapping("/history")
-    public ResponseEntity<List<Map<String, Object>>> getHistory(@AuthenticationPrincipal UUID userId) {
-        List<Map<String, Object>> history = submissionRepository
+    public ResponseEntity<List<PronunciationHistoryItem>> getHistory(@AuthenticationPrincipal UUID userId) {
+        List<PronunciationHistoryItem> history = submissionRepository
                 .findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
                 .map(SpeakingController::toHistoryItem)
@@ -158,7 +160,7 @@ public class SpeakingController {
             description = "Uploads a short word recording and queues a fast phoneme-level check. "
                     + "Poll GET /pronunciation-check/{checkId} for the per-phoneme result.")
     @PostMapping(value = "/pronunciation-check", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Map<String, Object>> startPronunciationCheck(
+    public ResponseEntity<com.ielts.speaking.dto.PronunciationSubmitResponse> startPronunciationCheck(
             @AuthenticationPrincipal UUID userId,
             @RequestParam("word") String word,
             @RequestParam("audio") MultipartFile audio
@@ -171,9 +173,9 @@ public class SpeakingController {
             description = "Computes IPA via the worker g2p model (used by the vocabulary notebook). "
                     + "Returns an empty string when unavailable.")
     @GetMapping("/ipa")
-    public ResponseEntity<Map<String, Object>> ipaForText(@RequestParam("text") String text) {
+    public ResponseEntity<IpaResponse> ipaForText(@RequestParam("text") String text) {
         String ipa = pronunciationCheckService.ipaForText(text);
-        return ResponseEntity.ok(Map.of("text", text, "ipa", ipa));
+        return ResponseEntity.ok(new IpaResponse(text, ipa));
     }
 
     @Operation(summary = "Get pronunciation check result")
@@ -182,15 +184,14 @@ public class SpeakingController {
         return ResponseEntity.ok(pronunciationCheckService.getCheckResult(checkId));
     }
 
-    private static Map<String, Object> toHistoryItem(SpeakingSubmission s) {
-        Map<String, Object> item = new java.util.HashMap<>();
-        item.put("job_id", s.getId().toString());
-        item.put("ielts_part", s.getIeltsPart());
-        item.put("question", s.getQuestionText());
-        item.put("duration_seconds", s.getDurationSeconds());
-        item.put("status", s.getStatus().name());
-        item.put("overall_band", s.getOverallBand());
-        item.put("created_at", s.getCreatedAt());
-        return item;
+    private static PronunciationHistoryItem toHistoryItem(SpeakingSubmission s) {
+        return new PronunciationHistoryItem(
+                s.getId().toString(),
+                s.getIeltsPart(),
+                s.getQuestionText(),
+                s.getDurationSeconds(),
+                s.getStatus().name(),
+                s.getOverallBand(),
+                s.getCreatedAt());
     }
 }

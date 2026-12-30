@@ -1,5 +1,6 @@
 package com.ielts.speaking.controller;
 
+import com.ielts.speaking.dto.AuthTokenResponse;
 import com.ielts.speaking.dto.GoogleAuthRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,7 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.UUID;
 
 @Tag(name = "Auth", description = "Google OAuth login and JWT session management")
@@ -61,7 +61,7 @@ public class AuthController {
                     + "returns a 15-minute access token and sets a 14-day HttpOnly refresh cookie.")
     @PostMapping("/google")
     @Transactional
-    public ResponseEntity<Map<String, Object>> googleLogin(
+    public ResponseEntity<AuthTokenResponse> googleLogin(
             @RequestBody GoogleAuthRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
@@ -106,7 +106,7 @@ public class AuthController {
                     + "access token plus rotated refresh cookie.")
     @PostMapping("/refresh")
     @Transactional
-    public ResponseEntity<Map<String, Object>> refresh(
+    public ResponseEntity<AuthTokenResponse> refresh(
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
     ) {
@@ -158,7 +158,7 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
-    private ResponseEntity<Map<String, Object>> issueTokens(User user, HttpServletResponse response) {
+    private ResponseEntity<AuthTokenResponse> issueTokens(User user, HttpServletResponse response) {
         String accessToken = jwtService.generateAccessToken(user.getId(), user.getRole());
         String jti = UUID.randomUUID().toString();
         String refreshToken = jwtService.generateRefreshToken(user.getId(), jti);
@@ -176,11 +176,11 @@ public class AuthController {
         cookie.setMaxAge((int) REFRESH_COOKIE_MAX_AGE.toSeconds());
         response.addCookie(cookie);
 
-        return ResponseEntity.ok(Map.of(
-                "access_token", accessToken,
-                "token_type", "Bearer",
-                "expires_in", jwtService.getAccessTokenTtlSeconds(),
-                "role", user.getRole().name()
+        return ResponseEntity.ok(new AuthTokenResponse(
+                accessToken,
+                "Bearer",
+                jwtService.getAccessTokenTtlSeconds(),
+                user.getRole().name()
         ));
     }
 

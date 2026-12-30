@@ -47,7 +47,7 @@ function SidebarQuota() {
   return (
     <div className="hidden lg:block rounded-2xl border border-line bg-surface-2 p-3.5 mb-2">
       <div className="text-[15px] font-bold text-ink">
-        {q.pro_active ? "Pro — không giới hạn" : `${q.free_used_today} / ${q.free_daily_limit}`}
+        {q.pro_active ? `${account?.active_plan?.display_name ?? account?.plan_name ?? "Pro"} — không giới hạn` : `${q.free_used_today} / ${q.free_daily_limit}`}
       </div>
       {!q.pro_active && (
         <>
