@@ -201,23 +201,9 @@ export default function CheckoutPage() {
                 </Link>
               </div>
             ) : (
-              <div className="flex w-full items-center gap-2 text-[12.5px] text-muted">
-                <span className="flex h-[18px] items-end gap-[3px]" aria-hidden>
-                  {[6, 12, 18, 9, 14, 7].map((h, i) => (
-                    <i
-                      key={i}
-                      className="block w-[3px] rounded-[2px] bg-[#10B981]"
-                      style={{ height: h, animation: `qrwave 1.1s ${i * 0.1}s ease-in-out infinite` }}
-                    />
-                  ))}
-                </span>
-                Đang chờ xác nhận thanh toán…
-                <EnglaVoxMascot
-                  state="analyzing"
-                  size={56}
-                  motion="float"
-                  className="ml-auto hidden shrink-0 sm:block"
-                />
+              <div className="flex w-full items-center justify-center gap-2.5 text-[12.5px] text-muted">
+                <EnglaVoxMascot state="analyzing" size={56} motion="float" className="shrink-0" />
+                <span>Đang chờ xác nhận thanh toán…</span>
               </div>
             )}
             <p className="m-0 text-center text-xs text-muted">Tiền về là tự lên gói, kể cả khi bạn đã rời trang này.</p>
