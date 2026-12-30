@@ -371,30 +371,6 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
           </div>
         )}
 
-        {/* Own recording (with replay button) */}
-        {recordingUrl && recordingBlob && !recording && (
-          <div className="mt-4 rounded-xl border border-line p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <div className="text-xs font-semibold text-muted">Bản ghi của bạn</div>
-              <button
-                type="button"
-                onClick={replayOwnRecording}
-                className="rounded-lg bg-brand-soft px-2.5 py-1 text-[12px] font-bold text-brand-deep"
-              >
-                {replaying ? "⏸ Dừng" : "▶ Nghe lại bản ghi"}
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => void submitCheck(recordingBlob)}
-              disabled={checking}
-              className="mt-1 text-[12.5px] font-semibold text-brand-deep disabled:opacity-50"
-            >
-              Chấm lại bản ghi này
-            </button>
-          </div>
-        )}
-
         {checkError && <div className="mt-3 text-sm text-danger text-center">{checkError}</div>}
 
         {result && (
