@@ -54,7 +54,7 @@ export default function DashboardPage() {
         />
         <StatCard
           title="Gói"
-          value={account ? (q?.pro_active ? "Pro" : "Free") : "—"}
+          value={account ? (q?.pro_active ? account.active_plan?.display_name ?? account.plan_name ?? "Pro" : "Free") : "—"}
           sub={
             account
               ? q?.pro_active && account.plan_expires_at

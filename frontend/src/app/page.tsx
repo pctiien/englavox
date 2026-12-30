@@ -140,9 +140,9 @@ export default function LandingPage() {
         </div>
         <div className="grid md:grid-cols-3 gap-4">
           {[
-            ["Credit 10", "49.000đ", "10 lượt chấm"],
-            ["Credit 30", "129.000đ", "30 lượt chấm"],
-            ["Pro Monthly", "199.000đ", "30 ngày · không giới hạn"],
+            ["Pro Tuần", "99.000đ", "7 ngày · không giới hạn"],
+            ["Pro Tháng", "399.000đ", "30 ngày · không giới hạn"],
+            ["Pro Năm", "499.000đ", "365 ngày · không giới hạn"],
           ].map(([n, p, d]) => (
             <div key={n} className="rounded-card border border-line bg-surface p-5">
               <b>{n}</b>

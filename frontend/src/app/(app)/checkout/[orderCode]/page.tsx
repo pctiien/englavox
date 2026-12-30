@@ -34,7 +34,7 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs font-semibold"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink"
       title="Sao chép"
     >
       {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
@@ -52,6 +52,7 @@ export default function CheckoutPage() {
   const [order, setOrder] = useState<FullOrderStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paid, setPaid] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopPolling = useCallback(() => {
     if (pollRef.current) clearInterval(pollRef.current);
@@ -83,93 +84,145 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!paid) return;
-    const t = setTimeout(() => router.push("/dashboard"), 2500);
+    const t = setTimeout(() => setShowSuccess(true), 350);
     return () => clearTimeout(t);
-  }, [paid, router]);
+  }, [paid]);
 
   const transferNote = order?.transfer_note ?? `IELTS${orderCode}`;
   const amount = order?.amount_vnd ?? 0;
 
   const packageTitle = useMemo(() => {
     const code = order?.package_code;
-    if (code === "CREDIT_10") return "Credit 10 · +10 lượt";
-    if (code === "CREDIT_30") return "Credit 30 · +30 lượt";
-    if (code === "PRO_MONTHLY") return "Gói Pro · +30 ngày";
-    return code ?? "";
-  }, [order?.package_code]);
+    if (code === "PRO_WEEKLY") return "Pro Tuần · 7 ngày";
+    if (code === "PRO_MONTHLY") return "Pro Tháng · 30 ngày";
+    if (code === "PRO_YEARLY") return "Pro Năm · 365 ngày";
+    return order?.package_name ?? code ?? "";
+  }, [order?.package_code, order?.package_name]);
 
   const expired = order?.status === "CANCELLED" || order?.status === "EXPIRED";
+  const planLabel = order?.package_code === "PRO_WEEKLY" ? "Pro Tuần" : order?.package_code === "PRO_YEARLY" ? "Pro Năm" : "Pro Tháng";
 
   return (
     <div className="max-w-5xl">
-      <div className="flex items-center gap-3 mb-4">
+      <style jsx global>{`
+        @keyframes qrscan { 0% { top: -46px; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: calc(100% + 4px); opacity: 0; } }
+        @keyframes qrring { 0% { transform: scale(.97); opacity: .85; } 100% { transform: scale(1.07); opacity: 0; } }
+        @keyframes qrpop { 0% { transform: scale(.86); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes qrburst { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes qrfall { 0% { transform: translateY(-10px) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(150px) rotate(220deg); opacity: 0; } }
+        @keyframes qrdraw { to { stroke-dashoffset: 0; } }
+        @keyframes qrbounce { 0%,60%,100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+        @keyframes qrwave { 0%,100% { transform: scaleY(.5); } 50% { transform: scaleY(1); } }
+      `}</style>
+      <div className="mb-4 flex items-center gap-3">
         <Link href="/pricing" className="text-sm font-semibold text-muted hover:text-ink">
           ← Quay lại
         </Link>
       </div>
       <PageTitle title="Thanh toán" />
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid gap-5 lg:grid-cols-2">
         {/* Left: order + QR */}
         <Card className="p-4 lg:p-5">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-14 h-14 rounded-xl bg-amber-soft text-amber-deep grid place-items-center font-extrabold text-xs">
-              {order?.package_code === "PRO_MONTHLY" ? "PRO" : "CR"}
+          <div className="mb-3 flex items-center gap-3">
+            <div className="grid h-12 w-12 place-items-center rounded-[14px] bg-amber-soft text-[12px] font-extrabold text-amber-deep">
+              PRO
             </div>
             <div>
-              <b className="text-[17px]">{packageTitle}</b>
+              <b className="text-[16px]">{packageTitle}</b>
               <div className="text-xs text-muted">
-                Mã đơn: <span className="font-semibold">{orderCode}</span>
+                Mã đơn: <b>{orderCode}</b>
               </div>
             </div>
+            <span
+              className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+                paid ? "bg-brand-soft text-brand-deep" : expired ? "bg-danger-soft text-danger" : "bg-amber-soft text-amber-deep"
+              }`}
+            >
+              {!paid && !expired && (
+                <span className="flex items-center gap-0.5">
+                  {[0, 0.15, 0.3].map((d) => (
+                    <i key={d} className="h-[5px] w-[5px] rounded-full bg-[#16A34A]" style={{ animation: `qrbounce 1.2s ${d}s infinite` }} />
+                  ))}
+                </span>
+              )}
+              {paid ? "Đã thanh toán" : expired ? "Hết hạn" : "Đang chờ tiền về"}
+            </span>
           </div>
 
-          <div className="rounded-2xl border border-line p-4 grid place-items-center bg-surface">
-            {order?.vietqr_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={order.vietqr_url}
-                alt="VietQR"
-                className="w-[230px] h-[230px] object-contain"
-                onClick={() => window.open(order.vietqr_url, "_blank")}
-              />
-            ) : (
-              <div className="w-[230px] h-[230px] rounded-xl border border-dashed border-line grid place-items-center text-sm text-muted text-center p-4">
-                Đang tạo mã QR…
-              </div>
-            )}
-          </div>
+          <div className="relative flex flex-col items-center gap-3.5 overflow-hidden rounded-[18px] border border-line bg-surface-2 p-4">
+            <div className="relative grid h-[240px] w-[240px] place-items-center rounded-2xl border border-line bg-surface">
+              {!paid && !expired && (
+                <div
+                  className="pointer-events-none absolute -inset-[7px] rounded-[22px] border-2 border-[rgba(34,197,94,.45)]"
+                  style={{ animation: "qrring 2.4s ease-out infinite" }}
+                  aria-hidden
+                />
+              )}
+              {order?.vietqr_url ? (
+                <div className="relative h-[230px] w-[230px] overflow-hidden rounded-2xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={order.vietqr_url}
+                    alt="VietQR"
+                    className="h-full w-full object-contain"
+                    onClick={() => window.open(order.vietqr_url, "_blank")}
+                  />
+                  {/* Scan line clipped strictly inside the QR image */}
+                  {!paid && !expired && (
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+                      <div
+                        className="absolute left-0 right-0 h-[46px] border-b-2 border-[#22C55E]"
+                        style={{
+                          background: "linear-gradient(180deg, rgba(34,197,94,0), rgba(34,197,94,.30) 72%, rgba(34,197,94,.55))",
+                          animation: "qrscan 2.8s cubic-bezier(.45,.05,.55,.95) infinite",
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="grid h-[230px] w-[230px] place-items-center rounded-xl border border-dashed border-line text-center text-sm text-muted">
+                  Đang tạo mã QR…
+                </div>
+              )}
+            </div>
 
-          <div className="mt-3 rounded-xl border border-line bg-surface-2 p-3 text-center">
             {paid ? (
-              <div className="flex items-center justify-center gap-2 text-brand-deep font-bold">
-                <CheckIcon size={18} /> Đã thanh toán! Đang chuyển về trang chủ…
+              <div className="flex items-center justify-center gap-2 font-bold text-brand-deep">
+                <CheckIcon size={18} /> Đã thanh toán!
               </div>
             ) : expired ? (
-              <div className="text-danger font-semibold">
+              <div className="font-semibold text-danger">
                 Đơn đã hết hạn.{" "}
                 <Link href="/pricing" className="underline">
                   Tạo đơn mới
                 </Link>
               </div>
             ) : (
-              <div className="flex items-center justify-center gap-2 text-[13px] font-semibold">
-                <WaveIcon size={18} className="text-brand" />
-                Đang chờ tiền về... thường dưới 1 phút
+              <div className="flex items-center gap-2 text-[12.5px] text-muted">
+                <span className="flex h-[18px] items-end gap-[3px]" aria-hidden>
+                  {[6, 12, 18, 9, 14, 7].map((h, i) => (
+                    <i
+                      key={i}
+                      className="block w-[3px] rounded-[2px] bg-[#22C55E]"
+                      style={{ height: h, animation: `qrwave 1.1s ${i * 0.1}s ease-in-out infinite` }}
+                    />
+                  ))}
+                </span>
+                Đang chờ xác nhận thanh toán…
               </div>
             )}
+            <p className="m-0 text-center text-xs text-muted">Tiền về là tự lên gói, kể cả khi bạn đã rời trang này.</p>
           </div>
-          <p className="text-xs text-muted mt-3">
-            Tiền về là tự lên gói, kể cả khi bạn đã rời trang này.
-          </p>
         </Card>
 
         {/* Right: transfer info */}
         <div className="space-y-4">
           <Card className="p-4 lg:p-5">
-            <div className="flex items-start justify-between gap-3 mb-2">
+            <div className="mb-2 flex items-start justify-between gap-3">
               <div>
-                <b className="text-base">{order?.bank_name ?? "Ngân hàng"}</b>
+                <b className="text-[15px]">{order?.bank_name ?? "Ngân hàng"}</b>
                 <div className="text-xs text-muted">{order?.account_name ?? ""}</div>
               </div>
               <span
@@ -183,39 +236,38 @@ export default function CheckoutPage() {
 
             <div className="divide-y divide-line">
               <div className="flex items-center justify-between py-2.5">
-                <span className="text-xs text-muted">Số tài khoản</span>
-                <span className="flex items-center gap-2">
-                  <b>{order?.account_number ?? "—"}</b>
-                  {order?.account_number && <CopyButton text={order.account_number} label="" />}
-                </span>
+                <div>
+                  <div className="text-xs text-muted">Số tài khoản</div>
+                  <span className="flex items-center gap-2">
+                    <b>{order?.account_number ?? "—"}</b>
+                  </span>
+                </div>
+                {order?.account_number && <CopyButton text={order.account_number} />}
               </div>
               <div className="flex items-center justify-between py-2.5">
-                <span className="text-xs text-muted">Số tiền</span>
-                <span className="flex items-center gap-2">
+                <div>
+                  <div className="text-xs text-muted">Số tiền</div>
                   <b className="tabular">{amount ? `${amount.toLocaleString("vi-VN")} VND` : "—"}</b>
-                  {amount > 0 && <CopyButton text={String(amount)} label="" />}
-                </span>
+                </div>
+                {amount > 0 && <CopyButton text={String(amount)} />}
               </div>
               <div className="py-2.5">
                 <span className="text-xs text-muted">Nội dung chuyển khoản</span>
                 <div className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-brand bg-brand-soft px-3 py-2.5">
-                  <b className="text-brand-deep tracking-wide">{transferNote}</b>
+                  <b className="tracking-wide text-brand-deep">{transferNote}</b>
                   <CopyButton text={transferNote} />
                 </div>
               </div>
             </div>
 
-            <div className="mt-2 rounded-xl bg-amber-soft border border-amber/40 p-3">
-              <b className="text-[13px]">GIỮ NGUYÊN nội dung này, đừng sửa hay thêm chữ</b>
-              <div className="text-xs text-muted mt-1">
-                Dùng đúng nội dung thì tiền vào là tự lên gói.
-              </div>
+            <div className="mt-2 rounded-xl border border-amber/40 bg-amber-soft p-3 text-[#6B5208]">
+              <b className="text-[13px]">GIỮ NGUYÊN nội dung này</b> — đừng sửa hay thêm chữ. Tiền vào là tự lên gói.
             </div>
           </Card>
 
           <Card className="p-4">
-            <h3 className="text-xs font-semibold text-muted mb-2">Cách thanh toán</h3>
-            <ol className="list-decimal pl-5 text-sm text-muted space-y-1">
+            <h3 className="mb-2 text-xs font-semibold text-muted">CÁCH THANH TOÁN</h3>
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">
               <li>Mở app ngân hàng → Quét mã QR</li>
               <li>Kiểm tra đúng số tiền &amp; nội dung</li>
               <li>Xác nhận chuyển khoản</li>
@@ -223,18 +275,76 @@ export default function CheckoutPage() {
           </Card>
 
           {error && <p className="text-sm text-danger">{error}</p>}
-
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold">
-              Cần hóa đơn ghi tên công ty?
-            </button>
-            <button type="button" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold">
-              Chuyển rồi mà chưa được kích hoạt? Nhắn Zalo
-            </button>
-          </div>
-          <p className="text-xs text-muted">Nhắn gửi kèm ảnh chuyển khoản và email của bạn nhé.</p>
         </div>
       </div>
+
+      {showSuccess && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-[rgba(20,35,26,.5)] p-5">
+          <div
+            className="relative w-full max-w-[380px] overflow-hidden rounded-3xl bg-surface px-6 pb-5 pt-7 text-center shadow-[0_30px_70px_rgba(20,35,26,.32)]"
+            style={{ animation: "qrpop .5s cubic-bezier(.2,1.2,.3,1)" }}
+          >
+            <div className="pointer-events-none absolute inset-0" aria-hidden>
+              {[
+                ["12%", "#16A34A", ".1s"],
+                ["22%", "#FACC15", ".45s"],
+                ["34%", "#22C55E", ".2s"],
+                ["48%", "#EAB308", ".6s"],
+                ["60%", "#16A34A", ".35s"],
+                ["72%", "#F59E0B", ".05s"],
+                ["84%", "#22C55E", ".5s"],
+                ["90%", "#16A34A", ".25s"],
+              ].map(([left, bg, delay], i) => (
+                <i
+                  key={i}
+                  className="absolute -top-2.5 h-3 w-2 rounded-[2px]"
+                  style={{ left, background: bg, animation: `qrfall 1.6s ${delay} ease-in infinite` }}
+                />
+              ))}
+            </div>
+            <div
+              className="relative mx-auto grid h-[88px] w-[88px] place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#4ADE80,#16A34A_60%,#0E8A3C)]"
+              style={{ animation: "qrburst .7s cubic-bezier(.2,1.4,.4,1)" }}
+            >
+              <svg viewBox="0 0 48 48" className="h-[42px] w-[42px]">
+                <circle cx="24" cy="24" r="21" fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="4" />
+                <path
+                  d="M14 25l7 7 14-15"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ strokeDasharray: 40, strokeDashoffset: 40, animation: "qrdraw .55s .2s ease-out forwards" }}
+                />
+              </svg>
+            </div>
+            <h3 className="mt-3 text-[22px] font-extrabold text-ink">Thanh toán thành công!</h3>
+            <p className="text-sm text-muted">{planLabel} đã được kích hoạt vào tài khoản của bạn.</p>
+            <div className="my-2.5 text-[26px] font-extrabold text-brand-deep">{amount.toLocaleString("vi-VN")} VND</div>
+            <p className="text-xs text-muted">
+              Mã đơn {orderCode}
+              {order?.paid_at ? ` · ${new Date(order.paid_at).toLocaleString("vi-VN", { hour12: false })}` : ""}
+            </p>
+            <div className="mt-4 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => router.push("/practice")}
+                className="w-full rounded-xl bg-brand px-3.5 py-2.5 text-sm font-bold text-white"
+              >
+                Tiếp tục luyện nói →
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/payments")}
+                className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-bold text-ink"
+              >
+                Xem lịch sử thanh toán
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -243,3 +243,40 @@ export function createOrder(packageCode: string) {
 export function getOrderStatus(orderCode: string | number) {
   return apiFetch<OrderStatus>(`/api/v1/payments/orders/${orderCode}/status`);
 }
+
+export function getPackages() {
+  return apiFetch<import("./types").PackageInfo[]>("/api/v1/payments/packages");
+}
+
+export function getPaymentHistory() {
+  return apiFetch<import("./types").PaymentHistoryItem[]>("/api/v1/payments/history");
+}
+
+export function getDiscounts() {
+  return apiFetch<import("./types").DiscountInfo[]>("/api/v1/admin/discounts");
+}
+
+export function createDiscount(body: Record<string, unknown>) {
+  return apiFetch<import("./types").DiscountInfo>("/api/v1/admin/discounts", {
+    method: "POST",
+    body,
+  });
+}
+
+export function updateDiscount(id: string, body: Record<string, unknown>) {
+  return apiFetch<import("./types").DiscountInfo>(`/api/v1/admin/discounts/${id}`, {
+    method: "PUT",
+    body,
+  });
+}
+
+export function toggleDiscount(id: string, enabled: boolean) {
+  return apiFetch<import("./types").DiscountInfo>(
+    `/api/v1/admin/discounts/${id}/toggle?enabled=${enabled}`,
+    { method: "POST" }
+  );
+}
+
+export function deleteDiscount(id: string) {
+  return apiFetch<void>(`/api/v1/admin/discounts/${id}`, { method: "DELETE" });
+}
