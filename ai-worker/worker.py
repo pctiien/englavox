@@ -184,10 +184,14 @@ def process_word_check(word_data: dict):
 
 
 def phones_to_ipa_text(phones: list[str]) -> str:
-    """Convert ARPAbet phones from g2p_en to a compact IPA string."""
+    """Convert ARPAbet phones from g2p_en into an IPA string.
+
+    Space tokens emitted by g2p_en are kept so multi-word phrases stay
+    readable (e.g. "/aɪ faɪnd ɪt/").
+    """
     try:
         from audio_pipeline import phones_to_ipa
-        return phones_to_ipa([p for p in phones if p and p.strip()])
+        return phones_to_ipa(list(phones))
     except Exception:
         return ""
 

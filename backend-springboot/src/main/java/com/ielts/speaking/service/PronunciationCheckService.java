@@ -94,18 +94,25 @@ public class PronunciationCheckService {
         try {
             Map<String, Object> payload = Map.of("id", reqId, "text", text.trim());
             redisTemplate.opsForList().leftPush(IPA_TEXT_QUEUE, objectMapper.writeValueAsString(payload));
-            for (int i = 0; i < 16; i++) {
+            // The worker may be carrying out one long grading request when the
+            // IPA lookup arrives, so allow up to 8 seconds (the old 16 x 150 ms
+            // budget frequently returned an empty IPA when the queue was busy).
+            for (int i = 0; i < 80; i++) {
                 String raw = redisTemplate.opsForValue().get(IPA_RESULT_PREFIX + reqId);
                 if (raw != null) {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> res = objectMapper.readValue(raw, Map.class);
-                    if ("COMPLETED".equals(res.get("status"))) {
-                        Object ipa = res.get("ipa");
-                        return ipa == null ? "" : ipa.toString();
+                    try {
+                        Map<?, ?> res = objectMapper.readValue(raw, Map.class);
+                        if ("COMPLETED".equals(res.get("status"))) {
+                            Object ipa = res.get("ipa");
+                            return ipa == null ? "" : ipa.toString();
+                        }
+                        // FAILED: worker gave up — do not keep polling.
+                        return "";
+                    } catch (Exception parseError) {
+                        return "";
                     }
-                    return "";
                 }
-                Thread.sleep(150);
+                Thread.sleep(100);
             }
             return "";
         } catch (InterruptedException e) {
