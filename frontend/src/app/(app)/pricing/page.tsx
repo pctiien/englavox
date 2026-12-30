@@ -66,14 +66,45 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
   const saved = pkg.price_vnd - pkg.final_price_vnd;
   return (
     <div
-      className={`relative flex flex-col rounded-[20px] border bg-surface p-6 transition-all duration-200 ${
+      className={`relative flex flex-col overflow-hidden rounded-[20px] border bg-surface p-6 transition-all duration-200 ${
         highlighted
-          ? "-translate-y-1 border-[#9FD9B4] bg-gradient-to-b from-[#F3FBF6] to-surface shadow-[0_0_0_3px_rgba(22,163,74,.16),0_18px_34px_rgba(22,163,74,.18)]"
+          ? "-translate-y-1 border-[#16A34A] bg-gradient-to-b from-[#E6F8EC] via-[#F7FDF9] to-surface"
           : meta.hot
             ? "border-[#BCE5CC] bg-gradient-to-b from-[#F6FCF8] to-surface shadow-[0_8px_22px_rgba(22,163,74,.10)] hover:-translate-y-[2px] hover:shadow-card"
             : "border-line hover:-translate-y-[3px] hover:shadow-card"
       }`}
+      style={highlighted ? { animation: "planGlow 2.4s ease-in-out infinite" } : undefined}
     >
+      {highlighted && (
+        <>
+          {/* Animated sheen sweeping across the selected card */}
+          <span
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3"
+            style={{
+              background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0))",
+              animation: "planShine 3.2s ease-in-out infinite",
+            }}
+            aria-hidden
+          />
+          {/* Sparkles near the top-right corner */}
+          <span
+            className="pointer-events-none absolute right-5 top-4 text-[18px] leading-none text-[#22C55E]"
+            style={{ animation: "sparkle 2s ease-in-out infinite" }}
+            aria-hidden
+          >
+            ✦
+          </span>
+          <span
+            className="pointer-events-none absolute right-12 top-10 text-[12px] leading-none text-[#4ADE80]"
+            style={{ animation: "sparkle 2.6s .5s ease-in-out infinite" }}
+            aria-hidden
+          >
+            ✦
+          </span>
+          <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#22C55E]/15 blur-2xl" aria-hidden />
+          <span className="pointer-events-none absolute -bottom-12 -left-10 h-36 w-36 rounded-full bg-[#22C55E]/10 blur-2xl" aria-hidden />
+        </>
+      )}
       {meta.ribbon && (
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#F59E0B] to-[#EAB308] px-3 py-1 text-[12px] font-extrabold text-white shadow-[0_6px_14px_rgba(234,179,8,.35)]">
           {meta.ribbon}
@@ -165,6 +196,11 @@ export default function PricingPage() {
 
   return (
     <div className="max-w-6xl">
+      <style jsx global>{`
+        @keyframes planGlow { 0%,100% { box-shadow: 0 0 0 3px rgba(22,163,74,.18), 0 18px 34px rgba(22,163,74,.18), 0 0 30px rgba(34,197,94,.22); } 50% { box-shadow: 0 0 0 5px rgba(22,163,74,.26), 0 22px 40px rgba(22,163,74,.26), 0 0 46px rgba(34,197,94,.36); } }
+        @keyframes planShine { 0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; } 15% { opacity: .65; } 55% { opacity: .45; } 100% { transform: translateX(220%) skewX(-18deg); opacity: 0; } }
+        @keyframes sparkle { 0%,100% { transform: scale(.6) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(90deg); opacity: 1; } }
+      `}</style>
       <PageTitle title="Chọn gói" sub="Chuyển khoản xong, trang tự cập nhật sau vài giây." />
 
       {account && (
