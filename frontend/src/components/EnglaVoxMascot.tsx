@@ -162,7 +162,7 @@ export function EnglaVoxMascotRun({
   return (
     <span className={`evx-run-track ${className}`} style={style} aria-hidden="true">
       <span className="evx-run-ghost">
-        <EnglaVoxMascot state={state} size={ghostSize} />
+        <EnglaVoxMascot state={state} size={ghostSize} motion="run" />
       </span>
       <span className="evx-runner">
         <EnglaVoxMascot state={state} size={size} motion="run" />

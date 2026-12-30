@@ -175,7 +175,7 @@ body {
   z-index: 1;
   margin-left: -16px;
   opacity: 0.16;
-  animation: evxRunAcross 5.5s ease-in-out infinite alternate;
+  animation: evxRunAcross 5.5s ease-in-out infinite alternate, evxRunFace 11s linear infinite;
 }
 
 /* shimmer skeleton */

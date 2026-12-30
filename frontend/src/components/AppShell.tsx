@@ -11,6 +11,7 @@ import {
   HistoryIcon,
   HomeIcon,
   MicIcon,
+  SparklesIcon,
   UserIcon,
   VocabIcon,
 } from "./Icons";
@@ -27,6 +28,7 @@ const NAV = [
     { href: "/mock", label: "Thi thử", Icon: ExamIcon },
     { href: "/history", label: "Lịch sử", Icon: HistoryIcon },
     { href: "/vocab", label: "Sổ từ vựng", Icon: VocabIcon },
+    { href: "/flashcard", label: "Flashcard", Icon: SparklesIcon },
   ]},
   { group: "Tài khoản", items: [
     { href: "/pricing", label: "Bảng giá", Icon: CardIcon },
