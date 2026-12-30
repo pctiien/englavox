@@ -1,33 +1,52 @@
 package com.ielts.speaking.entity;
 
 /**
- * Purchasable packages, their VietQR price in VND, and the benefit granted on payment.
+ * Purchasable time-based plans and the plan they grant on payment.
+ *
+ * Legacy credit packages (CREDIT_10, CREDIT_30) were removed from the pricing
+ * screen; orders referencing them that were already paid stay fulfilled.
  */
 public enum SubscriptionPackage {
-    CREDIT_10(49_000L, 10, false),
-    CREDIT_30(129_000L, 30, false),
-    PRO_MONTHLY(199_000L, 0, true);
+    PRO_WEEKLY(99_000L, PlanType.PRO_WEEKLY, 7),
+    PRO_MONTHLY(399_000L, PlanType.PRO_MONTHLY, 30),
+    PRO_YEARLY(499_000L, PlanType.PRO_YEARLY, 365);
 
     private final long priceVnd;
-    private final int credits;
-    private final boolean proPlan;
+    private final PlanType planType;
+    private final int durationDays;
 
-    SubscriptionPackage(long priceVnd, int credits, boolean proPlan) {
+    SubscriptionPackage(long priceVnd, PlanType planType, int durationDays) {
         this.priceVnd = priceVnd;
-        this.credits = credits;
-        this.proPlan = proPlan;
+        this.planType = planType;
+        this.durationDays = durationDays;
     }
 
     public long getPriceVnd() {
         return priceVnd;
     }
 
-    public int getCredits() {
-        return credits;
+    public PlanType getPlanType() {
+        return planType;
     }
 
-    public boolean isProPlan() {
-        return proPlan;
+    public int getDurationDays() {
+        return durationDays;
+    }
+
+    public String getDisplayName() {
+        return switch (this) {
+            case PRO_WEEKLY -> "Pro Tuần";
+            case PRO_MONTHLY -> "Pro Tháng";
+            case PRO_YEARLY -> "Pro Năm";
+        };
+    }
+
+    public String getDescription() {
+        return switch (this) {
+            case PRO_WEEKLY -> "7 ngày · không giới hạn";
+            case PRO_MONTHLY -> "30 ngày · không giới hạn";
+            case PRO_YEARLY -> "365 ngày · không giới hạn";
+        };
     }
 
     public static SubscriptionPackage fromCode(String code) {

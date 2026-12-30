@@ -30,6 +30,12 @@ public class PaymentOrder {
     @Column(name = "amount_vnd", nullable = false)
     private Long amountVnd;
 
+    @Column(name = "discount_id")
+    private UUID discountId;
+
+    @Column(name = "discount_vnd", nullable = false)
+    private Long discountVnd = 0L;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PaymentStatus status = PaymentStatus.PENDING;

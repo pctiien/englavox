@@ -16,6 +16,8 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, UUID
 
     Optional<PaymentOrder> findByOrderCode(Long orderCode);
 
+    java.util.List<PaymentOrder> findByUserIdOrderByCreatedAtDesc(UUID userId);
+
     @Modifying
     @Query(value = """
         UPDATE payment_orders

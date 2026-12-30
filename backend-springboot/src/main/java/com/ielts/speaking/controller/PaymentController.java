@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 import java.util.UUID;
 
-@Tag(name = "Payments", description = "VietQR payment orders for credit and Pro packages")
+@Tag(name = "Payments", description = "VietQR payment orders for Pro plans (weekly/monthly/yearly)")
 @RestController
 @RequestMapping("/api/v1/payments")
 public class PaymentController {
@@ -22,7 +22,7 @@ public class PaymentController {
     }
 
     @Operation(summary = "Create a payment order",
-            description = "Creates a PENDING order for CREDIT_10, CREDIT_30 or PRO_MONTHLY and returns "
+            description = "Creates a PENDING order for PRO_WEEKLY, PRO_MONTHLY or PRO_YEARLY and returns "
                     + "the VietQR image URL with transfer note IELTS<orderCode>.")
     @PostMapping("/create-order")
     public ResponseEntity<Map<String, Object>> createOrder(
@@ -40,5 +40,17 @@ public class PaymentController {
             @PathVariable long orderCode
     ) {
         return ResponseEntity.ok(paymentService.getOrderStatus(userId, orderCode));
+    }
+
+    @Operation(summary = "Payment history", description = "Returns the authenticated user's payment orders, newest first.")
+    @GetMapping("/history")
+    public ResponseEntity<java.util.List<Map<String, Object>>> getHistory(@AuthenticationPrincipal UUID userId) {
+        return ResponseEntity.ok(paymentService.getHistory(userId));
+    }
+
+    @Operation(summary = "Package catalogue", description = "Lists PRO_WEEKLY/PRO_MONTHLY/PRO_YEARLY with current discounts.")
+    @GetMapping("/packages")
+    public ResponseEntity<java.util.List<Map<String, Object>>> getPackages() {
+        return ResponseEntity.ok(paymentService.getPackages());
     }
 }

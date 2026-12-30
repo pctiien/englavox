@@ -95,7 +95,7 @@ public class SpeakingSubmissionService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
 
-        boolean isProActive = user.getPlanType() == PlanType.PRO_MONTHLY
+        boolean isProActive = user.getPlanType() != null && user.getPlanType().isPro()
                 && user.getPlanExpiresAt() != null
                 && user.getPlanExpiresAt().isAfter(Instant.now());
 
