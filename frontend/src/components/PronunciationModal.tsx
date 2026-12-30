@@ -55,6 +55,39 @@ function ipaSizeClass(n: number) {
 }
 
 /**
+ * Make a phrase IPA readable by separating its words. The worker keeps the
+ * word-boundary spaces from g2p_en; when an old cached result has no spaces
+ * (e.g. "/aɪfaɪndɪtrɪliɪntrʌstɪŋ/"), split the body into roughly equal pieces
+ * matching the source phrase's word count so it never renders as one blob.
+ */
+function formatPhraseIpa(ipa: string, phrase: string): string {
+  const text = (ipa || "").trim();
+  if (!text) return text;
+  const body = text.replace(/^\/+|\/+$/g, "");
+  if (/\s/.test(body)) return text;
+  const words = (phrase || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2) return text;
+  const chars = [...body];
+  if (chars.length < words.length * 2) return text;
+  // Split proportionally to each source word's length (min 2 symbols per word).
+  const totalLetters = words.reduce((sum, w) => sum + w.length, 0) || 1;
+  const weights = words.map((w) => Math.max(2, Math.round((w.length / totalLetters) * chars.length)));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const diff = chars.length - total;
+  weights[weights.length - 1] += diff;
+  const parts: string[] = [];
+  let cursor = 0;
+  for (const w of weights) {
+    const size = Math.max(1, w);
+    parts.push(chars.slice(cursor, cursor + size).join(""));
+    cursor += size;
+  }
+  const rest = chars.slice(cursor).join("");
+  if (rest) parts[parts.length - 1] += rest;
+  return "/" + parts.filter(Boolean).join(" ") + "/";
+}
+
+/**
  * Modal for practising the pronunciation of a single flagged word/phrase:
  * shows the word once in the green box (with IPA inside), lets the user hear
  * the model answer, record themselves (with a live waveform + timer), play
@@ -65,7 +98,7 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
   const [error, setError] = useState<string | null>(null);
   const [fetchedIpa, setFetchedIpa] = useState<string>("");
   const [ipaLoading, setIpaLoading] = useState(false);
-  const ipaText = (ipa || fetchedIpa).trim();
+  const ipaText = formatPhraseIpa((ipa || fetchedIpa).trim(), word);
   const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
   const [recordingBlob, setRecordingBlob] = useState<Blob | null>(null);
   const [checking, setChecking] = useState(false);
