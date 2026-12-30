@@ -26,6 +26,9 @@ export default function HistoryPage() {
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  // The loaded row (kept after a pause so the same clip can resume at the
+  // paused position). `playingId` only tracks rows that are currently playing.
+  const [pausedId, setPausedId] = useState<string | null>(null);
 
   // Group attempts by part + question (newest first).
   const groups = useMemo(() => {
@@ -94,9 +97,20 @@ export default function HistoryPage() {
   };
 
   const togglePlay = async (h: HistoryItem) => {
-    if (playingId === h.job_id && audioRef.current) {
-      if (audioRef.current.paused) void audioRef.current.play().catch(() => {});
-      else audioRef.current.pause();
+    // Clicking the row that is currently playing pauses it and returns the
+    // button to "Nghe". Clicking that same row again resumes at the paused
+    // position instead of reloading from the start.
+    if (audioRef.current && (playingId === h.job_id || pausedId === h.job_id)) {
+      const el = audioRef.current;
+      if (el.paused) {
+        void el.play().catch(() => {});
+        setPlayingId(h.job_id);
+        setPausedId(null);
+      } else {
+        el.pause();
+        setPlayingId(null);
+        setPausedId(h.job_id);
+      }
       return;
     }
     try {
@@ -104,9 +118,17 @@ export default function HistoryPage() {
       const url = URL.createObjectURL(blob);
       if (!audioRef.current) audioRef.current = new Audio();
       const el = audioRef.current;
+      // Stop any other recording that may still be playing before swapping src.
+      el.pause();
       el.src = url;
       setPlayingId(h.job_id);
-      el.onended = () => setPlayingId(null);
+      setPausedId(null);
+      // When the clip runs out, reset the button to "Nghe" (not "Tiếp tục")
+      // because there is no paused position to resume from.
+      el.onended = () => {
+        setPlayingId(null);
+        setPausedId(null);
+      };
       void el.play().catch(() => {});
     } catch {
       /* ignore */
@@ -332,9 +354,20 @@ export default function HistoryPage() {
                               <button
                                 type="button"
                                 onClick={() => void togglePlay(h)}
+                                title={
+                                  playingId === h.job_id
+                                    ? "Tạm dừng bản ghi âm"
+                                    : pausedId === h.job_id
+                                      ? "Nghe tiếp bản ghi âm"
+                                      : "Nghe bản ghi âm"
+                                }
                                 className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
                               >
-                                {playingId === h.job_id ? "■" : "▶"} Nghe
+                                {playingId === h.job_id
+                                  ? "⏸ Tạm dừng"
+                                  : pausedId === h.job_id
+                                    ? "▶ Tiếp tục"
+                                    : "▶ Nghe"}
                               </button>
                             )}
                           </div>
