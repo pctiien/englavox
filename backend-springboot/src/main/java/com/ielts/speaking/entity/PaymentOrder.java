@@ -23,9 +23,8 @@ public class PaymentOrder {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "package_code", nullable = false, length = 20)
-    private SubscriptionPackage packageCode;
+    private String packageCode;
 
     @Column(name = "amount_vnd", nullable = false)
     private Long amountVnd;
@@ -48,6 +47,15 @@ public class PaymentOrder {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    /** Package enum when the stored code is a current plan (legacy credit codes return null). */
+    public SubscriptionPackage resolvePackage() {
+        return packageCode == null ? null : SubscriptionPackage.fromCode(packageCode);
+    }
+
+    public void setPackageCode(SubscriptionPackage pkg) {
+        this.packageCode = pkg == null ? null : pkg.name();
+    }
 
     @PrePersist
     protected void onCreate() {

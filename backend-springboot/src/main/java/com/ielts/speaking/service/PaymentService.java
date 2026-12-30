@@ -172,13 +172,15 @@ public class PaymentService {
                 .filter(o -> o.getUserId().equals(userId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment order not found."));
         var user = userRepository.findById(userId).orElse(null);
-        SubscriptionPackage pkg = order.getPackageCode();
+        SubscriptionPackage pkg = order.resolvePackage();
+        String pkgName = pkg == null ? legacyPackageName(order.getPackageCode()) : pkg.getDisplayName();
+        String pkgCode = order.getPackageCode();
         String transferNote = "IELTS" + order.getOrderCode();
         String vietQrUrl = buildVietQrUrl(order.getAmountVnd(), transferNote);
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("order_code", order.getOrderCode());
-        response.put("package_code", pkg.name());
-        response.put("package_name", pkg.getDisplayName());
+        response.put("package_code", pkgCode);
+        response.put("package_name", pkgName);
         response.put("amount_vnd", order.getAmountVnd());
         response.put("discount_vnd", order.getDiscountVnd() == null ? 0 : order.getDiscountVnd());
         response.put("status", order.getStatus().name());
@@ -190,9 +192,15 @@ public class PaymentService {
         response.put("account_number", accountNumber);
         response.put("account_name", accountName);
         response.put("credits_granted", 0);
-        response.put("plan_extension_days", pkg.getDurationDays());
+        response.put("plan_extension_days", pkg == null ? 0 : pkg.getDurationDays());
         response.put("plan_expires_at", user == null || user.getPlanExpiresAt() == null ? null : user.getPlanExpiresAt().toString());
         return response;
+    }
+
+    private static String legacyPackageName(String code) {
+        if ("CREDIT_10".equals(code)) return "Credit 10";
+        if ("CREDIT_30".equals(code)) return "Credit 30";
+        return code == null ? "" : code;
     }
 
     /** Payment history for the authenticated user, newest first. */
@@ -202,8 +210,9 @@ public class PaymentService {
         orders.forEach(o -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("order_code", o.getOrderCode());
-                    m.put("package_code", o.getPackageCode().name());
-                    m.put("package_name", o.getPackageCode().getDisplayName());
+                    m.put("package_code", o.getPackageCode());
+                    SubscriptionPackage hp = o.resolvePackage();
+                    m.put("package_name", hp == null ? legacyPackageName(o.getPackageCode()) : hp.getDisplayName());
                     m.put("amount_vnd", o.getAmountVnd());
                     m.put("discount_vnd", o.getDiscountVnd() == null ? 0 : o.getDiscountVnd());
                     m.put("status", o.getStatus().name());
@@ -221,7 +230,7 @@ public class PaymentService {
         if (updated == 0) return false;
         PaymentOrder order = paymentOrderRepository.findByOrderCode(orderCode)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment order not found."));
-        SubscriptionPackage pkg = order.getPackageCode();
+        SubscriptionPackage pkg = order.resolvePackage();
         if (pkg != null) {
             planQueueService.enqueue(order.getUserId(), pkg, order.getId(), now);
             planQueueService.refresh(order.getUserId(), now);
