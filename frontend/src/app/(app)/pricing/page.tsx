@@ -80,7 +80,7 @@ function PlanCard({ pkg, busy, onPay }: { pkg: PackageInfo; busy: boolean; onPay
           {meta.badge}
         </span>
       )}
-      <div className="flex items-center gap-2.5">
+      <div className={`flex items-center gap-2.5 ${meta.badge ? "pr-16 sm:pr-0" : ""}`}>
         <div
           className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-[14px] font-extrabold ${meta.iconBg} ${meta.iconColor}`}
         >
@@ -190,7 +190,7 @@ export default function PricingPage() {
         </div>
         <h2 className="text-[30px] font-extrabold">Bảng giá luyện IELTS Speaking</h2>
         <p className="mt-1.5 text-[15px] opacity-85">Chọn gói phù hợp — thanh toán qua VietQR, kích hoạt tự động trong vài giây.</p>
-        <div className="relative z-10 mt-4 inline-flex gap-1 rounded-xl border border-white/25 bg-white/15 p-1 text-[14px] font-bold">
+        <div className="relative z-10 mt-4 inline-flex flex-wrap gap-1 rounded-xl border border-white/25 bg-white/15 p-1 text-[13px] font-bold sm:text-[14px]">
           <span className="rounded-[9px] bg-white px-5 py-2 text-[#0E3D24]">Tuần</span>
           <span className="px-5 py-2">Tháng</span>
           <span className="px-5 py-2">
