@@ -232,12 +232,12 @@ export default function FlashcardPage() {
                     } ${count === 0 ? "cursor-not-allowed opacity-45" : ""}`}
                   >
                     <span
-                      className={`grid h-[18px] w-[18px] flex-none place-items-center rounded-[6px] border text-[11px] font-black ${
+                      className={`grid h-[18px] w-[18px] flex-none place-items-center rounded-[6px] border ${
                         on ? "border-brand bg-brand text-white" : "border-[#CBD5E1] bg-white text-transparent"
                       }`}
                       aria-hidden
                     >
-                      ✓
+                      <CheckIcon size={11} />
                     </span>
                     <span className="min-w-0 truncate">{nb.name}</span>
                     <span className={`ml-auto flex-none text-[10.5px] font-semibold ${on ? "text-brand-deep" : "text-muted"}`}>

@@ -122,9 +122,9 @@ export default function CheckoutPage() {
       </div>
       <PageTitle title="Thanh toán" />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Left: order + QR */}
-        <Card className="p-4 lg:p-5">
+        <Card className="min-w-0 p-4 lg:p-5">
           <div className="mb-3 flex items-center gap-3">
             <div className="grid h-12 w-12 place-items-center rounded-[14px] bg-amber-soft text-[12px] font-extrabold text-amber-deep">
               PRO
@@ -152,7 +152,7 @@ export default function CheckoutPage() {
           </div>
 
           <div className="relative flex flex-col items-center gap-3.5 overflow-hidden rounded-[18px] border border-line bg-surface-2 p-4">
-            <div className="relative grid h-[240px] w-[240px] place-items-center rounded-2xl border border-line bg-surface">
+            <div className="relative grid aspect-square w-full max-w-[240px] place-items-center rounded-2xl border border-line bg-surface p-[5px]">
               {!paid && !expired && (
                 <div
                   className="pointer-events-none absolute -inset-[7px] rounded-[22px] border-2 border-[rgba(16,185,129,.45)]"
@@ -161,7 +161,7 @@ export default function CheckoutPage() {
                 />
               )}
               {order?.vietqr_url ? (
-                <div className="relative h-[230px] w-[230px] overflow-hidden rounded-2xl">
+                <div className="relative h-full w-full overflow-hidden rounded-2xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={order.vietqr_url}
@@ -183,7 +183,7 @@ export default function CheckoutPage() {
                   )}
                 </div>
               ) : (
-                <div className="grid h-[230px] w-[230px] place-items-center rounded-xl border border-dashed border-line text-center text-sm text-muted">
+                <div className="grid h-full w-full place-items-center rounded-xl border border-dashed border-line text-center text-sm text-muted">
                   Đang tạo mã QR…
                 </div>
               )}
@@ -211,7 +211,7 @@ export default function CheckoutPage() {
         </Card>
 
         {/* Right: transfer info */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card className="p-4 lg:p-5">
             <div className="mb-2 flex items-start justify-between gap-3">
               <div>

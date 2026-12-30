@@ -7,7 +7,7 @@ import { getHistory, getStatus, getSubmissionAudio } from "@/lib/api";
 import type { HistoryItem, SubmissionResult } from "@/lib/types";
 import { Card, NotesEmptyIllustration, PageTitle, Skeleton } from "@/components/ui";
 import { ResultPanel } from "@/components/ResultPanel";
-import { CloseIcon } from "@/components/Icons";
+import { CloseIcon, PauseIcon, PlayIcon } from "@/components/Icons";
 
 const PART_FILTERS = ["All", "Part 1", "Part 2", "Part 3"];
 
@@ -361,13 +361,25 @@ export default function HistoryPage() {
                                       ? "Nghe tiếp bản ghi âm"
                                       : "Nghe bản ghi âm"
                                 }
-                                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
+                                className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
                               >
                                 {playingId === h.job_id
-                                  ? "⏸ Tạm dừng"
+                                  ? (
+                                      <>
+                                        <PauseIcon size={12} /> Tạm dừng
+                                      </>
+                                    )
                                   : pausedId === h.job_id
-                                    ? "▶ Tiếp tục"
-                                    : "▶ Nghe"}
+                                    ? (
+                                        <>
+                                          <PlayIcon size={12} /> Tiếp tục
+                                        </>
+                                      )
+                                    : (
+                                        <>
+                                          <PlayIcon size={12} /> Nghe
+                                        </>
+                                      )}
                               </button>
                             )}
                           </div>

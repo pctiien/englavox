@@ -177,10 +177,11 @@ export default function MockPage() {
             </div>
 
             <div className="mb-4">
-              <label className="text-xs font-semibold text-muted">
+              <label htmlFor="mock-seconds" className="text-xs font-semibold text-muted">
                 Giới hạn thời gian mỗi câu: <b className="text-ink">{cfg.seconds}s</b>
               </label>
               <input
+                id="mock-seconds"
                 type="range"
                 min={20}
                 max={180}

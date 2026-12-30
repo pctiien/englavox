@@ -429,9 +429,9 @@ function RecentAttempts({
                   <button
                     type="button"
                     onClick={() => onPlay(h)}
-                    className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
                   >
-                    ▶ Nghe
+                    <PlayIcon size={12} /> Nghe
                   </button>
                 )}
               </div>
@@ -521,9 +521,9 @@ function AttemptsBlock({
                   <button
                     type="button"
                     onClick={() => onPlay(h)}
-                    className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
                   >
-                    ▶ Nghe
+                    <PlayIcon size={12} /> Nghe
                   </button>
                 </div>
               </div>

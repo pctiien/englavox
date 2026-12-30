@@ -126,6 +126,7 @@ export default function DiscountsPage() {
                 type="button"
                 onClick={() => setEnabled((v) => !v)}
                 aria-pressed={enabled}
+                aria-label={enabled ? "Tắt chương trình khuyến mãi" : "Bật chương trình khuyến mãi"}
                 className={`relative h-6 w-[42px] rounded-full transition-colors ${enabled ? "bg-brand" : "bg-line"}`}
               >
                 <i className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white transition-all ${enabled ? "left-[21px]" : "left-[3px]"}`} />
@@ -133,8 +134,9 @@ export default function DiscountsPage() {
             </div>
           </div>
 
-          <label className="mb-1 block text-xs font-bold text-muted">Tên chương trình</label>
+          <label htmlFor="discount-name" className="mb-1 block text-xs font-bold text-muted">Tên chương trình</label>
           <input
+            id="discount-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="mb-3 w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13.5px] text-ink outline-none focus:border-brand"
@@ -159,6 +161,7 @@ export default function DiscountsPage() {
               Giá trị
               <div className="mt-1 flex items-center gap-1">
                 <input
+                  aria-label="Giá trị giảm giá"
                   value={value}
                   onChange={(e) => setValue(e.target.value.replace(/[^0-9.]/g, ""))}
                   inputMode="decimal"
@@ -197,22 +200,22 @@ export default function DiscountsPage() {
 
           <div className="mb-3 grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted">Bắt đầu</label>
-              <input type="datetime-local" value={starts} onChange={(e) => setStarts(e.target.value)} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink" />
+              <label htmlFor="discount-starts" className="mb-1 block text-xs font-bold text-muted">Bắt đầu</label>
+              <input id="discount-starts" type="datetime-local" value={starts} onChange={(e) => setStarts(e.target.value)} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted">Kết thúc</label>
-              <input type="datetime-local" value={ends} onChange={(e) => setEnds(e.target.value)} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink" />
+              <label htmlFor="discount-ends" className="mb-1 block text-xs font-bold text-muted">Kết thúc</label>
+              <input id="discount-ends" type="datetime-local" value={ends} onChange={(e) => setEnds(e.target.value)} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink" />
             </div>
           </div>
           <div className="mb-3 grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted">Giới hạn lượt dùng</label>
-              <input value={maxUses} onChange={(e) => setMaxUses(e.target.value.replace(/[^0-9]/g, ""))} placeholder="Không giới hạn" className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink placeholder:text-muted/60" />
+              <label htmlFor="discount-max-uses" className="mb-1 block text-xs font-bold text-muted">Giới hạn lượt dùng</label>
+              <input id="discount-max-uses" value={maxUses} onChange={(e) => setMaxUses(e.target.value.replace(/[^0-9]/g, ""))} placeholder="Không giới hạn" className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink placeholder:text-muted/60" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted">Mã coupon (tuỳ chọn)</label>
-              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Không dùng mã" className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink placeholder:text-muted/60" />
+              <label htmlFor="discount-code" className="mb-1 block text-xs font-bold text-muted">Mã coupon (tuỳ chọn)</label>
+              <input id="discount-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Không dùng mã" className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink placeholder:text-muted/60" />
             </div>
           </div>
 
