@@ -1,6 +1,7 @@
 "use client";
 
 import type { SubmissionStatus } from "@/lib/types";
+import { CheckIcon } from "./Icons";
 
 const STEPS: { key: SubmissionStatus; label: string; hint: string }[] = [
   { key: "PENDING", label: "Nhận audio", hint: "Đang tải câu trả lời của bạn lên…" },
@@ -77,7 +78,7 @@ export function GradingWait({ status }: { status: SubmissionStatus }) {
                   done ? "bg-brand text-white" : now ? "bg-brand-deep text-white animate-pulse" : "bg-surface-3 text-muted"
                 }`}
               >
-                {done ? "✓" : i + 1}
+                {done ? <CheckIcon size={12} /> : i + 1}
               </span>
               <span className={done || now ? "font-semibold text-ink" : "text-muted"}>{s.label}</span>
             </div>

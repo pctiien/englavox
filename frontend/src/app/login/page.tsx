@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { FloatingDecor, WaveBars } from "@/components/ui";
-import { MicIcon } from "@/components/Icons";
+import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 
 export default function LoginPage() {
   const { loginWithGoogle, token, ready } = useAuth();
@@ -49,24 +49,31 @@ export default function LoginPage() {
     <div className="min-h-screen bg-page relative overflow-hidden">
       <header className="bg-surface border-b border-line">
         <div className="max-w-6xl mx-auto h-14 px-4 flex items-center">
-          <Link href="/" className="flex items-center gap-2 font-extrabold">
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-brand to-[#22C55E] text-white grid place-items-center text-sm">L</span>
-            Luyen Noi AI
+          <Link href="/" className="flex items-center gap-2 font-extrabold" aria-label="EnglaVox — Trang chủ">
+            <Image src="/brand/logo.png" alt="EnglaVox" width={32} height={32} priority className="h-8 w-8 rounded-[9px] object-cover" />
+            <span className="text-[17px] tracking-tight">
+              Engla<span className="text-brand">Vox</span>
+            </span>
           </Link>
           <div className="ml-auto"><ThemeToggle /></div>
         </div>
       </header>
-      <FloatingDecor />
       <div className="min-h-[calc(100vh-56px)] grid place-items-center px-4 py-8 relative">
-        <div className="w-full max-w-[400px] text-center">
-          <div className="flex flex-col items-center gap-2.5 mb-5">
-            <div className="relative w-[120px] h-[120px] rounded-full grid place-items-center bg-[radial-gradient(circle_at_50%_45%,#E9F7EE,transparent_70%)]">
-              <span className="absolute inset-[-6px] rounded-full border-2 border-brand opacity-50 animate-pulseRing" />
-              <MicIcon size={52} className="text-brand opacity-85" />
-            </div>
-            <WaveBars />
-          </div>
+        <EnglaVoxMascot
+          state="shy"
+          size={140}
+          motion="float"
+          className="pointer-events-none absolute bottom-3 right-8 hidden md:block"
+        />
+        <div className="relative z-10 w-full max-w-[400px] text-center">
           <div className="rounded-card border border-line bg-surface p-6 shadow-card">
+            <Image
+              src="/brand/logo.png"
+              alt="EnglaVox"
+              width={48}
+              height={48}
+              className="mx-auto mb-3 h-12 w-12 rounded-[14px] object-cover"
+            />
             <h1 className="text-xl font-extrabold">Đăng nhập để luyện</h1>
             <p className="text-sm text-muted mt-1 mb-4">
               Đăng nhập Google để nhận 7 lượt chấm miễn phí mỗi ngày.

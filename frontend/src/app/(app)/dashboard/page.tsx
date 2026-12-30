@@ -8,10 +8,11 @@ import { heatmapCells, streakDays } from "@/lib/stats";
 import {
   Card,
   EmptyIllustration,
-  PageTitle,
   Skeleton,
   StatCard,
 } from "@/components/ui";
+import { FlameIcon, HandIcon, MicIcon } from "@/components/Icons";
+import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 
 function heatClass(count: number) {
   if (count <= 0) return "bg-surface-3";
@@ -33,20 +34,76 @@ export default function DashboardPage() {
 
   return (
     <div className="max-w-6xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <PageTitle title="Xin chào" sub="Hôm nay nói thứ bạn muốn — AI sẽ chỉ chỗ cần sửa." />
-        <Link href="/practice" className="rounded-xl bg-brand text-white font-semibold px-4 py-2.5">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">Hôm nay</div>
+          <h1 className="mt-1 flex items-center gap-2 text-2xl font-extrabold text-ink">
+            Chào buổi sáng <HandIcon size={22} className="text-amber" />
+          </h1>
+          <p className="mt-1 text-sm text-muted">Hôm nay nói thứ bạn muốn — AI sẽ chỉ chỗ cần sửa.</p>
+        </div>
+        <Link href="/practice" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white shadow-[0_12px_24px_-14px_rgba(5,150,105,.7)]">
           Luyện ngay
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+      <div className="mb-5 grid gap-4 lg:grid-cols-[1.55fr_1fr]">
+        <div className="relative overflow-hidden rounded-card border border-[#A7F3D0] bg-gradient-to-br from-brand-soft to-surface p-5">
+          <span className="inline-flex items-center rounded-full border border-[#A7F3D0] bg-surface px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
+            Tiếp tục luyện nói
+          </span>
+          {last ? (
+            <>
+              <h2 className="mt-3 max-w-[70%] text-lg font-extrabold leading-snug text-ink">{last.question}</h2>
+              <p className="mt-1 text-[12.5px] text-muted">
+                Gần nhất · {last.ielts_part} · {new Date(last.created_at).toLocaleDateString("vi-VN")}
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="mt-3 text-lg font-extrabold text-ink">Bắt đầu câu đầu tiên của bạn</h2>
+              <p className="mt-1 text-[12.5px] text-muted">Thử một câu Part 1 — chỉ 30 giây.</p>
+            </>
+          )}
+          <Link
+            href="/practice"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white"
+          >
+            <MicIcon size={16} /> {last ? "Tiếp tục luyện nói" : "Luyện nói ngay"}
+          </Link>
+          <EnglaVoxMascot
+            state="sneaky"
+            size={150}
+            motion="float"
+            className="pointer-events-none absolute -bottom-5 right-1 hidden sm:block"
+          />
+        </div>
+        <div className="relative overflow-hidden rounded-card border border-[#FED7AA] bg-gradient-to-br from-amber-soft to-surface p-5">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.08em] text-amber-deep">
+            <FlameIcon size={14} className="text-amber" /> Chuỗi luyện tập
+          </div>
+          <div className="mt-2 flex items-end gap-2">
+            <span className="text-[36px] font-extrabold leading-none text-amber-deep tabular">{streak}</span>
+            <span className="pb-1 text-sm font-semibold text-amber-deep">ngày liên tiếp</span>
+          </div>
+          <p className="mt-2 max-w-[65%] text-[12.5px] text-amber-deep/80">
+            {streak > 0 ? "Cố giữ nhé — mỗi ngày một câu là đủ." : "Bắt đầu hôm nay để mở chuỗi luyện tập."}
+          </p>
+          <EnglaVoxMascot
+            state="victory"
+            size={118}
+            motion="float"
+            className="pointer-events-none absolute -bottom-4 right-0 hidden sm:block"
+          />
+        </div>
+      </div>
+
+      <div className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-3">
         <StatCard
-          title="Percent"
+          title="Lượt miễn phí hôm nay"
           value={q ? `${q.free_used_today}/${q.free_daily_limit}` : "—"}
           sub="lượt đã dùng hôm nay"
         />
-        <StatCard title="Streak" value={`${streak} ngày`} sub="liên tiếp" />
         <StatCard
           title="Band gần nhất"
           value={last?.overall_band != null ? last.overall_band.toFixed(1) : "—"}

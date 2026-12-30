@@ -41,9 +41,9 @@ function formatTime(seconds: number) {
 }
 
 const SCORE_COLOR = (s: number) =>
-  s >= 75 ? "#16A34A" : s >= 50 ? "#B58105" : "#DC2626";
+  s >= 75 ? "#10B981" : s >= 50 ? "#C2410C" : "#F43F5E";
 const SCORE_LABEL = (s: number) => (s >= 75 ? "Tốt" : s >= 50 ? "Khá" : "Cần luyện");
-const PHONEME_COLOR = (s: number) => (s >= 75 ? "#16A34A" : s >= 50 ? "#B58105" : "#DC2626");
+const PHONEME_COLOR = (s: number) => (s >= 75 ? "#10B981" : s >= 50 ? "#C2410C" : "#F43F5E");
 const isGoodPhoneme = (s: number) => s >= 75;
 
 /** IPA font size adapts to the phoneme count so long phrases stay readable. */
@@ -316,7 +316,7 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-[rgba(20,35,26,.45)] grid place-items-center px-4"
+      className="fixed inset-0 z-40 bg-[rgba(15,23,42,.45)] grid place-items-center px-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

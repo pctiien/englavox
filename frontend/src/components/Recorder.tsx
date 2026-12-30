@@ -180,7 +180,7 @@ export function Recorder({
             onClick={recording ? stopRecording : startRecording}
             disabled={disabled && !recording}
             className={`relative w-[72px] h-[72px] lg:w-[84px] lg:h-[84px] rounded-full text-white grid place-items-center shrink-0 mx-auto sm:mx-0 transition-transform hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 ${
-              recording ? "bg-danger" : "bg-brand shadow-[0_10px_24px_rgba(22,163,74,.35)]"
+              recording ? "bg-danger" : "bg-brand shadow-[0_10px_24px_rgba(16,185,129,.35)]"
             }`}
             aria-label={recording ? "Dừng ghi âm" : "Bắt đầu ghi âm"}
           >

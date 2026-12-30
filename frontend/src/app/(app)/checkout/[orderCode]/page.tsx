@@ -142,7 +142,7 @@ export default function CheckoutPage() {
               {!paid && !expired && (
                 <span className="flex items-center gap-0.5">
                   {[0, 0.15, 0.3].map((d) => (
-                    <i key={d} className="h-[5px] w-[5px] rounded-full bg-[#16A34A]" style={{ animation: `qrbounce 1.2s ${d}s infinite` }} />
+                    <i key={d} className="h-[5px] w-[5px] rounded-full bg-[#10B981]" style={{ animation: `qrbounce 1.2s ${d}s infinite` }} />
                   ))}
                 </span>
               )}
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
             <div className="relative grid h-[240px] w-[240px] place-items-center rounded-2xl border border-line bg-surface">
               {!paid && !expired && (
                 <div
-                  className="pointer-events-none absolute -inset-[7px] rounded-[22px] border-2 border-[rgba(34,197,94,.45)]"
+                  className="pointer-events-none absolute -inset-[7px] rounded-[22px] border-2 border-[rgba(16,185,129,.45)]"
                   style={{ animation: "qrring 2.4s ease-out infinite" }}
                   aria-hidden
                 />
@@ -172,9 +172,9 @@ export default function CheckoutPage() {
                   {!paid && !expired && (
                     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
                       <div
-                        className="absolute left-0 right-0 h-[46px] border-b-2 border-[#22C55E]"
+                        className="absolute left-0 right-0 h-[46px] border-b-2 border-[#10B981]"
                         style={{
-                          background: "linear-gradient(180deg, rgba(34,197,94,0), rgba(34,197,94,.30) 72%, rgba(34,197,94,.55))",
+                          background: "linear-gradient(180deg, rgba(16,185,129,0), rgba(16,185,129,.30) 72%, rgba(16,185,129,.55))",
                           animation: "qrscan 2.8s cubic-bezier(.45,.05,.55,.95) infinite",
                         }}
                       />
@@ -205,7 +205,7 @@ export default function CheckoutPage() {
                   {[6, 12, 18, 9, 14, 7].map((h, i) => (
                     <i
                       key={i}
-                      className="block w-[3px] rounded-[2px] bg-[#22C55E]"
+                      className="block w-[3px] rounded-[2px] bg-[#10B981]"
                       style={{ height: h, animation: `qrwave 1.1s ${i * 0.1}s ease-in-out infinite` }}
                     />
                   ))}
@@ -260,7 +260,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <div className="mt-2 rounded-xl border border-amber/40 bg-amber-soft p-3 text-[#6B5208]">
+            <div className="mt-2 rounded-xl border border-amber/40 bg-amber-soft p-3 text-[#9A3412]">
               <b className="text-[13px]">GIỮ NGUYÊN nội dung này</b> — đừng sửa hay thêm chữ. Tiền vào là tự lên gói.
             </div>
           </Card>
@@ -279,21 +279,21 @@ export default function CheckoutPage() {
       </div>
 
       {showSuccess && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-[rgba(20,35,26,.5)] p-5">
+        <div className="fixed inset-0 z-40 grid place-items-center bg-[rgba(15,23,42,.5)] p-5">
           <div
-            className="relative w-full max-w-[380px] overflow-hidden rounded-3xl bg-surface px-6 pb-5 pt-7 text-center shadow-[0_30px_70px_rgba(20,35,26,.32)]"
+            className="relative w-full max-w-[380px] overflow-hidden rounded-3xl bg-surface px-6 pb-5 pt-7 text-center shadow-[0_30px_70px_rgba(15,23,42,.32)]"
             style={{ animation: "qrpop .5s cubic-bezier(.2,1.2,.3,1)" }}
           >
             <div className="pointer-events-none absolute inset-0" aria-hidden>
               {[
-                ["12%", "#16A34A", ".1s"],
-                ["22%", "#FACC15", ".45s"],
-                ["34%", "#22C55E", ".2s"],
-                ["48%", "#EAB308", ".6s"],
-                ["60%", "#16A34A", ".35s"],
-                ["72%", "#F59E0B", ".05s"],
-                ["84%", "#22C55E", ".5s"],
-                ["90%", "#16A34A", ".25s"],
+                ["12%", "#10B981", ".1s"],
+                ["22%", "#F97316", ".45s"],
+                ["34%", "#10B981", ".2s"],
+                ["48%", "#F97316", ".6s"],
+                ["60%", "#10B981", ".35s"],
+                ["72%", "#FB923C", ".05s"],
+                ["84%", "#10B981", ".5s"],
+                ["90%", "#10B981", ".25s"],
               ].map(([left, bg, delay], i) => (
                 <i
                   key={i}
@@ -303,7 +303,7 @@ export default function CheckoutPage() {
               ))}
             </div>
             <div
-              className="relative mx-auto grid h-[88px] w-[88px] place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#4ADE80,#16A34A_60%,#0E8A3C)]"
+              className="relative mx-auto grid h-[88px] w-[88px] place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#6EE7B7,#10B981_60%,#047857)]"
               style={{ animation: "qrburst .7s cubic-bezier(.2,1.4,.4,1)" }}
             >
               <svg viewBox="0 0 48 48" className="h-[42px] w-[42px]">

@@ -6,6 +6,7 @@ import { ApiError, createDiscount, deleteDiscount, getDiscounts, toggleDiscount,
 import type { DiscountInfo } from "@/lib/types";
 import { Card, PageTitle } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { CheckIcon } from "@/components/Icons";
 
 const PACKAGES = [
   { code: "PRO_WEEKLY", name: "Pro Tuần" },
@@ -179,7 +180,7 @@ export default function DiscountsPage() {
                   pkg === p.code ? "border-brand bg-brand-soft text-brand-deep ring-2 ring-brand/15" : "border-line bg-surface text-muted"
                 }`}
               >
-                {pkg === p.code ? "✓ " : ""}
+                {pkg === p.code ? <CheckIcon size={13} className="mr-1 inline" /> : null}
                 {p.name}
               </button>
             ))}
@@ -190,7 +191,7 @@ export default function DiscountsPage() {
                 pkg === "ALL" ? "border-brand bg-brand-soft text-brand-deep ring-2 ring-brand/15" : "border-line bg-surface text-muted"
               }`}
             >
-              {pkg === "ALL" ? "✓ " : ""}Tất cả gói
+              {pkg === "ALL" ? <CheckIcon size={13} className="mr-1 inline" /> : null}Tất cả gói
             </button>
           </div>
 
@@ -225,7 +226,7 @@ export default function DiscountsPage() {
         </Card>
 
         <div className="space-y-3.5">
-          <Card className="border-dashed border-[#BCE5CC] bg-brand-soft p-4">
+          <Card className="border-dashed border-[#A7F3D0] bg-brand-soft p-4">
             <div className="text-xs font-extrabold uppercase tracking-[.06em] text-brand-deep">DANH SÁCH KHUYẾN MÃI</div>
             {q.isLoading ? (
               <p className="mt-2 text-sm text-muted">Đang tải…</p>

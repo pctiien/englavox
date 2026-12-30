@@ -121,7 +121,7 @@ export default function MockPage() {
       )}
 
       {configMode && (
-        <div className="fixed inset-0 z-30 bg-[rgba(20,35,26,.4)] grid place-items-center px-4">
+        <div className="fixed inset-0 z-30 bg-[rgba(15,23,42,.4)] grid place-items-center px-4">
           <div className="w-full max-w-[520px] rounded-card bg-surface p-5 shadow-card">
             <h3 className="font-extrabold text-lg mb-1">
               {MODES.find((m) => m.id === configMode)?.name} — Thi thử

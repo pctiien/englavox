@@ -9,7 +9,7 @@ import type {
   SubmissionResult,
   UsefulPhrase,
 } from "@/lib/types";
-import { MicIcon, PauseIcon, PlayIcon } from "./Icons";
+import { ListIcon, MicIcon, PauseIcon, PlayIcon } from "./Icons";
 import { PronunciationModal } from "./PronunciationModal";
 import { SavePhrasePopover } from "./SavePhrasePopover";
 import { loadVocabWithMigration, saveEntries, loadEntries, saveNotebooks, loadNotebooks, type VocabEntry, type VocabNotebook } from "@/lib/vocab";
@@ -1106,8 +1106,8 @@ function Waveform({
     const n = data.length;
     const gap = 2;
     const barW = Math.max(1.5, (w - gap * (n - 1)) / n);
-    const brand = "#16A34A";
-    const idle = "rgba(148,163,152,0.45)";
+    const brand = "#10B981";
+    const idle = "rgba(148,163,184,0.45)";
     const mid = h / 2;
     for (let i = 0; i < n; i++) {
       const ratio = n > 1 ? i / (n - 1) : 0;
@@ -1596,7 +1596,7 @@ export function ResultPanel(
                 onClick={onOpenForecast}
                 className="inline-flex items-center gap-1.5 rounded-[10px] border border-brand/30 bg-brand-soft px-2.5 py-1.5 text-[12.5px] font-extrabold text-brand-deep hover:bg-brand/15"
               >
-                ☰ Forecast
+                <ListIcon size={14} /> Forecast
               </button>
             )}
           </div>

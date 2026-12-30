@@ -16,6 +16,7 @@ const config: Config = {
           deep: token("brand-deep"),
           soft: token("brand-soft"),
         },
+        mint: token("mint"),
         ink: token("ink"),
         muted: token("muted"),
         page: token("page"),

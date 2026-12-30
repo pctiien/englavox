@@ -2,12 +2,13 @@
 
 import type { ReactNode } from "react";
 import { MicIcon } from "./Icons";
+import { EnglaVoxMascot } from "./EnglaVoxMascot";
 
 export function bandColor(band: number | null | undefined) {
-  if (band == null) return "#66776D";
-  if (band >= 7) return "#16A34A";
-  if (band >= 5) return "#D97706";
-  return "#DC2626";
+  if (band == null) return "#64748B";
+  if (band >= 7) return "#10B981";
+  if (band >= 5) return "#F97316";
+  return "#F43F5E";
 }
 
 export function BandRing({
@@ -126,12 +127,8 @@ export function EmptyIllustration({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center gap-2.5 py-8 px-4">
-      <div className="relative w-[120px] h-[120px] rounded-full grid place-items-center bg-[radial-gradient(circle_at_50%_45%,#E9F7EE,transparent_70%)]">
-        <span className="absolute inset-[-6px] rounded-full border-2 border-brand opacity-50 animate-pulseRing" />
-        <MicIcon size={52} className="text-brand opacity-85" />
-      </div>
-      <WaveBars />
+    <div className="flex flex-col items-center justify-center gap-2.5 px-4 py-8 text-center">
+      <EnglaVoxMascot state="sneaky" size={132} motion="float" />
       <p className="text-sm text-muted max-w-[280px]">{title}</p>
       {action}
     </div>
@@ -151,32 +148,8 @@ export function NotesEmptyIllustration({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-8 px-4 text-center">
-      <div className="relative mx-auto mb-1.5 h-[120px] w-[170px]" aria-hidden>
-        <span className="absolute left-1/2 top-1/2 h-[132px] w-[132px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-brand-soft animate-[spin_9s_linear_infinite_reverse]" />
-        <span className="absolute left-1/2 top-1/2 h-[96px] w-[96px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-brand/40 animate-[spin_6s_linear_infinite]" />
-        <span className="absolute left-1/2 top-1/2 w-max -translate-x-[128px] -translate-y-[56px] rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-extrabold text-brand-deep opacity-55 animate-floatY">
-          take my mind off
-        </span>
-        <span className="absolute left-1/2 top-1/2 w-max translate-x-[40px] -translate-y-[62px] rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-extrabold text-amber-deep opacity-55 animate-floatY [animation-delay:-1.2s]">
-          /θɪŋk/
-        </span>
-        <span className="absolute left-1/2 top-1/2 w-max -translate-x-[120px] translate-y-[30px] rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-extrabold text-[#2563EB] opacity-55 animate-floatY [animation-delay:-2.1s]">
-          come across
-        </span>
-        <span className="absolute left-1/2 top-1/2 w-max translate-x-[44px] translate-y-[26px] rounded-full bg-[#F5F3FF] px-2 py-0.5 text-[11px] font-extrabold text-[#6D28D9] opacity-55 animate-floatY [animation-delay:-3s]">
-          on top of that
-        </span>
-        {/* notes card */}
-        <div className="absolute left-1/2 top-1/2 flex h-[64px] w-[56px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-[5px] rounded-[11px] border-[1.5px] border-[#CFE8D8] bg-surface shadow-[0_8px_18px_rgba(22,163,74,.14)]">
-          <span className="block h-1 w-[26px] rounded-sm bg-brand/55" />
-          <span className="block h-1 w-[32px] rounded-sm bg-[#D9EEE2]" />
-          <span className="block h-1 w-[22px] rounded-sm bg-[#D9EEE2]" />
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-0.5 text-brand" aria-hidden="true">
-            <path d="M4 5.5h16M4 12h10M4 18.5h13" />
-          </svg>
-        </div>
-      </div>
+    <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+      <EnglaVoxMascot state="skeptical" size={132} motion="float" />
       <h4 className="text-[16px] font-normal text-muted">{title}</h4>
       {action}
     </div>

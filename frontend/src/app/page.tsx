@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { FloatingDecor } from "@/components/ui";
 import { BandRing, CriterionChip } from "@/components/ui";
+import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 import { useAuth } from "@/lib/auth";
 
 export default function LandingPage() {
@@ -15,9 +16,11 @@ export default function LandingPage() {
       {/* Top bar */}
       <header className="sticky top-0 z-20 bg-surface border-b border-line">
         <div className="max-w-6xl mx-auto h-14 px-4 flex items-center gap-4">
-          <Link href="/" className="flex items-center gap-2 font-extrabold">
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-brand to-[#22C55E] text-white grid place-items-center text-sm">L</span>
-            Luyen Noi AI
+          <Link href="/" className="flex items-center gap-2 font-extrabold" aria-label="EnglaVox — Trang chủ">
+            <Image src="/brand/logo.png" alt="EnglaVox" width={32} height={32} priority className="h-8 w-8 rounded-[9px] object-cover" />
+            <span className="text-[17px] tracking-tight">
+              Engla<span className="text-brand">Vox</span>
+            </span>
           </Link>
           <nav className="hidden md:flex items-center gap-5 text-sm text-muted">
             <Link href="/practice" className="hover:text-ink">Cách luyện</Link>
@@ -39,43 +42,44 @@ export default function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <FloatingDecor />
-        <div className="max-w-6xl mx-auto px-4 py-10 md:py-14 grid md:grid-cols-[1.1fr_.9fr] gap-8 items-center relative">
+      <section className="relative overflow-hidden bg-[radial-gradient(900px_420px_at_88%_-20%,rgba(110,231,183,.28),transparent_60%),linear-gradient(135deg,#053B2C_0%,#065F46_42%,#059669_78%,#10B981_110%)] text-white">
+        <div className="max-w-6xl mx-auto px-4 py-10 md:py-16 grid md:grid-cols-[1.1fr_.9fr] gap-8 items-center relative">
           <div>
-            <h1 className="text-[34px] md:text-[40px] leading-tight font-extrabold text-ink">
-              Luyện nói IELTS.
+            <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white/90">
+              AI English speaking &amp; pronunciation
+            </span>
+            <h1 className="text-[34px] md:text-[44px] leading-[1.1] font-extrabold text-white mt-4">
+              Luyện nói tiếng Anh,
               <br />
-              <span className="text-brand">Sửa từng âm sai.</span>
+              <span className="text-[#A7F3D0]">sửa đến từng âm.</span>
             </h1>
-            <p className="text-muted mt-3 max-w-lg">
-              Ghi âm một câu trả lời để xem band ước tính, nghe lại từng từ và biết nên
-              sửa gì ở lần nói tiếp theo.
+            <p className="text-white/80 mt-4 max-w-lg">
+              Ghi âm một câu trả lời để xem band ước tính, nghe lại từng từ và biết nên sửa gì ở lần nói tiếp theo.
             </p>
-            <div className="flex flex-wrap items-center gap-3 mt-5">
-              <Link href="/login" className="rounded-xl bg-brand text-white font-semibold px-5 py-3">
-                Thử ngay, không cần đăng nhập
+            <div className="flex flex-wrap items-center gap-3 mt-6">
+              <Link href="/login" className="rounded-xl bg-white text-[#065F46] font-bold px-5 py-3 shadow-[0_14px_28px_-14px_rgba(0,0,0,.45)] hover:bg-[#ECFDF5]">
+                Luyện miễn phí
               </Link>
-              <span className="text-sm text-muted">Đăng nhập nhận 7 lượt chấm miễn phí mỗi ngày</span>
+              <Link href="/pricing" className="rounded-xl border border-white/25 bg-white/10 font-semibold px-5 py-3 text-white hover:bg-white/15">
+                Xem bảng giá
+              </Link>
             </div>
+            <div className="text-[12px] text-white/75 mt-3">7 lượt miễn phí mỗi ngày · không cần thẻ</div>
           </div>
-          <div className="text-center relative">
-            <div className="inline-flex flex-col items-center">
-              <div className="flex gap-2">
-                <div className="w-[80px] h-[80px] rounded-2xl border-2 border-line bg-surface grid place-items-center font-extrabold animate-floatY">6.0<small className="text-[10px] text-muted font-semibold block">Trôi chảy</small></div>
-                <div className="w-[80px] h-[80px] rounded-2xl border-2 border-line bg-surface grid place-items-center font-extrabold animate-floatY [animation-delay:-1.2s]">6.5<small className="text-[10px] text-muted font-semibold block">Từ vựng</small></div>
-              </div>
-              <div className="flex items-center gap-2 my-2">
-                <div className="w-[130px] h-[130px] rounded-full bg-gradient-to-br from-brand to-[#22C55E] text-white grid place-items-center font-extrabold text-2xl">6.5<small className="block text-[10px] text-white/85 font-semibold">Overall</small></div>
-              </div>
-              <div className="flex gap-2">
-                <div className="w-[80px] h-[80px] rounded-2xl border-2 border-line bg-surface grid place-items-center font-extrabold">5.5<small className="text-[10px] text-muted font-semibold block">Ngữ pháp</small></div>
-                <div className="w-[80px] h-[80px] rounded-2xl border-2 border-line bg-surface grid place-items-center font-extrabold">6.0<small className="text-[10px] text-muted font-semibold block">Phát âm</small></div>
-              </div>
+          <div className="relative flex justify-center">
+            <div className="absolute h-[270px] w-[270px] rounded-full bg-[radial-gradient(circle,rgba(110,231,183,.45),transparent_68%)]" aria-hidden />
+            <EnglaVoxMascot
+              state="farewell"
+              size={236}
+              motion="float"
+              className="relative drop-shadow-[0_22px_30px_rgba(0,0,0,.28)]"
+            />
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/85 backdrop-blur-sm">
+              Nghe · chấm · sửa
             </div>
           </div>
         </div>
-        <div className="border-t border-line bg-surface-2">
+        <div className="relative border-t border-white/15 bg-white/10">
           <div className="max-w-6xl mx-auto px-4 py-4 grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
               ["7", "lượt chấm miễn phí / ngày"],
@@ -84,8 +88,8 @@ export default function LandingPage() {
               ["AI", "chấm điểm tức thì"],
             ].map(([v, l]) => (
               <div key={l}>
-                <div className="text-[22px] font-extrabold">{v}</div>
-                <div className="text-xs text-muted">{l}</div>
+                <div className="text-[22px] font-extrabold text-white">{v}</div>
+                <div className="text-xs text-white/70">{l}</div>
               </div>
             ))}
           </div>
@@ -140,9 +144,9 @@ export default function LandingPage() {
         </div>
         <div className="grid md:grid-cols-3 gap-4">
           {[
-            ["Pro Tuần", "99.000đ", "7 ngày · không giới hạn"],
-            ["Pro Tháng", "399.000đ", "30 ngày · không giới hạn"],
-            ["Pro Năm", "499.000đ", "365 ngày · không giới hạn"],
+            ["Pro Tuần", "39.000đ", "7 ngày · không giới hạn"],
+            ["Pro Tháng", "89.000đ", "30 ngày · không giới hạn"],
+            ["Pro Năm", "399.000đ", "365 ngày · không giới hạn"],
           ].map(([n, p, d]) => (
             <div key={n} className="rounded-card border border-line bg-surface p-5">
               <b>{n}</b>
@@ -172,7 +176,7 @@ export default function LandingPage() {
       <footer className="border-t border-line bg-surface">
         <div className="max-w-6xl mx-auto px-4 py-6 flex flex-wrap gap-4 justify-between text-sm text-muted">
           <div>
-            <b className="text-ink">Luyen Noi AI</b>
+            <b className="text-ink">EnglaVox</b>
             <p className="max-w-sm mt-1">Luyện và chấm IELTS Speaking. Điểm do AI ước tính, chỉ để tham khảo khi luyện tập.</p>
           </div>
           <div className="flex gap-6">

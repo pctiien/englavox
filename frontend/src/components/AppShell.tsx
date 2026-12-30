@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   CardIcon,
   ExamIcon,
+  FlameIcon,
   HistoryIcon,
   HomeIcon,
   MicIcon,
@@ -64,6 +66,25 @@ function SidebarQuota() {
   );
 }
 
+function TopbarStatus() {
+  const { account } = useAuth();
+  const history = useQuery({ queryKey: ["history"], queryFn: getHistory });
+  if (!account) return null;
+  const q = account.quota;
+  const days = streakDays(history.data ?? []);
+  return (
+    <>
+      <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#FED7AA] bg-amber-soft px-2.5 py-1 text-[12px] font-extrabold text-amber-deep">
+        <FlameIcon size={13} className="text-amber" />
+        {days} ngày
+      </span>
+      <span className="hidden md:inline-flex items-center rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12px] font-semibold text-muted">
+        {q.pro_active ? "Pro · không giới hạn" : `${q.free_used_today} / ${q.free_daily_limit} lượt`}
+      </span>
+    </>
+  );
+}
+
 export function AppShell({
   children,
   breadcrumb,
@@ -79,11 +100,18 @@ export function AppShell({
       <div className="flex">
         {/* Sidebar -> icon rail below lg */}
         <aside className="w-[84px] lg:w-[248px] shrink-0 bg-surface border-r border-line min-h-screen flex flex-col px-3.5 py-5 sticky top-0 h-screen">
-          <Link href="/dashboard" className="flex items-center gap-2.5 px-2.5 pb-5 justify-center lg:justify-start">
-            <span className="w-[34px] h-[34px] rounded-[11px] bg-gradient-to-br from-brand to-[#22C55E] text-white grid place-items-center font-extrabold shadow-[0_6px_14px_rgba(22,163,74,.28)]">
-              L
-            </span>
-            <b className="hidden lg:inline text-[15.5px] tracking-tight">Luyen Noi AI</b>
+          <Link href="/dashboard" className="flex items-center gap-2.5 px-2.5 pb-5 justify-center lg:justify-start" aria-label="EnglaVox — Trang chủ">
+            <Image
+              src="/brand/logo.png"
+              alt="EnglaVox"
+              width={36}
+              height={36}
+              priority
+              className="h-9 w-9 rounded-[11px] object-cover"
+            />
+            <b className="hidden lg:inline text-[16px] tracking-tight">
+              Engla<span className="text-brand">Vox</span>
+            </b>
           </Link>
 
           {NAV.map((section) => (
@@ -135,6 +163,7 @@ export function AppShell({
           <header className="h-14 border-b border-line bg-surface flex items-center px-4 lg:px-8 gap-3 sticky top-0 z-10">
             <nav className="text-sm text-muted truncate">{breadcrumb ?? ""}</nav>
             <div className="ml-auto flex items-center gap-3">
+              <TopbarStatus />
               <ThemeToggle />
               <Link href="/account" className="text-sm text-muted hover:text-ink">Báo lỗi</Link>
               <Link
