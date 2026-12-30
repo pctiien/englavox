@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đề xuất: trạng thái click lỗi trong transcript (thường · chọn ngữ pháp · chọn từ vựng lồng bên trong · bỏ chọn)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--primary:#16A34A;--primary-deep:#128A3E;--ink:#14231A;--muted:#66776D;--bg:#F5FAF6;--card:#fff;--border:#E3EEE6;--green-soft:#E9F7EE;--amber:#EAB308;--amber-deep:#B58105;--amber-soft:#FEF7DD;--red:#DC2626;--gram:#6D28D9;--vocab:#2563EB;--gram-soft:#EDE9FE;--vocab-soft:#DBEAFE;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:20px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.55}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px}
+  .label{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+  .transcript{padding:18px 20px;font-size:17.5px;line-height:2.15}
+  .pron{border-bottom:2px solid var(--amber-deep);font-weight:600}
+  .ipa{display:inline-block;font-size:12.5px;font-weight:700;color:var(--primary-deep);background:var(--green-soft);border-radius:6px;padding:0 6px;margin-left:3px}
+
+  /* Normal (không chọn gì) */
+  .g{background:rgba(109,40,217,.10);border-bottom:2px solid var(--gram);border-radius:5px;padding:1px 4px;font-weight:600;color:var(--gram);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .v{background:var(--vocab-soft);border-bottom:2px solid var(--vocab);border-radius:5px;padding:1px 4px;font-weight:700;color:var(--vocab);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .v-soft{background:rgba(37,99,235,.14);border-bottom:2px solid var(--vocab);border-radius:5px;padding:1px 4px;font-weight:600;color:var(--vocab);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+  /* Selected: giống hệt trạng thái bình thường (không thêm ring/filter/đổi màu) */
+  .sel{/* no extra style */}
+
+  /* Mọi thứ còn lại khi có 1 lỗi đang chọn */
+  .dim{opacity:.45}
+  /* Từ phát âm sai: gạch chân vàng + IPA (như hiện tại) */
+  .p-wrong{border-bottom:2px solid var(--amber-deep);font-weight:600}
+  .p-wrong.sel{border-bottom:2px solid var(--amber-deep)}
+
+  .legend{display:flex;gap:16px;align-items:center;padding:10px 20px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border)}
+  .sw{display:inline-block;width:20px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:980px){.two{grid-template-columns:1fr}}
+  .note{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.65}
+  .rowtag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px;vertical-align:1px}
+  .tag-normal{background:#E5F3EA;color:#128A3E}
+  .tag-click{background:#FEF3C7;color:#92660B}
+  .tag-re${''}turn{background:#EDE9FE;color:#5B21B6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Đề xuất UI · chờ duyệt</span>
+  <h1>Trạng thái khi click lỗi trong transcript</h1>
+  <p class="sub">Nguyên tắc: <b>lỗi đang chọn giữ nguyên màu sắc y hệt lúc bình thường</b> (không thêm viền, không đổi nền, không lọc màu); <b>mọi thứ còn lại mờ đi</b> (opacity 0.45) để lỗi được chọn nổi bật.</p>
+
+  <div class="two">
+    <!-- CASE 1: bình thường -->
+    <div>
+      <div class="label"><span class="rowtag tag-normal">Case 1</span>Bình thường (chưa click gì)</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="g">I enjoy studying more <span class="ipa">/mɔr/</span> because studying is <span class="ipa">/ɪz/</span> something <span class="v">very interesting</span> for <span class="ipa">/fɔr/</span> me because by studying I can <span class="ipa">/kæn/</span> have so many new <span class="ipa">/nu/</span> friends in school</span>
+          and <span class="ipa">/ʌnd/</span>
+          <span class="g">They can <span class="ipa">/kæn/</span> <span class="v">help me a lot</span> in my <span class="v">studying progress</span></span>
+          <span class="g">and also I can learn a lot from so many wonderful teachers. They can teach me a lot.</span>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:rgba(109,40,217,.10);border-bottom:2px solid #6D28D9"></i>Ngữ pháp</span>
+          <span><i class="sw" style="background:#DBEAFE;border-bottom:2px solid #2563EB"></i>Từ vựng (trong câu ngữ pháp)</span>
+          <span><i class="sw" style="background:rgba(37,99,235,.14);border-bottom:2px solid #2563EB"></i>Từ vựng</span>
+        </div>
+      </div>
+      <p class="note">Tất cả lỗi đều ở màu gốc: khung tím ngữ pháp, cụm từ vựng nền xanh trong câu ngữ pháp, chữ thường màu ink.</p>
+    </div>
+
+    <!-- CASE 2: click lỗi ngữ pháp -->
+    <div>
+      <div class="label"><span class="rowtag tag-click">Case 2</span>Click vào cả câu ngữ pháp (chọn 1 lỗi ngữ pháp)</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="g sel">I enjoy studying more <span class="ipa">/mɔr/</span> because studying is <span class="ipa">/ɪz/</span> something <span class="v">very interesting</span> for <span class="ipa">/fɔr/</span> me because by studying I can <span class="ipa">/kæn/</span> have so many new <span class="ipa">/nu/</span> friends in school</span>
+          <span class="dim"> and <span class="ipa">/ʌnd/</span> </span>
+          <span class="g dim">They can <span class="ipa">/kæn/</span> <span class="v-soft">help me a lot</span> in my <span class="v-soft">studying progress</span></span>
+          <span class="g dim">and also I can learn a lot from so many wonderful teachers. They can teach me a lot.</span>
+        </div>
+      </div>
+      <p class="note">Câu ngữ pháp được chọn giữ nguyên khung tím + chữ tím (như Case 1). Các câu ngữ pháp khác, cụm từ vựng khác, chữ thường đều mờ 0.45. Phần từ vựng nằm <b>bên trong câu được chọn</b> giữ nguyên như Case 1 (vì nó là một phần của câu đang chọn).</p>
+    </div>
+
+    <!-- CASE 3: click từ vựng nằm trong câu ngữ pháp -->
+    <div>
+      <div class="label"><span class="rowtag tag-click">Case 3</span>Click từ vựng nằm trong câu lỗi ngữ pháp</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="dim">I enjoy studying more <span class="ipa">/mɔr/</span> because studying is <span class="ipa">/ɪz/</span> something <span class="v-soft">very interesting</span> for <span class="ipa">/fɔr/</span> me because by studying I can <span class="ipa">/kæn/</span> have so many new <span class="ipa">/nu/</span> friends in school</span>
+          <span class="dim"> and <span class="ipa">/ʌnd/</span> </span>
+          <span class="g"><span class="dim">They can <span class="ipa">/kæn/</span></span> <span class="v sel">help me a lot</span> <span class="dim">in my</span> <span class="v-soft dim">studying progress</span></span>
+          <span class="g dim">and also I can learn a lot from so many wonderful teachers. They can teach me a lot.</span>
+        </div>
+      </div>
+      <p class="note">Từ vựng <b>help me a lot</b> được chọn: giữ nền xanh đậm + chữ xanh như Case 1 (không thêm viền/filter). Khung ngữ pháp chứa nó giữ độ sắc (opacity 1) nhưng <b>các chữ khác trong câu đó mờ 0.45</b>; các câu khác cũng mờ 0.45.</p>
+      <p class="note" style="margin-top:2px;color:#92660B"><b>Phân biệt nhẹ:</b> khung ngữ pháp được chọn (Case 2) vẫn có viền tím dưới như bình thường; còn từ vựng được chọn là phần dễ nhận ra nhất nhờ nền xanh đậm — đó chính là "lỗi đang được click".</p>
+    </div>
+
+    <!-- CASE 4: click từ vựng nằm ngoài câu ngữ pháp -->
+    <div>
+      <div class="label"><span class="rowtag tag-click">Case 3b</span>Click từ vựng nằm ngoài câu ngữ pháp</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="g dim">I enjoy studying more <span class="ipa">/mɔr/</span> because studying is <span class="ipa">/ɪz/</span> something <span class="v-soft">very interesting</span> for <span class="ipa">/fɔr/</span> me because by studying I can <span class="ipa">/kæn/</span> have so many new <span class="ipa">/nu/</span> friends in school</span>
+          <span class="dim"> and <span class="ipa">/ʌnd/</span> </span>
+          <span class="g dim">They can <span class="ipa">/kæn/</span> <span class="v-soft">help me a lot</span> in my <span class="v-soft">studying progress</span></span>
+          <span class="dim">, and also </span><span class="v sel">learn a lot from</span><span class="dim"> some wonderful teachers.</span>
+        </div>
+      </div>
+      <p class="note">Từ vựng đứng riêng (không nằm trong khung ngữ pháp): chính nó giữ màu gốc – nền xanh đậm, chữ xanh, gạch chân xanh (không bị mờ). Mọi câu khác và chữ thường mờ 0.45.</p>
+    </div>
+  </div>
+
+  <div class="label">Case từ phát âm sai</div>
+  <div class="two">
+    <div>
+      <div class="label"><span class="rowtag tag-normal">Case 4</span>Bình thường (chưa click)</div>
+      <div class="card">
+        <div class="transcript">
+          I enjoy <span class="p-wrong">studying</span> <span class="ipa">/ˈstʌdiɪŋ/</span> more because studying is something very interesting for me because by studying I can have so many new friends in school and They can help me a lot in my studying progress
+        </div>
+      </div>
+      <p class="note">Từ phát âm sai: gạch chân vàng + khối IPA xanh nhạt bên cạnh.</p>
+    </div>
+    <div>
+      <div class="label"><span class="rowtag tag-click">Case 4b</span>Click vào từ phát âm sai</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="dim">I enjoy </span><span class="p-wrong sel">studying</span> <span class="dim"><span class="ipa">/ˈstʌdiɪŋ/</span> more because studying is something very interesting for me because by studying I can have so many new friends in school and They can help me a lot in my studying progress</span>
+        </div>
+      </div>
+      <p class="note">Từ phát âm được chọn giữ nguyên gạch chân vàng + chữ như Case 4; các từ còn lại mờ 0.45. Các lỗi ngữ pháp/từ vựng trong câu cũng mờ 0.45 (nếu có).</p>
+    </div>
+  </div>
+
+  <div class="label">Case từ phát âm sai NẰM TRONG câu lỗi ngữ pháp / từ vựng</div>
+  <div class="two">
+    <div>
+      <div class="label"><span class="rowtag tag-normal">Case 5</span>Bình thường — nằm trong câu ngữ pháp</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="g">I enjoy studying <span class="p-wrong">more</span> <span class="ipa">/mɔr/</span> because studying is <span class="ipa">/ɪz/</span> something <span class="v">very interesting</span> for <span class="ipa">/fɔr/</span> me because by studying I can <span class="ipa">/kæn/</span> have so many new <span class="ipa">/nu/</span> friends in school</span>
+        </div>
+      </div>
+      <p class="note">Từ phát âm sai <b>more</b> nằm ngay trong câu ngữ pháp (khung tím) — vẫn có gạch chân vàng + IPA trên nền tím; click vào nó là chọn lỗi phát âm.</p>
+    </div>
+    <div>
+      <div class="label"><span class="rowtag tag-click">Case 5b</span>Click từ phát âm sai nằm trong câu ngữ pháp</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="g"><span class="dim">I enjoy studying </span><span class="p-wrong sel">more</span> <span class="dim"><span class="ipa">/mɔr/</span> because studying is <span class="ipa">/ɪz/</span> something <span class="v-soft">very interesting</span> for <span class="ipa">/fɔr/</span> me because by studying I can <span class="ipa">/kæn/</span> have so many new <span class="ipa">/nu/</span> friends in school</span></span>
+        </div>
+      </div>
+      <p class="note">Từ phát âm được chọn giữ nguyên gạch chân vàng (+IPA); khung ngữ pháp chứa nó giữ opacity 1 nhưng <b>chữ khác trong câu mờ 0.45</b>; các lỗi khác cũng mờ 0.45.</p>
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <div class="label"><span class="rowtag tag-normal">Case 6</span>Bình thường — nằm trong cụm từ vựng</div>
+      <div class="card">
+        <div class="transcript">
+          They can <span class="v">help me <span class="p-wrong" style="padding:0 2px">a lot</span></span> in my <span class="v">studying progress</span>
+        </div>
+      </div>
+      <p class="note">Từ phát âm sai <b>a lot</b> nằm trong cụm từ vựng <b>help me a lot</b> — vẫn có gạch chân vàng bên trong nền xanh; click vào là chọn lỗi phát âm.</p>
+    </div>
+    <div>
+      <div class="label"><span class="rowtag tag-click">Case 6b</span>Click từ phát âm sai nằm trong cụm từ vựng</div>
+      <div class="card">
+        <div class="transcript">
+          They can <span class="v"><span class="dim">help me </span><span class="p-wrong sel">a lot</span></span><span class="dim"> in my </span><span class="v-soft dim">studying progress</span>
+        </div>
+      </div>
+      <p class="note">Từ phát âm được chọn giữ nguyên gạch chân vàng; khung từ vựng chứa nó giữ opacity 1 nhưng phần còn lại (help me) mờ 0.45; các lỗi khác cũng mờ 0.45.</p>
+    </div>
+  </div>
+
+  <div class="label">Quy tắc áp dụng</div>
+  <div class="card" style="padding:14px 16px">
+    <p class="note" style="margin:0 0 6px"><b>1. Chọn lỗi nào cũng vậy:</b> lỗi được chọn trông <b>y hệt lúc bình thường</b> — không thêm viền xanh lá, không lọc brightness, không đổi nền.</p>
+    <p class="note" style="margin:0 0 6px"><b>2. Mọi lỗi khác + chữ thường:</b> mờ còn <code>opacity: 0.45</code>.</p>
+    <p class="note" style="margin:0 0 6px"><b>3. Lỗi lồng nhau (từ vựng trong câu ngữ pháp):</b> nếu lỗi được chọn là <i>từ vựng lồng</i> → khung ngữ pháp cha giữ opacity 1, các chữ khác trong câu đó mờ 0.45, từ vựng được chọn giữ màu gốc. Nếu lỗi được chọn là <i>cả câu ngữ pháp</i> → cả khung tím và các từ vựng bên trong giữ nguyên màu gốc.</p>
+    <p class="note" style="margin:0 0 6px"><b>4. Bấm lại lỗi đang chọn</b> → bỏ chọn, mọi thứ trở về như Case 1.</p>
+    <p class="note" style="margin:0"><b>5. Các từ/cụm phát âm sai</b>: cũng theo cùng quy tắc — từ được chọn giữ nguyên gạch chân vàng + IPA + màu gốc (như Case 4), mọi thứ khác mờ 0.45. Bấm lại để bỏ chọn.</p>
+    <p class="note" style="margin:6px 0 0"><b>6. Từ phát âm sai nằm trong lỗi khác (ngữ pháp/từ vựng):</b> vẫn có thể click trực tiếp để chọn lỗi phát âm — lúc đó từ phát âm giữ nguyên màu/gạch chân vàng, khung chứa nó giữ opacity 1 nhưng các chữ khác trong khung mờ 0.45, mọi thứ còn lại mờ 0.45. Ngược lại, nếu chọn cả câu ngữ pháp/từ vựng, từ phát âm bên trong giữ nguyên như bình thường.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+whisperx
+onnxruntime
+huggingface_hub
+g2p_en
+scipy
+numpy
+openai
+redis
+boto3
+requests

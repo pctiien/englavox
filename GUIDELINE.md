@@ -1,0 +1,69 @@
+# GUIDELINE.md — Engineering Standards & Development Workflow
+
+## 1. Codebase Conventions
+
+### General
+- **Strict English Policy:** Write all identifiers, comments, commit messages, exception texts, log statements, and documentation files in **English**.
+- **Configuration via Environment Variables:** Never hardcode API keys, database passwords, JWT secrets, or S3 credentials. Always bind via `${ENV_VAR:default}` in `application.yml` and `os.environ.get(...)` in Python.
+
+### Java / Spring Boot (`backend-springboot/`)
+- **Java Version:** Java 17+ (use `record` types for immutable DTOs and internal value objects, and switch expressions where appropriate).
+- **Transaction Boundaries:** Annotate all multi-step database mutations (quota deduction, submission creation, webhook fulfillment, callback refunds) with `@Transactional`.
+- **Concurrency Safety:** Always use atomic native SQL `UPDATE` statements (`@Modifying @Query`) for counters and state transitions rather than optimistic/pessimistic entity locking when handling high-concurrency endpoints or webhooks.
+- **Security Principals:** Protected controllers must inject `@AuthenticationPrincipal UUID userId` directly from `SecurityContextHolder`—never accept `userId` as a request parameter or untrusted header.
+
+### Python AI Worker (`ai-worker/`)
+- **Model Lifecycle:** Initialize heavy ML models (`WhisperX`, alignment model, `ONNX Runtime` session, `G2p`) once at worker startup inside `IELTSAudioAnalyzer.__init__`. Never instantiate models inside per-job functions.
+- **Temp File Cleanup:** Always wrap temporary audio downloads in `try ... finally` blocks to delete local disk files (`os.remove`) immediately after inference, preventing disk exhaustion.
+- **Token Economy:** Filter `mispronounced_words` to at most the 15 lowest-scoring words (`score < 65.0`) and strip full word-level timestamp arrays before sending payloads to DeepSeek API.
+
+---
+
+## 2. Security & Compliance Checklist
+
+- [ ] **JWT Secret Strength:** Ensure `JWT_SECRET` in production is a cryptographically random Base64 string of at least 256 bits (32+ bytes).
+- [ ] **HTTPS Cookies:** Set `JWT_COOKIE_SECURE=true` in production so `refresh_token` cookies are transmitted exclusively over TLS.
+- [ ] **CORS Restriction:** Replace `allowedOriginPatterns(List.of("*"))` in `SecurityConfig.java` with the exact production frontend origin(s) before go-live.
+- [ ] **Internal Endpoint Isolation:** Keep `INTERNAL_API_KEY` secret and restrict network access to `/api/v1/internal/**` to internal VPC/Docker networks if possible.
+- [ ] **Webhook Signature Verification:** Never disable `PayOsSignatureVerifier` or SePay `Apikey` header checks in production environments.
+- [ ] **Open-Source Licensing:** Maintain commercial-safe dependencies (`WhisperX` BSD-4, `faster-whisper` MIT, `vksbhandary/pronunciation-en` Apache-2.0). Avoid introducing `AGPL-3.0` models into proprietary deployments.
+
+---
+
+## 3. Local Development & Testing Workflow
+
+### Step 1: Start Infrastructure & AI Worker
+```bash
+cp .env.example .env  # Fill in DEEPSEEK_API_KEY
+docker compose up -d --build
+docker compose logs -f ai-worker
+```
+Wait until `[Worker] Listening on queue 'speaking_jobs_queue'...` appears in the logs.
+
+### Step 2: Start PostgreSQL & Spring Boot Backend
+PostgreSQL is provided by `docker-compose.yml` (`docker compose up -d` also starts it).
+Flyway applies the schema automatically when the backend starts:
+```bash
+source .env.sh
+cd backend-springboot
+./mvnw spring-boot:run
+```
+(Or use `mvn` if Maven is installed on your PATH.)
+
+### Step 3: End-to-End Smoke Test
+1. **Authenticate:** `POST /api/v1/auth/google` with a valid Google ID token to receive `access_token` and the `refresh_token` cookie.
+2. **Submit Audio:** `POST /api/v1/speaking/submit` (`multipart/form-data` with `audio`, `ielts_part=Part 1`, `question=Do you like music?` and `Authorization: Bearer <access_token>`).
+3. **Poll Status:** `GET /api/v1/speaking/status/{jobId}` every 2 seconds until `status` transitions from `PENDING` -> `PROCESSING_AUDIO` -> `GRADING_LLM` -> `COMPLETED`.
+4. **Verify Persistence:** Query `GET /api/v1/speaking/history` to confirm the worker callback persisted `overall_band` and `result_json` into PostgreSQL.
+
+---
+
+## 4. Pull Request & Modification Guidelines for Agents
+
+When submitting changes to this repository:
+1. **Preserve API Contracts:** Any change to the Redis job payload or the Internal Callback JSON must be updated simultaneously in both `backend-springboot` and `ai-worker`.
+2. **Schema Changes:** Add a new Flyway migration under
+   `src/main/resources/db/migration/` (e.g. `V2__add_column.sql`) alongside any
+   modifications to JPA `@Entity` classes. Never edit an already-applied migration;
+   Flyway validates checksums on startup.
+3. **Update Documentation:** If adding new endpoints, environment variables, or third-party integrations, update `AGENTS.md`, `ARCHITECTURE.md`, and `GUIDELINE.md` in the same change set.

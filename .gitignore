@@ -1,0 +1,51 @@
+# ============ Secrets / local env (NEVER commit) ============
+.env
+.env.*
+!.env.example
+frontend/.env.local
+frontend/.env.*.local
+backend-springboot/.env
+backend-springboot/.env.*
+ai-worker/.env
+ai-worker/.env.*
+
+# ============ Node / Next.js ============
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.turbo/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# ============ Java / Maven ============
+backend-springboot/target/
+*.class
+*.jar
+*.log
+*.war
+
+# ============ Python ============
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ============ OS / editors ============
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# ============ Project-local binaries / generated ============
+/bin/ffprobe
+/bin/ffprobe.exe
+/backend-springboot/bin/
+coverage/
+*.coverage

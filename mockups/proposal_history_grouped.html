@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>IELTS Speaking AI — Đề xuất: Lịch sử luyện tập group theo câu hỏi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --primary:#16A34A; --primary-deep:#128A3E; --ink:#14231A; --muted:#66776D;
+    --bg:#F5FAF6; --card:#fff; --border:#E3EEE6;
+    --green-soft:#E9F7EE; --amber:#EAB308; --amber-deep:#B58105; --amber-soft:#FEF7DD;
+    --red:#DC2626;
+    --gram:#6D28D9; --vocab:#2563EB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:20px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px;line-height:1.6}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:0;font:inherit;font-weight:700;font-size:13px;
+    border-radius:10px;padding:8px 12px;background:var(--primary);color:#fff;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border)}
+  .btn.soft{background:var(--green-soft);color:var(--primary-deep)}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+
+  /* header summary */
+  .head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+  .head .t{font-size:17px;font-weight:800}
+  .head .meta{font-size:12.5px;color:var(--muted)}
+  .head .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+  /* question group */
+  .group{margin-bottom:14px;overflow:hidden}
+  .ghead{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer}
+  .ghead:hover{background:#FBFEFC}
+  .gtitle{flex:1;min-width:0}
+  .gtitle .row1{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .part{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--green-soft);color:var(--primary-deep)}
+  .count{font-size:11.5px;font-weight:700;color:var(--muted);background:#F3F8F4;border-radius:999px;padding:2px 8px}
+  .q{font-size:15.5px;font-weight:700;line-height:1.4}
+  .gmeta{font-size:12px;color:var(--muted);margin-top:3px}
+  .band{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;
+    color:#fff;background:var(--primary);flex:0 0 auto}
+  .band.mid{background:var(--amber)}
+  .chev{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;
+    color:var(--muted);font-size:12px;flex:0 0 auto;transition:transform .2s}
+  .group.open .chev{transform:rotate(180deg)}
+  .gbody{display:none;border-top:1px solid var(--border);background:#FCFEFD}
+  .group.open .gbody{display:block}
+  .gbody .bar{display:flex;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid var(--border);
+    font-size:12px;color:var(--muted)}
+  .gbody .bar .lbl{font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+
+  /* attempt row */
+  .attempt{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);align-items:flex-start}
+  .attempt:last-child{border-bottom:0}
+  .attempt .num{width:26px;height:26px;border-radius:50%;background:#EEF6F1;color:var(--primary-deep);
+    font-size:12px;font-weight:800;display:grid;place-items:center;flex:0 0 auto;margin-top:2px}
+  .attempt .mid{flex:1;min-width:0}
+  .attempt .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .attempt .time{font-size:11.5px;color:var(--muted)}
+  .attempt .dur{font-size:11.5px;color:var(--muted)}
+  .attempt .text{font-size:13.5px;line-height:1.55;color:var(--ink);margin-top:4px}
+  .attempt .text .hl-gram{background:#7C3AED29;border-bottom:2px solid var(--gram);border-radius:4px;padding:0 2px}
+  .attempt .text .hl-vocab{background:#3B82F629;border-bottom:2px solid var(--vocab);border-radius:4px;padding:0 2px}
+  .attempt .scores{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}
+  .score{font-size:12px;color:var(--muted)}
+  .score b{display:inline-block;min-width:24px;text-align:center;border-radius:999px;padding:2px 6px;font-size:11.5px;margin-left:4px;color:#fff}
+  .score .g{background:#16A34A}
+  .score .a{background:#EAB308}
+  .score .r{background:#DC2626}
+  .score .p{background:#7C3AED}
+  .attempt .act{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;align-items:flex-end}
+  .attempt .row2{display:flex;gap:8px;align-items:center}
+  .play-circ{width:34px;height:34px;border-radius:50%;background:var(--green-soft);color:var(--primary-deep);
+    display:grid;place-items:center;border:1px solid #CFE8D8;cursor:pointer;flex:0 0 auto}
+  .empty{font-size:12.5px;color:var(--muted);padding:14px 18px}
+
+  /* footer */
+  .foot{text-align:center;font-size:12px;color:var(--muted);padding:12px 0 4px}
+  .dlg{position:relative;margin-top:10px;border:1px dashed #CFE8D8;background:#F7FCF9;border-radius:12px;padding:10px 14px;
+    font-size:12.5px;color:var(--muted);line-height:1.6}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .sw{display:inline-block;width:18px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Proposal · chờ approve</span>
+  <h1>Lịch sử luyện tập — group theo câu hỏi + luyện lại nhiều lần</h1>
+  <p class="sub">Mỗi câu hỏi là 1 nhóm (card) gồm tất cả các lần luyện; mở nhóm ra xem từng attempt với điểm 4 tiêu chí, transcript, nghe lại và nút “Luyện lại câu này”. Ngoài ra có nút “Luyện lại” ngay trong từng attempt để nói lại câu đó.</p>
+
+  <div class="card">
+    <div class="head">
+      <div>
+        <div class="t">Lịch sử luyện tập</div>
+        <div class="meta">3 câu hỏi · 6 lần luyện · gần nhất 29/12/2026</div>
+      </div>
+      <div class="right">
+        <button class="btn ghost sm">Tất cả</button>
+        <button class="btn ghost sm">Part 1</button>
+        <button class="btn ghost sm">Part 2</button>
+        <button class="btn ghost sm">Part 3</button>
+        <button class="btn soft sm" onclick="document.querySelectorAll('.group').forEach(g=>g.classList.add('open'))">Mở tất cả</button>
+      </div>
+    </div>
+
+    <!-- ===== QUESTION GROUP 1 (3 attempts) ===== -->
+    <div class="group open" style="margin:14px">
+      <div class="ghead" onclick="this.parentElement.classList.toggle('open')">
+        <div class="gtitle">
+          <div class="row1">
+            <span class="part">Part 1</span>
+            <span class="q">What do you enjoy most about study or work?</span>
+            <span class="count">3 lần luyện</span>
+          </div>
+          <div class="gmeta">Từ 29/12/2026 · điểm gần nhất 6.5 · cao nhất 7.0</div>
+        </div>
+        <div class="band mid">6.5</div>
+        <div class="chev">⌄</div>
+      </div>
+      <div class="gbody">
+        <div class="bar">
+          <span class="lbl">Các lần luyện</span>
+          <span style="margin-left:auto"></span>
+          <button class="btn sm">Luyện lại câu này</button>
+        </div>
+
+        <div class="attempt">
+          <div class="num">1</div>
+          <div class="mid">
+            <div class="top"><b>Lần mới nhất</b><span class="time">29/12/2026 16:31</span><span class="dur">· 0:09</span></div>
+            <div class="text">Yes, of course, study. I think <span class="hl-gram">study</span> is one of my <span class="hl-vocab">best favorites</span> because by shooting, I can have a chance to learn new things that I have never heard about. And I also have some college friends.</div>
+            <div class="scores">
+              <span class="score">Trôi chảy <b class="g">6.5</b></span>
+              <span class="score">Từ vựng <b class="a">5.0</b></span>
+              <span class="score">Ngữ pháp <b class="a">5.0</b></span>
+              <span class="score">Phát âm <b class="a">5.5</b></span>
+            </div>
+          </div>
+          <div class="act">
+            <div class="row2">
+              <button class="btn soft sm">Xem chấm chữa</button>
+              <button class="btn ghost sm">Luyện lại</button>
+            </div>
+            <button class="play-circ" title="Nghe lại bản ghi âm" aria-label="Nghe lại bản ghi âm">▶</button>
+          </div>
+        </div>
+
+        <div class="attempt">
+          <div class="num">2</div>
+          <div class="mid">
+            <div class="top"><b>Lần 2</b><span class="time">28/12/2026 09:12</span><span class="dur">· 0:11</span></div>
+            <div class="text">I really enjoy studying because I can learn new things every day. It helps me improve myself and it is very interesting for my future career.</div>
+            <div class="scores">
+              <span class="score">Trôi chảy <b class="g">6.0</b></span>
+              <span class="score">Từ vựng <b class="g">6.0</b></span>
+              <span class="score">Ngữ pháp <b class="g">6.5</b></span>
+              <span class="score">Phát âm <b class="g">6.0</b></span>
+            </div>
+          </div>
+          <div class="act">
+            <div class="row2">
+              <button class="btn soft sm">Xem chấm chữa</button>
+              <button class="btn ghost sm">Luyện lại</button>
+            </div>
+            <button class="play-circ" title="Nghe lại bản ghi âm" aria-label="Nghe lại bản ghi âm">▶</button>
+          </div>
+        </div>
+
+        <div class="attempt">
+          <div class="num">3</div>
+          <div class="mid">
+            <div class="top"><b>Lần 1</b><span class="time">27/12/2026 18:40</span><span class="dur">· 0:07</span></div>
+            <div class="text">Yes, I like my study because I can get more knowledge and meet new friends.</div>
+            <div class="scores">
+              <span class="score">Trôi chảy <b class="g">6.0</b></span>
+              <span class="score">Từ vựng <b class="g">6.0</b></span>
+              <span class="score">Ngữ pháp <b class="g">6.0</b></span>
+              <span class="score">Phát âm <b class="g">6.0</b></span>
+            </div>
+          </div>
+          <div class="act">
+            <div class="row2">
+              <button class="btn soft sm">Xem chấm chữa</button>
+              <button class="btn ghost sm">Luyện lại</button>
+            </div>
+            <button class="play-circ" title="Nghe lại bản ghi âm" aria-label="Nghe lại bản ghi âm">▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== QUESTION GROUP 2 (2 attempts, collapsed) ===== -->
+    <div class="group" style="margin:14px">
+      <div class="ghead" onclick="this.parentElement.classList.toggle('open')">
+        <div class="gtitle">
+          <div class="row1">
+            <span class="part">Part 1</span>
+            <span class="q">Do you like music?</span>
+            <span class="count">2 lần luyện</span>
+          </div>
+          <div class="gmeta">Từ 27/12/2026 · điểm gần nhất 6.5 · cao nhất 6.5</div>
+        </div>
+        <div class="band mid">6.5</div>
+        <div class="chev">⌄</div>
+      </div>
+      <div class="gbody">
+        <div class="bar">
+          <span class="lbl">Các lần luyện</span>
+          <span style="margin-left:auto"></span>
+          <button class="btn sm">Luyện lại câu này</button>
+        </div>
+        <div class="attempt">
+          <div class="num">1</div>
+          <div class="mid">
+            <div class="top"><b>Lần mới nhất</b><span class="time">28/12/2026 20:05</span><span class="dur">· 0:42</span></div>
+            <div class="text">Well, I really enjoy listening to music in my free time. It helps me relax and take my mind off things...</div>
+            <div class="scores">
+              <span class="score">Trôi chảy <b class="g">6.5</b></span>
+              <span class="score">Từ vựng <b class="g">6.5</b></span>
+              <span class="score">Ngữ pháp <b class="g">6.0</b></span>
+              <span class="score">Phát âm <b class="a">6.0</b></span>
+            </div>
+          </div>
+          <div class="act">
+            <div class="row2">
+              <button class="btn soft sm">Xem chấm chữa</button>
+              <button class="btn ghost sm">Luyện lại</button>
+            </div>
+            <button class="play-circ">▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== QUESTION GROUP 3 (only failed) ===== -->
+    <div class="group" style="margin:14px">
+      <div class="ghead" onclick="this.parentElement.classList.toggle('open')">
+        <div class="gtitle">
+          <div class="row1">
+            <span class="part">Part 1</span>
+            <span class="q">What do you do in your free time?</span>
+            <span class="count">1 lần luyện</span>
+          </div>
+          <div class="gmeta">Từ 28/12/2026 · lần gần nhất bị lỗi (chưa có kết quả)</div>
+        </div>
+        <div class="band" style="background:#EAB308">–</div>
+        <div class="chev">⌄</div>
+      </div>
+      <div class="gbody">
+        <div class="bar">
+          <span class="lbl">Các lần luyện</span>
+          <span style="margin-left:auto"></span>
+          <button class="btn sm">Luyện lại câu này</button>
+        </div>
+        <div class="attempt">
+          <div class="num">1</div>
+          <div class="mid">
+            <div class="top"><b>Lần mới nhất</b><span class="time">28/12/2026 18:27</span><span class="dur">· 0:38</span>
+              <span style="font-size:11px;font-weight:700;color:#B58105;background:#FEF7DD;border-radius:999px;padding:2px 8px">Chấm thất bại</span>
+            </div>
+            <div class="text" style="color:#66776D">Không có kết quả chấm cho lần này.</div>
+          </div>
+          <div class="act">
+            <div class="row2">
+              <button class="btn soft sm">Xem chi tiết</button>
+              <button class="btn ghost sm">Luyện lại</button>
+            </div>
+            <button class="play-circ">▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dlg">
+    <b>Ghi chú thiết kế</b><br>
+    • Mỗi câu hỏi = 1 card; header hiển thị Part badge, câu hỏi, số lần luyện, điểm gần nhất, điểm cao nhất và band tròn của lần gần nhất.<br>
+    • Mở card → danh sách các lần luyện, xếp mới nhất trước; mỗi dòng có thời gian, thời lượng, transcript rút gọn (kèm highlight lỗi), 4 điểm tiêu chí, nút nghe lại, “Xem chấm chữa” và “Luyện lại”.<br>
+    • Nút “Luyện lại câu này” ở đầu nhóm và “Luyện lại” ở từng attempt → mở trang Luyện nói với đúng câu hỏi đó (query param), người dùng nói lại và tạo attempt mới.<br>
+    • Card hỏng (chấm thất bại) vẫn được tính là 1 lần luyện, có badge riêng.<br>
+    • Lọc theo Part (Tất cả / Part 1-2-3) và nút “Mở tất cả / Đóng tất cả” như tham khảo Luyennoi.
+    <div class="legend">
+      <span><i class="sw" style="background:#E9F7EE;border-bottom:2px solid #DC2626"></i>Phát âm</span>
+      <span><i class="sw" style="background:#7C3AED29;border-bottom:2px solid #6D28D9"></i>Ngữ pháp</span>
+      <span><i class="sw" style="background:#3B82F629;border-bottom:2px solid #2563EB"></i>Từ vựng</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

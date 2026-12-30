@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đề xuất: chỉ bắt lỗi ngữ pháp thực sự + gợi ý phát triển câu cho Speaking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--primary:#16A34A;--primary-deep:#128A3E;--ink:#14231A;--muted:#66776D;--bg:#F5FAF6;--card:#fff;--border:#E3EEE6;--green-soft:#E9F7EE;--amber:#EAB308;--amber-deep:#B58105;--amber-soft:#FEF7DD;--red:#DC2626;--gram:#6D28D9;--vocab:#2563EB;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:20px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.55}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:980px){.two{grid-template-columns:1fr}}
+  .col{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .colhead{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:10px 16px;border-bottom:1px solid var(--border)}
+  .before .colhead{background:#FDECEC;color:#B91C1C}
+  .after .colhead{background:#E9F7EE;color:#128A3E}
+  .panel{padding:14px 16px;font-size:14px;line-height:1.55}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tab{font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:9px;border:1px solid var(--border);color:var(--muted);background:#fff}
+  .tab.on{background:var(--green-soft);border-color:rgba(22,163,74,.3);color:var(--primary-deep)}
+  .card{border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:9px}
+  .card.sel{border-color:var(--primary);background:var(--green-soft)}
+  .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-right:6px}
+  .tag.gram{background:rgba(109,40,217,.13);color:var(--gram)}
+  .tag.vocab{background:rgba(37,99,235,.13);color:var(--vocab)}
+  .tag.warn{background:#FEF3C7;color:#92660B}
+  .orig{color:var(--red);text-decoration:line-through}
+  .corr{font-weight:700;color:var(--primary-deep)}
+  .muted{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.5}
+  .section{font-size:17px;font-weight:800;margin:14px 0 6px}
+  .section.amber{color:#B58105}
+  .bullets ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}
+  .improve{border:1px solid rgba(22,163,74,.35);background:var(--green-soft);border-radius:12px;padding:11px 12px;margin-top:10px}
+  .improve h4{margin:0 0 5px;font-size:13.5px;color:var(--primary-deep)}
+  .improve p{margin:0;font-size:13.5px;line-height:1.55}
+  .quote{font-style:italic;font-weight:600}
+  .list{table-layout:fixed;border-collapse:collapse;margin-top:8px;width:100%}
+  .list td{border-bottom:1px solid var(--border);padding:7px 6px;vertical-align:top;font-size:13px;line-height:1.6}
+  .list td:first-child{width:58%;color:var(--red);text-decoration:line-through}
+  .list td:last-child{color:var(--primary-deep);font-weight:700}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.65;margin:7px 0 0}
+  h2{font-size:15px;margin:22px 0 6px}
+  h3{font-size:13px;margin:12px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Đề xuất UI · chờ duyệt trước khi code</span>
+  <h1>Ngữ pháp: chỉ bắt lỗi thật (nhẹ hơn) + gợi ý phát triển câu ở Nhận xét</h1>
+  <p class="sub">Mục tiêu: ngữ pháp chỉ tô lỗi <b>thực sự sai</b> (cụm ngắn, không cả câu) — không trộn nâng cấp từ vựng/liên từ/viết lại cho văn viết; còn gợi ý nâng band cho cả câu đặt ở tab <b>Nhận xét → Ngữ pháp</b> dưới dạng tiếng Anh nói tự nhiên. Bên dưới là UI thay đổi (trái: hiện tại; phải: đề xuất) dùng đúng dữ liệu bài thật.</p>
+
+  <div class="two">
+    <!-- BEFORE -->
+    <div class="col before">
+      <div class="colhead">Hiện tại</div>
+      <div class="panel">
+        <div class="tabs"><span class="tab">Nhận xét</span><span class="tab on">Sửa (3)</span></div>
+        <div class="card sel">
+          <span class="tag gram">Ngữ pháp</span>
+          <span class="orig">I enjoy studying more because studying is something very interesting for me because by studying I can have so many new friends in school</span>
+          → <span class="corr">I enjoy studying more because I find it really interesting, and by studying I can make so many new friends at school.</span>
+          <div class="muted">Tránh lặp 'because' hai lần trong một câu; dùng 'find it interesting' tự nhiên hơn; 'make friends' là collocation đúng thay vì 'have friends'.</div>
+        </div>
+        <div class="card">
+          <span class="tag gram">Ngữ pháp</span>
+          <span class="orig">They can help me a lot in my studying progress</span>
+          → <span class="corr">They can help me a lot with my academic progress.</span>
+          <div class="muted">'Help somebody with something' là cấu trúc đúng; 'academic progress' là collocation chuẩn.</div>
+        </div>
+        <div class="card">
+          <span class="tag gram">Ngữ pháp</span>
+          <span class="orig">and also I can learn a lot from so many wonderful teachers. They can teach me a lot.</span>
+          → <span class="corr">On top of that, I can learn a lot from so many wonderful teachers who can teach me a great deal.</span>
+          <div class="muted">Dùng 'On top of that' để nối ý mạch lạc hơn; thêm mệnh đề quan hệ 'who can teach...' để tránh câu rời rạc và lặp 'a lot'.</div>
+        </div>
+        <p class="note">Vấn đề: cả 3 card đều bôi cả câu dài; 2 card thực chất là collocation/liên kết câu (thuộc từ vựng / Writing) chứ không phải lỗi ngữ pháp; card đầu còn bôi cả câu 24 từ trong transcript.</p>
+      </div>
+    </div>
+
+    <!-- AFTER -->
+    <div class="col after">
+      <div class="colhead">Đề xuất</div>
+      <div class="panel">
+        <div class="tabs"><span class="tab on">Nhận xét</span><span class="tab">Sửa (2)</span></div>
+        <div class="section">Điểm mạnh</div>
+        <div class="bullets"><ul>
+          <li>Dùng đúng cấu trúc so sánh 'more' để trả lời câu hỏi thích cái nào hơn.</li>
+          <li>Nói tự nhiên, câu diễn đạt rõ ý, người nghe hiểu ngay.</li>
+        </ul></div>
+        <div class="section amber">Cần cải thiện</div>
+        <div class="bullets"><ul>
+          <li>Cụm nói 'I can have so many new friends' chưa chuẩn — dùng 'make friends' (đang nêu ở Từ vựng).</li>
+          <li>Câu dài nối bằng nhiều 'because/and' — khi nói nên tách thành 2–3 câu ngắn, rõ ý.</li>
+        </ul></div>
+        <div class="improve">
+          <h4>Gợi ý phát triển câu (Speaking) — dùng khi nói</h4>
+          <p>“I really enjoy studying because it's interesting, and I also get to make lots of new friends at school.”</p>
+          <p style="margin-top:5px">Tránh lặp 'because'; khi nói, dùng câu ngắn + discourse marker tự nhiên ('and I also...'), không cần viết câu ghép dài như văn viết.</p>
+        </div>
+        <p class="note" style="margin-top:10px">Tab Nhận xét chỉ có Điểm mạnh / Cần cải thiện / Gợi ý phát triển câu (mới). Lỗi chữa vẫn nằm ở tab Sửa.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Tab “Sửa” sau khi prompt chỉ trả lỗi ngữ pháp thật</h2>
+  <div class="col after" style="margin-top:8px">
+    <div class="colhead">Sửa (2) — các lỗi ngữ pháp thực sự, cụm ngắn</div>
+    <div class="panel">
+      <div class="tabs"><span class="tab">Nhận xét</span><span class="tab on">Sửa (2)</span></div>
+      <div class="card">
+        <span class="tag gram">Ngữ pháp</span>
+        <span class="orig">help me a lot in my studying progress</span>
+        → <span class="corr">help me a lot with my study progress</span>
+        <div class="muted">Lỗi: giới từ 'in' → 'with' sau 'help somebody', và 'studying progress' → 'study progress'. 'academic progress' là nâng cấp từ vựng (nằm ở Từ vựng), không bôi vào lỗi ngữ pháp.</div>
+      </div>
+      <div class="card">
+        <span class="tag gram">Ngữ pháp</span>
+        <span class="orig">have so many new friends in school</span>
+        → <span class="corr">make so many new friends at school</span>
+        <div class="muted">Lỗi: 'in school' → 'at school' (giới từ). Phần 'have' → 'make friends' là collocation, thuộc Từ vựng — không đưa vào lỗi ngữ pháp.</div>
+      </div>
+      <p class="note">Với từng lỗi, transcript chỉ tô đúng cụm sai (≤ ~6 từ) thay vì bôi cả câu dài; bấm vào lỗi vẫn nhảy đúng card. Các nâng cấp như 'On top of that' / 'who can teach…' được chuyển sang gợi ý phát triển câu (Nhận xét) và từ vựng, không còn nằm trong lỗi ngữ pháp.</p>
+    </div>
+  </div>
+
+  <h2>Ví dụ thêm (bài thật, transcript khác): trước/sau khi prompt sửa</h2>
+  <div class="two">
+    <div class="col before">
+      <div class="colhead">Hiện tại</div>
+      <div class="panel">
+        <div class="card"><span class="tag gram">Ngữ pháp</span>
+          <span class="orig">about the thing about what's on this line mark is study or work</span> → <span class="corr">Regarding the question about whether I prefer study or work</span>
+          <div class="muted">Viết lại mở đầu kiểu Writing Task 2.</div>
+        </div>
+        <div class="card"><span class="tag gram">Ngữ pháp</span>
+          <span class="orig">I can have so many knowledge learned from very admirable teachers</span> → <span class="corr">I can gain a great deal of knowledge from very admirable teachers</span>
+          <div class="muted">Nửa từ vựng ('knowledge learned' → 'gain a great deal of'), bôi cả câu 11 từ.</div>
+        </div>
+      </div>
+    </div>
+    <div class="col after">
+      <div class="colhead">Đề xuất</div>
+      <div class="panel">
+        <div class="card"><span class="tag gram">Ngữ pháp</span>
+          <span class="orig">so many knowledge</span> → <span class="corr">so much knowledge</span>
+          <div class="muted">Chỉ sửa lỗi danh từ không đếm được 'knowledge' (many → much).</div>
+        </div>
+        <div class="card"><span class="tag gram">Ngữ pháp</span>
+          <span class="orig">my doing study</span> → <span class="corr">when I study</span>
+          <div class="muted">Cấu trúc danh động từ sai → dùng mệnh đề thời gian.</div>
+        </div>
+        <div class="card"><span class="tag gram">Ngữ pháp</span>
+          <span class="orig">I still very workable version</span> → <span class="corr">I still find it a very demanding environment</span>
+          <div class="muted">Lỗi: câu thiếu động từ chính ('still very ...') → thêm 'find it a ... environment'. Đây là lỗi thật nhưng câu mở đầu dài được viết lại thành câu trả lời tự nhiên nếu cần.</div>
+        </div>
+        <div class="improve" style="margin-top:10px">
+          <h4>Gợi ý phát triển câu (Speaking)</h4>
+          <p>Khi nói câu mở đầu, nên trả lời trực tiếp: “I'd say I prefer studying, because I really enjoy learning new things.”</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Phạm vi thay đổi code (A+B)</h2>
+  <div class="col after" style="margin-top:8px">
+    <div class="panel" style="font-size:13px">
+      <h3>A. Prompt (ai-worker/deepseek_grader.py — SYSTEM_PROMPT vẫn tĩnh)</h3>
+      <p class="note" style="margin-top:0">• `grammar_corrections`: chỉ lỗi ngữ pháp thật; original = cụm tối thiểu (≤ 6 từ); corrected = sửa tối thiểu; không đưa collocation/đồng nghĩa/liên từ/mệnh đề quan hệ viết lại → chuyển sang từ vựng hoặc `grammar_improvement`.<br>
+      • Thêm field `grammatical_range_accuracy.grammar_improvement: string[]` (gợi ý nói tự nhiên / nâng cấp cả câu).<br>
+      • Strengths/weaknesses GRA: dùng từ ngữ Speaking; bỏ “câu văn”, “dấu câu”, “run-on”, “cấu trúc học thuật”.</p>
+      <h3>B. UI (ResultPanel.tsx)</h3>
+      <p class="note" style="margin-top:0">• Tab Sửa ngữ pháp: card vẫn hiển thị `original_sentence → corrected_sentence` + explanation (không đổi cấu trúc card).<br>
+      • Tab Nhận xét → Ngữ pháp: thêm khối <b>Gợi ý phát triển câu (Speaking)</b> dưới Điểm mạnh/Cần cải thiện, lấy từ `grammar_improvement` (bỏ qua nếu chưa có).<br>
+      • Không thay đổi: màu highlight ngữ pháp trong transcript, logic click/dim, các tiêu chí khác, sample answer.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

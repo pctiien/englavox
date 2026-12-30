@@ -1,0 +1,87 @@
+# ARCHITECTURE.md — System Design & Data Flows
+
+## 1. High-Level Overview
+
+The platform uses a **decoupled hybrid AI architecture** designed for low operating cost under a Freemium business model:
+1. **Acoustic Layer (Self-Hosted Open-Source):** Evaluates physical speech properties (word-level timestamps, speech rate in WPM, hesitation pauses, and phoneme-level Goodness of Pronunciation) without commercial per-minute speech API fees.
+2. **Semantic & Rubric Layer (DeepSeek API):** Evaluates vocabulary, grammar, coherence, and synthesizes band scores + Vietnamese feedback from compact acoustic JSON metrics using Context Caching.
+3. **Core Backend (Spring Boot 3.x):** Manages Google OAuth 2.0 authentication, device/IP anti-abuse controls, stateless JWT security, atomic quota tracking, VietQR payment webhooks, and asynchronous job orchestration.
+
+---
+
+## 2. End-to-End Request & Processing Flows
+
+### A. Speaking Submission & Grading Flow (Asynchronous)
+```text
+[Client Browser]
+   │ 1. POST /api/v1/speaking/submit (Multipart audio + Bearer JWT)
+   ▼
+[Spring Boot API]
+   ├── 2. Backpressure check (Redis LLEN speaking_jobs_queue < 30)
+   ├── 3. ffprobe exact audio duration check (<= 65s Free, <= 185s Pro)
+   ├── 4. Atomic quota/credit deduction in PostgreSQL
+   ├── 5. Upload audio to MinIO / Cloudflare R2
+   ├── 6. Persist SpeakingSubmissionEntity (status = PENDING)
+   ├── 7. LPUSH job payload to Redis (speaking_jobs_queue)
+   └── 8. Return HTTP 202 Accepted { "job_id": "..." }
+                                          │
+   ┌──────────────────────────────────────┘
+   ▼
+[Python AI Worker]
+   ├── 9. BRPOP job from speaking_jobs_queue
+   ├── 10. Download audio from S3/MinIO to temp file
+   ├── 11. Run WhisperX (ASR + Forced Alignment) & ONNX INT8 Phoneme GOP
+   ├── 12. Call DeepSeek API (JSON mode + Context Caching)
+   ├── 13. Write result to Redis (job_status:{jobId}, TTL 24h)
+   └── 14. POST /api/v1/internal/submissions/{jobId}/callback (X-Internal-Api-Key)
+                                          │
+[Spring Boot Internal Callback] ◄─────────┘
+   ├── If COMPLETED: Persist overall_band & result_json to PostgreSQL
+   └── If FAILED: Atomically lock is_refunded=TRUE and refund daily quota or paid credit
+```
+
+### B. Authentication & Session Lifecycle
+```text
+[Client] -- POST /api/v1/auth/google (idToken + deviceFingerprint) --> [AuthController]
+   ├── Verify Google ID token signature & email_verified claim
+   ├── Count existing users matching deviceFingerprint OR signupIp
+   │     └── If < 2 accounts: grant 3-day free trial; else set trial_ends_at = now()
+   ├── Issue 15m Access Token (JSON body) + 14d Refresh Token (HttpOnly Cookie)
+   └── Store Refresh Token JTI in Redis (refresh_jti:{jti})
+
+[Client] -- POST /api/v1/auth/refresh (HttpOnly Cookie) ------------> [AuthController]
+   ├── Atomically delete old refresh_jti:{jti} in Redis (single-use rotation)
+   ├── Verify user exists and is_banned == false
+   └── Issue new 15m Access Token + rotated 14d Refresh Token Cookie
+```
+
+### C. VietQR Automated Payment Flow (SePay & PayOS)
+```text
+[Client] -- POST /api/v1/payments/create-order?package_code=CREDIT_10 --> [PaymentController]
+   └── Create PENDING order with 8-digit orderCode & return VietQR URL (note: IELTS{orderCode})
+
+[Bank / Gateway] -- POST /api/v1/webhooks/sepay OR /webhooks/payos ----> [PaymentWebhookController]
+   ├── SePay: Verify "Authorization: Apikey <key>" header & regex match IELTS(\d+)
+   ├── PayOS: Sort "data" keys alphabetically & verify HMAC-SHA256 signature
+   ├── Atomic SQL: UPDATE payment_orders SET status='PAID' WHERE status='PENDING' AND amount_vnd <= paidAmount
+   └── Grant +10/+30 paid_credits or extend plan_expires_at by +30 days
+```
+
+---
+
+## 3. Database Schema Summary (PostgreSQL)
+
+| Table | Purpose | Key Columns & Constraints |
+| :--- | :--- | :--- |
+| `users` | User identity, subscription tier, anti-abuse metadata | `id (UUID PK)`, `email (UNIQUE)`, `google_sub_id (UNIQUE)`, `role`, `is_banned`, `plan_type`, `plan_expires_at`, `paid_credits`, `trial_ends_at`, `device_fingerprint`, `signup_ip` |
+| `daily_usage_quotas` | Per-day free tier usage counters | `id (BIGSERIAL PK)`, `user_id (FK)`, `usage_date`, `free_used_count`, `free_seconds_used`, `UNIQUE(user_id, usage_date)` |
+| `speaking_submissions` | Submission records, S3 keys, grading JSONB | `id (UUID PK)`, `user_id (FK)`, `ielts_part`, `question_text`, `audio_storage_key`, `duration_seconds`, `quota_source`, `is_refunded`, `status`, `overall_band`, `result_json (JSONB)` |
+| `payment_orders` | VietQR checkout orders and idempotency keys | `id (UUID PK)`, `order_code (BIGINT UNIQUE)`, `user_id (FK)`, `package_code`, `amount_vnd`, `status`, `gateway_tx_id (UNIQUE)`, `paid_at` |
+
+---
+
+## 4. Infrastructure & Scaling Notes
+
+- **Local Development:** Runs entirely on CPU (`WHISPER_MODEL=small.en`, `COMPUTE_TYPE=int8`) via `docker-compose.yml` (~8–15s per 2-minute audio).
+- **Production GPU Scaling:** Package `ai-worker/Dockerfile` with CUDA runtime and deploy to serverless GPU platforms (RunPod Serverless / Modal) with `DEVICE=cuda` and `COMPUTE_TYPE=float16` (~1.5–2.5s per 2-minute audio).
+- **Storage Migration:** Replace MinIO environment variables (`S3_ENDPOINT_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`) with Cloudflare R2 credentials; no Java or Python code changes are required because both services use standard S3 clients.

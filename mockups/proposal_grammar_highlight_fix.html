@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đề xuất: sửa highlight ngữ pháp trong transcript (đủ câu, mọi lỗi click được)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--primary:#16A34A;--primary-deep:#128A3E;--ink:#14231A;--muted:#66776D;--bg:#F5FAF6;--card:#fff;--border:#E3EEE6;--green-soft:#E9F7EE;--amber:#EAB308;--amber-deep:#B58105;--amber-soft:#FEF7DD;--red:#DC2626;--gram:#6D28D9;--vocab:#2563EB;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:20px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.55}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px}
+  .label{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+  .transcript{padding:18px 20px;font-size:17.5px;line-height:2.15}
+  .pron{border-bottom:2px solid var(--amber-deep);font-weight:600}
+  .ipa{display:inline-block;font-size:12.5px;font-weight:700;color:var(--primary-deep);background:var(--green-soft);border-radius:6px;padding:0 6px;margin-left:3px}
+  /* old (buggy) style: isolated words */
+  .g-word{background:rgba(124,58,237,.16);border-bottom:2px solid var(--gram);border-radius:4px;padding:0 4px;font-weight:600;color:var(--gram)}
+  .v-word{background:rgba(59,130,246,.16);border-bottom:2px solid var(--vocab);border-radius:4px;padding:0 4px;font-weight:600;color:var(--vocab)}
+  /* new style: one sentence box for the grammar error; nested vocab inside */
+  .g-box{background:rgba(124,58,237,.13);border-bottom:2px solid var(--gram);border-radius:5px;padding:1px 4px;font-weight:600;color:var(--gram);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .g-box .v-word{font-weight:700}
+  .g-box.on{box-shadow:0 0 0 2px #16A34A}
+  .legend{display:flex;gap:16px;align-items:center;padding:10px 20px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border)}
+  .sw{display:inline-block;width:20px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:980px){.two{grid-template-columns:1fr}}
+  .fixcard{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.5}
+  .tag{font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;text-transform:uppercase;letter-spacing:.04em;background:rgba(124,58,237,.15);color:var(--gram);margin-right:6px}
+  .fixcard .o{text-decoration:line-through;color:var(--red)}
+  .fixcard .c{font-weight:700;color:var(--brand-deep,#128A3E)}
+  .typo{margin:0 0 6px;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Đề xuất UI · chờ approve</span>
+  <h1>Sửa highlight lỗi ngữ pháp trong transcript</h1>
+  <p class="sub">Vấn đề (ảnh bạn gửi): lỗi ngữ pháp bị tô rời từng chữ → thiếu chữ “the”, “about” ở giữa, thiếu “study” sau “my doing”; và 2/4 lỗi (bị từ vựng phủ) không click được. Đề xuất: <b>mỗi lỗi ngữ pháp là 1 khung tím bao trọn cụm câu gốc</b> (kể cả các chữ ở giữa), vẫn chứa highlight từ vựng bên trong; mọi lỗi đều click được.</p>
+
+  <div class="two">
+    <!-- BEFORE -->
+    <div>
+      <div class="label" style="color:#DC2626">Hiện tại (lỗi)</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="g-word">about</span> the <span class="g-word">thing</span> about <span class="g-word">what's on</span> <span class="g-word">this line mark is</span> study or work
+          I will choose work because not much
+          I still <span class="v-word">very workable version</span> I like working first to compare with studying I think I will choose studying to do because
+          <span class="g-word">my doing</span> study, I can <span class="v-word">have so many friends</span> and also have <span class="v-word">so many knowledge learned</span> from <span class="v-word">very admirable teachers</span>.
+        </div>
+      </div>
+      <p class="typo">• “about … thing … what's on … this line mark is” thiếu “the”, thiếu “about” giữa.<br>
+      • “my doing” thiếu “study”.<br>
+      • Lỗi 0 & 2 bị từ vựng phủ nên không tô tím → <b>không click được</b> (chỉ còn 2/4 lỗi click được).</p>
+    </div>
+
+    <!-- AFTER -->
+    <div>
+      <div class="label" style="color:var(--primary-deep)">Đề xuất</div>
+      <div class="card">
+        <div class="transcript">
+          <span class="g-box on">about the thing about what's on this line mark is study or work</span>
+          I will choose work because not much
+          <span class="g-box">I still <span class="v-word">very workable version</span></span>
+          I like working first to compare with studying I think I will choose studying to do because
+          <span class="g-box">my doing study</span>, I can <span class="v-word">have so many friends</span> and also <span class="g-box">have <span class="v-word">so many knowledge learned</span> from <span class="v-word">very admirable teachers</span></span>.
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:#FDECEC;border-bottom:2px solid #DC2626"></i>Phát âm</span>
+          <span><i class="sw" style="background:rgba(124,58,237,.15);border-bottom:2px solid #6D28D9"></i>Ngữ pháp</span>
+          <span><i class="sw" style="background:rgba(59,130,246,.15);border-bottom:2px solid #2563EB"></i>Từ vựng</span>
+        </div>
+      </div>
+      <p class="typo">• Mỗi lỗi ngữ pháp = <b>1 khung tím trọn câu gốc</b> (gồm cả “the”, “about”, “study”).<br>
+      • Trong khung tím vẫn giữ highlight <b>xanh từ vựng</b> (bấm vào chữ xanh → lỗi từ vựng; bấm phần tím → lỗi ngữ pháp).<br>
+      • Cả <b>4/4 lỗi</b> đều click được → nhảy tab Sửa, đúng card.</p>
+    </div>
+  </div>
+
+  <div class="label">Quy tắc neo (đề xuất)</div>
+  <div class="card" style="padding:14px 16px">
+    <div class="fixcard"><span class="tag">Ngữ pháp 3</span><span class="o">about the thing about what's on this line mark is study or work</span> → <span class="c">Regarding the question about whether I prefer study or work</span></div>
+    <div class="fixcard"><span class="tag">Ngữ pháp 0</span><span class="o">I still very workable version</span> → <span class="c">I still find it a very demanding environment</span></div>
+    <div class="fixcard"><span class="tag">Ngữ pháp 1</span><span class="o">my doing study</span> → <span class="c">when I study</span></div>
+    <div class="fixcard"><span class="tag">Ngữ pháp 2</span><span class="o">have so many knowledge learned from very admirable teachers</span> → <span class="c">I can gain a great deal of knowledge from very admirable teachers</span></div>
+    <p class="note" style="margin-top:10px"><b>Cách làm:</b> ưu tiên tìm trọn <code>original_sentence</code> trong transcript (không phân biệt hoa/thường); nếu không khớp đúng, bỏ dần vài từ đầu cho đến khi khớp (g2 khớp “have so many knowledge learned from very admirable teachers”). Không còn bỏ qua lỗi ngữ pháp khi bị từ vựng phủ: thay vào đó cho khung tím bao ngoài và highlight từ vựng lồng bên trong (bấm từ vựng → lỗi từ vựng, bấm phần tím → lỗi ngữ pháp).</p>
+  </div>
+</div>
+</body>
+</html>

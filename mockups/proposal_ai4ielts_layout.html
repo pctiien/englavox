@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>IELTS Speaking AI — Đề xuất layout chấm chữa kiểu AI4IELTS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --primary:#16A34A; --primary-deep:#128A3E; --ink:#14231A; --muted:#66776D;
+    --bg:#F5FAF6; --card:#fff; --border:#E3EEE6;
+    --green-soft:#E9F7EE; --amber:#EAB308; --amber-deep:#B58105; --amber-soft:#FEF7DD;
+    --red:#DC2626;
+    --gram-bg:#7C3AED29; --gram-ink:#6D28D9; --vocab-bg:#3B82F629; --vocab-ink:#2563EB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:20px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:14px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr);gap:20px;align-items:start}
+  @media (max-width:1024px){.grid{grid-template-columns:1fr}}
+
+  /* ===== left: question + answer ===== */
+  .qhead{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .qhead .pill{background:var(--green-soft);color:var(--primary-deep);border-radius:999px;font-size:11px;font-weight:800;padding:3px 9px}
+  .qhead h2{font-size:17px;margin:6px 0 0;font-weight:800}
+  .qmeta{font-size:12px;color:var(--muted);margin-top:4px}
+  .audio{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);flex-wrap:nowrap}
+  .audio .metrics{white-space:nowrap;flex:0 0 auto;font-size:11.5px}
+  .play{width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:16px}
+  .wave{display:flex;align-items:center;gap:3px;flex:1;min-width:0;overflow:hidden}
+  .wave i{width:3px;border-radius:2px;background:#C9CBD6;display:block}
+  .metrics{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+  .metrics b{color:var(--ink)}
+
+  .transcript{padding:16px 18px 8px;font-size:18px;line-height:2.15}
+  .transcript p{margin:0 0 10px}
+  .pron{border-bottom:2px solid var(--red);font-weight:600;cursor:pointer}
+  .pron.ok{border-color:var(--primary)}
+  .ipa{display:inline-block;font-size:13px;font-weight:700;color:var(--primary-deep);background:var(--green-soft);border-radius:6px;padding:0 6px;margin-left:4px}
+  .gram{background:var(--gram-bg);color:var(--gram-ink);border-bottom:2px solid var(--gram-ink);border-radius:4px;padding:1px 4px;font-weight:600;cursor:pointer}
+  .vocab{background:var(--vocab-bg);color:var(--vocab-ink);border-bottom:2px solid var(--vocab-ink);border-radius:4px;padding:1px 4px;font-weight:600;cursor:pointer}
+  .fix-inline{color:var(--primary-deep);font-weight:700}
+  .selected{box-shadow:0 0 0 2px var(--primary);border-radius:5px}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 18px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:22px;height:10px;border-radius:3px;display:inline-block}
+  .toggle{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--primary-deep);cursor:pointer}
+
+  /* ===== right: grading panel ===== */
+  .panel{padding:16px 18px}
+  .overall{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .overall .big{font-size:34px;font-weight:800;color:#B58105;line-height:1}
+  .overall small{color:var(--muted);font-size:12px;font-weight:600}
+  .target{border:1px solid #CFE8D8;background:var(--green-soft);color:var(--primary-deep);border-radius:999px;font-size:12px;font-weight:700;padding:5px 10px}
+  .crit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .crit button{border:1px solid var(--border);background:#fff;border-radius:10px;padding:8px 6px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted)}
+  .crit button.on{background:var(--green-soft);color:var(--primary-deep);border-color:var(--primary)}
+  .crit .dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
+  .tabs{display:flex;gap:20px;border-bottom:1px solid var(--border);margin-bottom:14px}
+  .tabs button{border:0;background:none;padding:10px 2px;font:inherit;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--primary)}
+  .cdetail h3{font-size:20px;margin:0 0 8px;color:var(--primary-deep)}
+  .cdetail h4{font-size:18px;margin:12px 0 6px;color:#B58105}
+  .cdetail ul{margin:6px 0 0;padding-left:20px;font-size:16px;line-height:1.6}
+  .cdetail li{margin-bottom:6px}
+  .csub{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:14px;font-weight:700}
+  .csub small{color:var(--muted);font-weight:600}
+  .tip{background:var(--green-soft);border:1px solid #CFE8D8;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;color:var(--primary-deep);margin-top:12px}
+  .fixitem{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:pointer}
+  .fixitem .tag{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;margin-right:6px;text-transform:uppercase;letter-spacing:.04em}
+  .fixitem .tag.g{background:var(--gram-bg);color:var(--gram-ink)}
+  .fixitem .tag.v{background:var(--vocab-bg);color:var(--vocab-ink)}
+  .fixitem .tag.p{background:#FDECEC;color:var(--red)}
+  .fixitem .orig{color:var(--red);text-decoration:line-through}
+  .fixitem .corr{color:var(--primary-deep);font-weight:700}
+  .fixitem .ex{color:var(--ink);font-size:14px;margin-top:4px}
+  .fixitem.sel{border-color:var(--primary);background:var(--green-soft)}
+  .samplebox{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--green-soft);margin-top:14px}
+  .samplebox b{color:var(--primary-deep)}
+  .samplebox p{font-size:16px;line-height:1.7;margin:6px 0 10px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:0;font:inherit;font-weight:700;font-size:13px;border-radius:10px;padding:8px 12px;background:var(--primary);color:#fff;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border)}
+  .btn.soft{background:var(--green-soft);color:var(--primary-deep)}
+  .mobnote{margin-top:16px;font-size:13px;color:var(--muted)}
+  .sample-section{margin-top:20px;padding:0;overflow:hidden}
+  .sample-tabs{display:flex;gap:22px;padding:0 20px;border-bottom:1px solid var(--border)}
+  .sample-tabs button{border:0;background:none;padding:14px 2px;font:inherit;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .sample-tabs button.on{color:var(--ink);border-bottom-color:var(--primary)}
+  .sample-panel{padding:16px 20px 18px}
+  .samplebox-fixed{background:#F6FAFF;border-color:#D6E6F7}
+  .sample-meta{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .pill-mini{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--green-soft);color:var(--primary-deep)}
+  .pill-band{background:var(--amber-soft);color:var(--amber-deep)}
+  .sample-note{font-size:12.5px;color:var(--muted)}
+  /* useful phrase notes (savable) */
+  .phrase{display:inline-block;background:#FFF6D6;border-bottom:2px dashed #D8A400;border-radius:5px;padding:0 4px;font-weight:700;color:#7A5A00;cursor:pointer;position:relative}
+  .phrase:hover{background:#FFEFB0}
+  .phrase .note-ic{font-size:10px;margin-left:3px;color:#B58105}
+  .phrase.saved{background:var(--green-soft);border-bottom-color:var(--primary);color:var(--primary-deep)}
+  .note-list{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+  .note-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:7px 10px;font-size:13.5px;font-weight:700;cursor:pointer}
+  .note-chip .m{font-weight:600;color:var(--muted);font-size:12px}
+  .note-chip .sv{color:var(--primary-deep);font-size:12px}
+  .note-chip.saved{background:var(--green-soft);border-color:var(--primary)}
+  .note-title{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Proposal · chờ approve</span>
+  <h1>Layout chấm chữa để luyện nói — học theo AI4IELTS</h1>
+  <p class="sub">Nội dung (câu trả lời) nằm trung tâm bên trái · thanh chấm chữa bên phải (điểm tổng + 4 tiêu chí + nhận xét/lỗi) · <b>tất cả lỗi</b> (phát âm, ngữ pháp, từ vựng) đánh dấu inline trong bài nói.</p>
+
+  <div class="grid">
+    <!-- ================= LEFT: ANSWER ================= -->
+    <div class="card">
+      <div class="qhead">
+        <div>
+          <span class="pill">PART 1</span>
+          <h2>Do you think a vacation is a good time for you to relax?</h2>
+          <div class="qmeta">29/12/2026 · 0:42</div>
+        </div>
+        <button class="btn ghost">Nói lại</button>
+      </div>
+
+      <div class="audio">
+        <div class="play">▶</div>
+        <div class="wave" id="wave"></div>
+        <div class="metrics">
+          <span><b>128</b> WPM</span>
+          <span><b>2</b> lần ngừng</span>
+          <span><b>82.4</b> /100 phát âm</span>
+        </div>
+      </div>
+
+      <div class="transcript" id="transcript">
+        <p>I really enjoy <span class="vocab" data-fix="v1">listening to music</span> every day because it helps me
+          <span class="pron" data-fix="p1">relax</span><span class="ipa">/rɪˈlæks/</span>
+          and take my mind off things.
+          <span class="gram" data-fix="g1">I think vacation is a very good time for me to relax</span>, so
+          I always <span class="vocab" data-fix="v2">spend time</span> with <span class="pron" data-fix="p2">chance</span><span class="ipa">/tʃæns/</span> to go somewhere new.</p>
+        <p id="corrections" style="display:none">
+          … <span class="fix-inline">a vacation is a great time for me to relax</span> …
+        </p>
+      </div>
+
+      <div class="legend">
+        <span><i class="sw" style="background:#FDECEC;border-bottom:2px solid #DC2626"></i> Phát âm</span>
+        <span><i class="sw" style="background:var(--gram-bg);border-bottom:2px solid var(--gram-ink)"></i> Ngữ pháp</span>
+        <span><i class="sw" style="background:var(--vocab-bg);border-bottom:2px solid var(--vocab-ink)"></i> Từ vựng</span>
+        <span class="toggle" id="toggleFix">✦ Hiện gợi ý sửa</span>
+      </div>
+    </div>
+
+    <!-- ================= RIGHT: GRADING PANEL ================= -->
+    <div class="card panel">
+      <div class="overall">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)">OVERALL SCORE</div>
+          <div style="display:flex;align-items:baseline;gap:6px"><span class="big">6.5</span><small>±0.5</small></div>
+        </div>
+      </div>
+
+      <div class="crit" id="critTabs">
+        <button data-crit="fluency">Trôi chảy 6.5 <span class="dot"></span></button>
+        <button class="on" data-crit="lexical">Từ vựng 6.5 <span class="dot"></span></button>
+        <button data-crit="grammar">Ngữ pháp 6.0 <span class="dot"></span></button>
+        <button data-crit="pron">Phát âm 6.0 <span class="dot"></span></button>
+      </div>
+
+      <div class="tabs">
+        <button class="on" data-tab="feedback">Nhận xét</button>
+        <button data-tab="fixes">Sửa (3)</button>
+      </div>
+
+      <!-- feedback: one block per criterion -->
+      <div class="cdetail" data-panel="feedback">
+        <!-- Fluency & Coherence -->
+        <div class="critblock" data-crit="fluency">
+          <div class="csub"><span>Trôi chảy &amp; Mạch lạc 6.5</span><small>2 lỗi</small></div>
+          <h3>Điểm mạnh</h3>
+          <ul>
+            <li>Trả lời <b>trực tiếp</b> câu hỏi, có lý do cụ thể.</li>
+            <li>Tốc độ nói <b>128 WPM</b> ở mức tự nhiên.</li>
+            <li>Dùng được vài từ nối (<b>because</b>, <b>and</b>).</li>
+          </ul>
+          <h4>Cần cải thiện</h4>
+          <ul>
+            <li>Có <b>2 lần ngừng</b> dài trên 1 giây (dài nhất <b>1.6s</b>).</li>
+            <li>Dùng từ nối còn đơn giản, chưa có ví dụ mở rộng.</li>
+          </ul>
+          <div class="tip">Hãy luyện theo cấu trúc <b>Point – Reason – Example</b> để trả lời dài, tự nhiên hơn.</div>
+        </div>
+
+        <!-- Lexical Resource -->
+        <div class="critblock" data-crit="lexical" style="display:none">
+          <div class="csub"><span>Từ vựng 6.5</span><small>1 lỗi</small></div>
+          <h3>Điểm mạnh</h3>
+          <ul>
+            <li>Dùng từ vựng chủ đề <b>hợp lý</b> (relax, take my mind off things).</li>
+            <li>Có cụm tự nhiên <b>take my mind off</b>.</li>
+          </ul>
+          <h4>Cần cải thiện</h4>
+          <ul>
+            <li>Lặp từ đơn giản (<b>very good</b>, <b>relax</b>).</li>
+          </ul>
+          <div class="csub" style="margin-top:12px"><span>Từ vựng nâng cấp</span></div>
+          <div class="fixitem" data-fix="v1">
+            <span class="tag v">Từ vựng</span>
+            <span class="orig">listening to music</span> → <span class="corr">enjoying music</span>
+            <div class="ex">Dùng “enjoying music” tránh lặp từ “listening”.</div>
+          </div>
+        </div>
+
+        <!-- Grammar -->
+        <div class="critblock" data-crit="grammar" style="display:none">
+          <div class="csub"><span>Ngữ pháp 6.0</span><small>1 lỗi</small></div>
+          <h3>Điểm mạnh</h3>
+          <ul>
+            <li>Câu đơn, câu ghép với <b>because / so</b> rõ nghĩa.</li>
+            <li>Dùng được dạng <b>V-ing</b> và <b>to + V</b>.</li>
+          </ul>
+          <h4>Cần cải thiện</h4>
+          <ul>
+            <li>Thiếu mạo từ <b>a</b> trước danh từ đếm được số ít (<b>vacation</b>).</li>
+          </ul>
+          <div class="csub" style="margin-top:12px"><span>Sửa ngữ pháp</span></div>
+          <div class="fixitem" data-fix="g1">
+            <span class="tag g">Ngữ pháp</span>
+            <span class="orig">I think vacation is a very good time for me to relax</span>
+            → <span class="corr">I think a vacation is a great time for me to relax.</span>
+            <div class="ex">Cần thêm mạo từ “a” trước danh từ đếm được số ít “vacation”.</div>
+          </div>
+        </div>
+
+        <!-- Pronunciation -->
+        <div class="critblock" data-crit="pron" style="display:none">
+          <div class="csub"><span>Phát âm 6.0</span><small>2 từ cần luyện</small></div>
+          <h3>Tóm tắt</h3>
+          <ul>
+            <li>Phát âm nhìn chung <b>rõ</b>, trung bình <b>82.4/100</b>.</li>
+            <li>Cần chú ý âm cuối và trọng âm.</li>
+          </ul>
+          <h4>Ưu tiên luyện phát âm</h4>
+          <div class="fixitem" data-fix="p1">
+            <span class="tag p">Phát âm</span><b>relax</b> <span style="color:#128A3E;font-weight:700">/rɪˈlæks/</span>
+            <span style="color:var(--muted);font-size:13px">· 58/100</span>
+            <div class="ex">Thiếu âm /k/ cuối. Bấm để luyện phát âm.</div>
+          </div>
+          <div class="fixitem" data-fix="p2">
+            <span class="tag p">Phát âm</span><b>chance</b> <span style="color:#128A3E;font-weight:700">/tʃæns/</span>
+            <span style="color:var(--muted);font-size:13px">· 61/100</span>
+            <div class="ex">Âm /æ/ chưa rõ. Bấm để luyện phát âm.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- fixes -->
+      <div class="cdetail" data-panel="fixes" style="display:none">
+        <div class="fixitem sel" data-fix="p1">
+          <span class="tag p">Phát âm</span><b>relax</b> <span style="color:var(--muted);font-size:13px">/rɪˈlæks/ · 58/100</span>
+          <div class="ex">Thiếu âm /k/ cuối. Bấm để luyện phát âm.</div>
+        </div>
+        <div class="fixitem" data-fix="g1">
+          <span class="tag g">Ngữ pháp</span>
+          <span class="orig">I think vacation is a very good time for me to relax</span>
+          → <span class="corr">I think a vacation is a great time for me to relax.</span>
+          <div class="ex">Cần thêm mạo từ “a” trước danh từ đếm được số ít “vacation”.</div>
+        </div>
+        <div class="fixitem" data-fix="v1">
+          <span class="tag v">Từ vựng</span>
+          <span class="orig">listening to music</span> → <span class="corr">enjoying music</span>
+          <div class="ex">Dùng “enjoying music” tránh lặp từ “listening”.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ BELOW: SAMPLE ANSWERS (not a criterion) ============ -->
+  <div class="card sample-section">
+    <div class="sample-tabs">
+      <button class="on" data-sample="corrected">Câu mẫu đã sửa lỗi</button>
+      <button data-sample="upgraded">Câu mẫu nâng band</button>
+    </div>
+    <div class="sample-panel" data-sample-panel="corrected">
+      <div class="samplebox samplebox-fixed">
+        <div class="sample-meta"><b>Câu trả lời của bạn · đã sửa lỗi</b> <span class="pill-mini">Giữ ý của bạn</span></div>
+        <p>I really enjoy <span class="corr">enjoying music</span> every day because it helps me
+          <span class="pron" data-fix="p1">relax</span><span class="ipa">/rɪˈlæks/</span> and
+          <span class="phrase" data-phrase="take my mind off">take my mind off things</span>.
+          <span class="fix-inline">I think a vacation is a great time for me to relax</span>, so I always
+          <span class="corr">spend time</span> with the <span class="pron" data-fix="p2">chance</span><span class="ipa">/tʃæns/</span> to
+          <span class="phrase" data-phrase="go somewhere new">go somewhere new</span>.</p>
+        <div class="note-title">Cụm hay để lưu</div>
+        <div class="note-list">
+          <span class="note-chip" data-chip="take my mind off"><b>take my mind off</b><span class="m">= quên đi chuyện buồn phiền</span><span class="sv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span></span>
+          <span class="note-chip" data-chip="go somewhere new"><b>go somewhere new</b><span class="m">= đi đâu đó mới mẻ</span><span class="sv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span></span>
+        </div>
+        <div class="sample-note" style="margin-top:10px">Chỉ sửa ngữ pháp/từ vựng, giữ nguyên ý của bạn. Các chỗ sửa được tô xanh.</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn soft">▶ Nghe bản đã sửa</button></div>
+      </div>
+    </div>
+    <div class="sample-panel" data-sample-panel="upgraded" style="display:none">
+      <div class="samplebox">
+        <div class="sample-meta"><b>Câu trả lời mẫu nâng band</b> <span class="pill-mini pill-band">Band 7.5</span></div>
+        <p>Yes, definitely. A vacation is a great time for me to relax because it gives me a chance to
+          <span class="phrase" data-phrase="unwind and recharge">unwind and recharge</span> — for example, I usually go somewhere new and
+          <span class="phrase" data-phrase="take my mind off work">take my mind off work</span>,
+          which helps me <span class="phrase" data-phrase="come back refreshed">come back refreshed</span> and ready to learn.</p>
+        <div class="note-title">Cụm hay để lưu</div>
+        <div class="note-list">
+          <span class="note-chip" data-chip="unwind and recharge"><b>unwind and recharge</b><span class="m">= thư giãn và nạp lại năng lượng</span><span class="sv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span></span>
+          <span class="note-chip" data-chip="take my mind off work"><b>take my mind off work</b><span class="m">= gạt công việc ra khỏi đầu</span><span class="sv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span></span>
+          <span class="note-chip" data-chip="come back refreshed"><b>come back refreshed</b><span class="m">= trở lại với tinh thần sảng khoái</span><span class="sv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span></span>
+        </div>
+        <div class="sample-note" style="margin-top:10px">Câu mẫu mạch lạc, từ vựng nâng cao hơn ý gốc của bạn.</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn soft">▶ Nghe mẫu</button><button class="btn ghost">▶ Nghe chậm</button></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mobnote"><b>Mobile (&lt;1024px):</b> câu hỏi + bài nói (transcript) ở trên, thanh chấm chữa xuống dưới (tiêu chí → nhận xét → sửa → câu mẫu), 1 cột.</p>
+</div>
+<script>
+  // waveform demo
+  const wave = document.getElementById('wave');
+  for (let i = 0; i < 90; i++) { const b = document.createElement('i'); b.style.height = (5 + Math.abs(Math.sin(i*0.5))*22) + 'px'; wave.appendChild(b); }
+  // tabs
+  document.querySelectorAll('.tabs button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === btn));
+    document.querySelectorAll('[data-panel]').forEach(p => p.style.display = p.dataset.panel === btn.dataset.tab ? '' : 'none');
+  }));
+  // toggle fixes
+  document.getElementById('toggleFix').addEventListener('click', (e) => {
+    const c = document.getElementById('corrections');
+    c.style.display = c.style.display === 'none' ? '' : 'none';
+    e.target.textContent = c.style.display === 'none' ? '✦ Hiện gợi ý sửa' : '✦ Ẩn gợi ý sửa';
+  });
+  // save phrase notes: clicking a phrase or chip toggles "saved"
+  function togglePhrase(key) {
+    document.querySelectorAll(`.phrase[data-phrase="${key}"], .note-chip[data-chip="${key}"]`).forEach(el => {
+      el.classList.toggle('saved');
+      if (el.classList.contains('note-chip')) {
+        const sv = el.querySelector('.sv');
+        sv.innerHTML = el.classList.contains('saved')
+          ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+        sv.setAttribute('aria-label', el.classList.contains('saved') ? 'Đã lưu' : 'Lưu');
+      }
+    });
+  }
+  document.querySelectorAll('.phrase, .note-chip').forEach(el => el.addEventListener('click', () => {
+    togglePhrase(el.dataset.phrase || el.dataset.chip);
+  }));
+  // sample sub-tabs
+  document.querySelectorAll('.sample-tabs button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.sample-tabs button').forEach(b => b.classList.toggle('on', b === btn));
+    document.querySelectorAll('[data-sample-panel]').forEach(p => p.style.display = p.dataset.samplePanel === btn.dataset.sample ? '' : 'none');
+  }));
+  // criteria switching: show the matching feedback block
+  document.querySelectorAll('#critTabs button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('#critTabs button').forEach(b => b.classList.toggle('on', b === btn));
+    document.querySelectorAll('.critblock').forEach(b => b.style.display = b.dataset.crit === btn.dataset.crit ? '' : 'none');
+    // make sure the Feedback tab is active
+    const fb = document.querySelector('.tabs button[data-tab="feedback"]');
+    if (fb) fb.click();
+  }));
+  // deep-link via hash: #crit=fluency|lexical|grammar|pron, #tab=feedback|fixes|sample
+  (function(){
+    const m = new URLSearchParams(location.hash.replace('#',''));
+    if (m.get('crit')) document.querySelector(`#critTabs button[data-crit="${m.get('crit')}"]`)?.click();
+    if (m.get('tab')) document.querySelector(`.tabs button[data-tab="${m.get('tab')}"]`)?.click();
+    if (m.get('sample')) document.querySelector(`.sample-tabs button[data-sample="${m.get('sample')}"]`)?.click();
+  })();
+  // select span/fix
+  document.querySelectorAll('[data-fix]').forEach(el => el.addEventListener('click', () => {
+    document.querySelectorAll('[data-fix]').forEach(x => x.classList.toggle('selected', x.dataset.fix === el.dataset.fix));
+    const fixTab = document.querySelector('.tabs button[data-tab="fixes"]');
+    if (fixTab && el.closest('#transcript')) fixTab.click();
+  }));
+</script>
+</body>
+</html>

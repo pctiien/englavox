@@ -1,0 +1,11 @@
+-- DEPRECATED: the database schema is now managed by Flyway.
+--
+-- The authoritative schema is defined in the versioned migrations under:
+--     src/main/resources/db/migration/
+--
+-- Flyway applies pending migrations automatically when the Spring Boot
+-- application starts (see spring.flyway.* in application.yml).
+--
+-- This file is kept only as a human-readable reference; it is NOT executed.
+-- Historically it was applied manually via:
+--     psql -U postgres -d ielts_speaking -f backend-springboot/schema.sql

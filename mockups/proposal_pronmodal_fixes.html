@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>IELTS Speaking AI — Đề xuất: sửa PronunciationModal &amp; popover lưu cụm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--primary:#16A34A;--primary-deep:#128A3E;--ink:#14231A;--muted:#66776D;--bg:#F5FAF6;--card:#fff;--border:#E3EEE6;--green-soft:#E9F7EE;--amber:#EAB308;--amber-deep:#B58105;--amber-soft:#FEF7DD;--danger:#DC2626;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:20px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.55}
+  .section-title{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:15px;font-weight:800}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media (max-width:900px){.cols{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px}
+  .modal{padding:16px 18px 18px}
+  .mh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .mh h3{margin:0;font-size:17px;font-weight:800;line-height:1.3;word-break:break-word}
+  .mh .ipa{font-size:13px;font-weight:700;color:var(--brand-deep,#128A3E);font-family:Georgia,"Times New Roman",serif;margin-top:3px}
+  .mh button{border:1px solid var(--border);background:#fff;border-radius:999px;width:30px;height:30px;color:var(--muted);cursor:pointer;flex:0 0 auto}
+  /* definition: subtle inline line below the sample box (not a yellow box) */
+  .wordbox{border:1px solid #CFE8D8;background:var(--green-soft);border-radius:14px;padding:14px 12px;text-align:center;margin-bottom:6px}
+  .wordbox b{font-size:21px;font-weight:800;color:var(--primary-deep);line-height:1.25;word-break:break-word}
+  .wordbox .ipa-in{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--primary-deep);opacity:.85;margin-top:3px;line-height:1.3;word-break:break-word}
+  .definition{margin:0 2px 12px;font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
+  /* listen button: single full width (no slow button) */
+  .listen{width:100%;border:1px solid #CFE8D8;background:var(--green-soft);color:var(--primary-deep);border-radius:11px;padding:10px 0;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:8px}
+  .rec{width:100%;border:0;border-radius:11px;background:var(--primary);color:#fff;font:inherit;font-size:13.5px;font-weight:800;padding:11px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+  .rec.stop{background:var(--danger)}
+  .rec svg,.listen svg{width:15px;height:15px}
+  /* recording panel with waveform + timer */
+  .recpanel{margin-top:10px;border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+  .recpanel .rt{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .recpanel .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);display:inline-block;animation:pulse 1.2s ease-in-out infinite}
+  .recpanel .timer{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+  .wave{display:flex;align-items:center;gap:2px;height:36px}
+  .wave i{display:block;width:3px;border-radius:2px;background:#C9CBD6}
+  .wave i.on{background:var(--primary)}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  /* result: IPA flexible size */
+  .result{margin-top:10px;border:1px solid var(--border);border-radius:14px;padding:12px}
+  .result .sc{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+  .result .sc i{width:46px;height:46px;border-radius:50%;background:#B58105;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:18px}
+  .result .sc b{color:var(--amber-deep);font-size:15px}
+  .ipa-line{display:flex;justify-content:center;flex-wrap:wrap;align-items:baseline;gap:0 1px;line-height:1.25;padding:2px 0 6px}
+  .ipa-line .slash{font-size:16px;color:var(--muted);margin:0 2px}
+  .ipa-line .ph{font-family:Georgia,"Times New Roman",serif;font-weight:700}
+  /* sizes adapt to length: short=30px, medium=22px, long=16px */
+  .ipa-line.sz-short .ph{font-size:30px}
+  .ipa-line.sz-med .ph{font-size:22px}
+  .ipa-line.sz-long .ph{font-size:16px}
+  .ipa-line.sz-xlong .ph{font-size:13px}
+  .result .note{font-size:12.5px;text-align:center;color:var(--muted);margin:4px 0 0}
+  .replay-row{display:flex;gap:8px;justify-content:center;margin:10px 0 2px}
+  .replay-row button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;cursor:pointer}
+  .replay-row button svg{width:13px;height:13px}
+  .replay-row button.primary{border-color:#CFE8D8;background:var(--green-soft);color:var(--primary-deep)}
+
+  /* popover anchored at the clicked chip: appears right under the chip */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;position:relative;padding:6px 0 220px}
+  .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:7px 10px;font-size:13.5px;font-weight:700;cursor:pointer}
+  .chip b{white-space:nowrap}
+  .chip span{font-size:12px;font-weight:600;color:var(--muted)}
+  .chip svg{width:14px;height:14px;color:var(--primary-deep)}
+  .chip.saved{border-color:var(--primary);background:var(--green-soft);color:var(--primary-deep)}
+  .anchor{position:relative}
+  .popover{position:absolute;left:0;top:36px;width:268px;background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:0 14px 34px rgba(20,35,26,.18);padding:9px;z-index:20}
+  .popover::before{content:"";position:absolute;left:22px;top:-6px;width:10px;height:10px;background:#fff;border-left:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}
+  .pop-head{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:2px 4px 6px}
+  .pop-nb{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;padding:6px 8px;margin-bottom:5px;cursor:pointer;font-size:12.5px}
+  .pop-nb.sel{border-color:var(--primary);background:var(--green-soft)}
+  .pop-nb .dot{width:22px;height:22px;border-radius:6px;background:#EEF6F1;color:var(--primary-deep);display:grid;place-items:center;font-size:11px;flex:0 0 auto}
+  .pop-nb .info{flex:1;min-width:0}
+  .pop-nb .info b{display:block;font-size:12.5px;line-height:1.25}
+  .pop-nb .ai{font-size:9.5px;font-weight:800;color:#7A5A00;background:#FFF6D6;border-radius:999px;padding:1px 5px;margin-left:4px;white-space:nowrap}
+  .pop-new{display:flex;gap:5px;margin-top:6px}
+  .pop-new input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-size:12px}
+  .pop-new button{border:0;border-radius:8px;background:var(--green-soft);color:var(--primary-deep);font:inherit;font-size:12px;font-weight:800;padding:0 9px;cursor:pointer}
+  .pop-foot{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+  .pop-foot button{border-radius:8px;padding:5px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+  .pop-foot .c{border:1px solid var(--border);background:#fff;color:var(--ink)}
+  .pop-foot .s{border:0;background:var(--primary);color:#fff}
+
+  .note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .chipdemo{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Đề xuất UI · chờ approve</span>
+  <h1>Sửa PronunciationModal &amp; popover lưu cụm — 5 điểm</h1>
+  <p class="sub">(1) bỏ nút “Nghe chậm”; icon micro dùng lại stock mic SVG. (2) IPA co giãn theo độ dài từ. (3) khi ghi âm có sóng + đồng hồ thời gian. (4) bỏ box vàng định nghĩa → dòng nghĩa nhỏ dưới box xanh. (5) popover lưu cụm appears right under the clicked chip (anchored to its own chip, not far away).</p>
+
+  <!-- ============ 1: MODAL while recording (long phrase) ============ -->
+  <div class="section-title"><span class="badge" style="background:#64748B">1 · PronunciationModal — đang ghi âm</span> · bỏ Nghe chậm · stock mic · sóng + thời gian · định nghĩa nhỏ</div>
+  <div class="cols">
+    <div class="card modal">
+      <div class="mh" style="justify-content:flex-end;margin-bottom:0"><button>✕</button></div>
+      <div class="wordbox">
+        <b>help me a lot with my academic progress</b>
+        <div class="ipa-in" style="font-size:13px">/help mi ə lɒt wɪð maɪ ˌækəˈdemɪk ˈprəʊɡres/</div>
+      </div>
+      <p class="definition">giúp tôi rất nhiều trong tiến bộ học tập</p>
+
+      <button class="listen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 12 8-12 8z"/></svg>
+        Nghe mẫu
+      </button>
+
+      <button class="rec stop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
+        Dừng ghi âm
+      </button>
+
+      <div class="recpanel">
+        <div class="rt"><i class="dot"></i> Đang ghi âm… <span class="timer">0:03</span></div>
+        <div class="wave" id="waveRec"></div>
+      </div>
+      <p class="note" style="text-align:center;margin-top:10px">Nhấn ghi âm để đọc cụm này rồi so sánh với phát âm chuẩn.</p>
+    </div>
+
+    <!-- ============ 2: RESULT with adaptive IPA size ============ -->
+    <div class="card modal">
+      <div class="mh" style="justify-content:flex-end;margin-bottom:0"><button>✕</button></div>
+      <div class="wordbox">
+        <b>help me a lot with my academic progress</b>
+        <div class="ipa-in" style="font-size:13px">/help mi ə lɒt wɪð maɪ ˌækəˈdemɪk ˈprəʊɡres/</div>
+      </div>
+      <p class="definition">giúp tôi rất nhiều trong tiến bộ học tập</p>
+      <button class="listen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 12 8-12 8z"/></svg>
+        Nghe mẫu
+      </button>
+      <button class="rec">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
+        Ghi âm luyện phát âm
+      </button>
+
+      <div class="result">
+        <div class="sc"><i>60</i><b>Khá</b></div>
+        <div class="ipa-line sz-long" aria-label="Phiên âm co giãn">
+          <span class="slash">/</span>
+          <span class="ph" style="color:#16A34A">h</span><span class="ph" style="color:#16A34A">e</span><span class="ph" style="color:#B58105">l</span><span class="ph" style="color:#16A34A">p</span><span class="ph" style="color:#16A34A">m</span>
+          <span class="ph" style="color:#16A34A">i</span><span class="ph" style="color:#DC2626">ə</span><span class="ph" style="color:#16A34A">l</span><span class="ph" style="color:#DC2626">ɒ</span><span class="ph" style="color:#16A34A">t</span>
+          <span class="ph" style="color:#16A34A">w</span><span class="ph" style="color:#DC2626">ɪ</span><span class="ph" style="color:#16A34A">ð</span><span class="ph" style="color:#16A34A">m</span><span class="ph" style="color:#16A34A">a</span><span class="ph" style="color:#16A34A">ɪ</span>
+          <span class="ph" style="color:#DC2626">æ</span><span class="ph" style="color:#16A34A">k</span><span class="ph" style="color:#DC2626">ə</span><span class="ph" style="color:#16A34A">d</span><span class="ph" style="color:#16A34A">e</span><span class="ph" style="color:#16A34A">m</span><span class="ph" style="color:#DC2626">ɪ</span><span class="ph" style="color:#16A34A">k</span>
+          <span class="ph" style="color:#DC2626">ˈ</span><span class="ph" style="color:#DC2626">p</span><span class="ph" style="color:#16A34A">r</span><span class="ph" style="color:#DC2626">ə</span><span class="ph" style="color:#16A34A">ʊ</span><span class="ph" style="color:#DC2626">ɡ</span><span class="ph" style="color:#16A34A">r</span><span class="ph" style="color:#16A34A">e</span><span class="ph" style="color:#16A34A">s</span>
+          <span class="slash">/</span>
+        </div>
+        <div class="note">Cần chú ý: ə ɒ ɪ æ ə ɪ ə ɡ</div>
+        <div class="replay-row">
+          <button class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 12 8-12 8z"/></svg> Nghe lại bản ghi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:20px"><span class="badge" style="background:#64748B">So sánh cỡ IPA theo độ dài</span></div>
+  <div class="card" style="padding:14px 16px">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Từ ngắn (1–6 âm): cỡ 30px</div>
+    <div class="ipa-line sz-short"><span class="slash">/</span><span class="ph" style="color:#16A34A">t</span><span class="ph" style="color:#16A34A">h</span><span class="ph" style="color:#16A34A">ɪ</span><span class="ph" style="color:#B58105">ŋ</span><span class="ph" style="color:#16A34A">k</span><span class="slash">/</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:8px 0 4px">Trung bình (7–14 âm): cỡ 22px</div>
+    <div class="ipa-line sz-med"><span class="slash">/</span><span class="ph" style="color:#16A34A">r</span><span class="ph" style="color:#B58105">ɪ</span><span class="ph" style="color:#16A34A">l</span><span class="ph" style="color:#16A34A">æ</span><span class="ph" style="color:#16A34A">k</span><span class="ph" style="color:#16A34A">s</span><span class="slash">/</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:8px 0 4px">Cụm dài (&gt;14 âm): cỡ 16px, xuống dòng nếu cần</div>
+    <div class="ipa-line sz-long"><span class="slash">/</span><span class="ph" style="color:#16A34A">h</span><span class="ph" style="color:#16A34A">e</span><span class="ph" style="color:#B58105">l</span><span class="ph" style="color:#16A34A">p</span><span class="ph" style="color:#16A34A">m</span><span class="ph" style="color:#16A34A">i</span><span class="ph" style="color:#16A34A">ə</span><span class="ph" style="color:#16A34A">l</span><span class="ph" style="color:#16A34A">ɒ</span><span class="ph" style="color:#16A34A">t</span><span class="ph" style="color:#16A34A">w</span><span class="ph" style="color:#16A34A">ɪ</span><span class="ph" style="color:#16A34A">ð</span><span class="slash">/</span></div>
+  </div>
+
+  <div class="section-title" style="margin-top:20px"><span class="badge" style="background:#64748B">2 · Popover lưu cụm — neo đúng vào chip vừa bấm</span></div>
+  <div class="chipdemo">
+    <div class="chips">
+      <span class="chip"><b>I find it really interesting</b><span>= Tôi thấy nó thực sự thú vị</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+      <span class="anchor">
+        <span class="chip saved"><b>make so many new friends</b><span>= kết được rất nhiều bạn mới</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></span>
+        <div class="popover">
+          <div class="pop-head">Lưu vào sổ từ vựng</div>
+          <div class="pop-nb sel"><span class="dot">1</span><span class="info"><b>Make friends &amp; social</b></span><span style="color:var(--primary-deep);font-weight:800">✓</span></div>
+          <div class="pop-nb"><span class="dot">2</span><span class="info"><b>Work &amp; study</b></span></div>
+          <div class="pop-new"><input placeholder="Tên sổ mới" value="School life"><button>Tạo mới</button></div>
+          <div class="pop-foot"><button class="c">Huỷ</button><button class="s">Lưu</button></div>
+        </div>
+      </span>
+    </div>
+  </div>
+
+  <div class="note"><b>Ghi chú:</b> Popover được neo theo <b>toạ độ của chip vừa bấm</b> (căn trái ngay dưới chip, mũi tên chỉ lên chip). Nếu gần mép phải màn hình thì lật sang trái; nếu gần mép dưới thì hiện phía trên chip. Không còn nhảy tới vị trí xa ở phía dưới/góc màn hình.</div>
+</div>
+<script>
+  const w = document.getElementById('waveRec');
+  for (let i = 0; i < 64; i++) { const b = document.createElement('i'); b.style.height = (4 + Math.abs(Math.sin(i*0.42))*22) + 'px'; if (i < 30) b.classList.add('on'); w.appendChild(b); }
+</script>
+</body>
+</html>

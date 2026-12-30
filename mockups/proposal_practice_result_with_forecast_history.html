@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>IELTS Speaking AI — Đề xuất: Luyện nói (kết quả) vẫn chọn được forecast khác + lịch sử các lần luyện</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --primary:#16A34A; --primary-deep:#128A3E; --ink:#14231A; --muted:#66776D;
+    --bg:#F5FAF6; --card:#fff; --border:#E3EEE6;
+    --green-soft:#E9F7EE; --amber:#EAB308; --amber-deep:#B58105; --amber-soft:#FEF7DD;
+    --red:#DC2626; --gram:#6D28D9; --vocab:#2563EB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1320px;margin:0 auto;padding:22px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:20px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.55}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:0;font:inherit;font-weight:700;font-size:13px;
+    border-radius:10px;padding:8px 12px;background:var(--primary);color:#fff;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border)}
+  .btn.soft{background:var(--green-soft);color:var(--primary-deep)}
+  .btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+  .pill{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+  .pill.part{background:var(--green-soft);color:var(--primary-deep)}
+  .pill.count{background:#F3F8F4;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr);gap:20px;align-items:start}
+  @media (max-width:1100px){.grid{grid-template-columns:1fr}}
+  .left{display:flex;flex-direction:column;gap:16px}
+  .qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border)}
+  .qhead h2{font-size:17px;margin:6px 0 0;font-weight:800}
+  .qmeta{font-size:12px;color:var(--muted);margin-top:4px}
+  .audio{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border)}
+  .play{width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:15px}
+  .wave{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow:hidden}
+  .wave i{width:3px;border-radius:2px;background:#C9CBD6;display:block}
+  .wave i.on{background:var(--primary)}
+  .time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .transcript{padding:16px 18px 6px;font-size:17px;line-height:2.05}
+  .pron{border-bottom:2px solid var(--amber-deep);font-weight:600}
+  .ipa{display:inline-block;font-size:12.5px;font-weight:700;color:var(--primary-deep);background:var(--green-soft);border-radius:6px;padding:0 6px;margin-left:3px}
+  .gram{background:#7C3AED29;border-bottom:2px solid var(--gram);border-radius:4px;padding:0 4px;font-weight:600;color:var(--gram)}
+  .vocab{background:#3B82F629;border-bottom:2px solid var(--vocab);border-radius:4px;padding:0 4px;font-weight:600;color:var(--vocab)}
+  .legend{display:flex;gap:16px;align-items:center;padding:10px 18px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border);margin-top:8px}
+  .legend .sw{width:20px;height:9px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:middle}
+
+  .panel{padding:16px 18px}
+  .overall .lbl{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+  .overall .big{font-size:34px;font-weight:800;color:#B58105;line-height:1}
+  .overall small{color:var(--muted);font-size:12px;font-weight:600}
+  .crit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}
+  .crit button{border:1px solid var(--border);background:#fff;border-radius:10px;padding:7px 4px;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+  .crit button.on{background:var(--green-soft);color:var(--primary-deep);border-color:var(--primary)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--red);display:inline-block}
+  .tabs{display:flex;gap:20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+  .tabs button{border:0;background:none;padding:10px 2px;font:inherit;font-weight:700;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--primary)}
+  .sumbox{display:flex;justify-content:space-between;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700;margin-bottom:10px}
+  .sumbox small{color:var(--muted);font-weight:600}
+  .fb h4{font-size:18px;margin:12px 0 4px;color:var(--primary-deep)}
+  .fb h4.warn{color:var(--amber-deep)}
+  .fb ul{margin:4px 0;padding-left:18px;font-size:15.5px;line-height:1.6}
+  .tip{background:var(--green-soft);border:1px solid #CFE8D8;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;color:var(--primary-deep);margin-top:10px;line-height:1.55}
+
+  /* ====== ATTEMPT HISTORY of current question ====== */
+  .hist{margin-top:12px}
+  .hist .htitle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:10px 18px;border-bottom:1px solid var(--border)}
+  .hist .htitle .n{margin-left:auto;font-weight:700;text-transform:none;letter-spacing:0;font-size:12px;color:var(--muted)}
+  .att{display:flex;gap:10px;padding:11px 18px;border-bottom:1px solid var(--border);align-items:flex-start}
+  .att:last-child{border-bottom:0}
+  .att.cur{background:#F6FCF8}
+  .att .num{width:24px;height:24px;border-radius:50%;background:#EEF6F1;color:var(--primary-deep);font-size:11.5px;font-weight:800;display:grid;place-items:center;flex:0 0 auto;margin-top:1px}
+  .att.cur .num{background:var(--primary);color:#fff}
+  .att .mid{flex:1;min-width:0}
+  .att .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .att .row b{font-size:13px}
+  .att .when{font-size:11.5px;color:var(--muted)}
+  .att .snip{font-size:12.5px;color:var(--ink);line-height:1.5;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .att .scores{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap}
+  .att .sc{font-size:11.5px;color:var(--muted)}
+  .att .sc b{display:inline-block;border-radius:999px;padding:1px 7px;font-size:11px;color:#fff;margin-left:3px}
+  .att .sc .g{background:#16A34A}.att .sc .a{background:#EAB308}.att .sc .r{background:#DC2626}
+  .att .act{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 0 auto}
+  .att .act .row2{display:flex;gap:6px}
+  .cur-tag{font-size:10.5px;font-weight:800;color:var(--primary-deep);background:var(--green-soft);border-radius:999px;padding:1px 7px}
+
+  /* ====== FORECAST BANK (right of result, compact) ====== */
+  .bank{padding:0;overflow:hidden}
+  .bank .bhead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .bank .bhead h3{font-size:15px;font-weight:800;margin:0}
+  .bank .bhead span{font-size:11.5px;color:var(--muted)}
+  .bank .cols{display:grid;grid-template-columns:150px 1fr}
+  .bank .topics{max-height:420px;overflow-y:auto;border-right:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:2px}
+  .bank .topic{display:flex;align-items:center;gap:4px;border-radius:8px;padding:7px 8px;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
+  .bank .topic:hover{background:#F3F8F4}
+  .bank .topic.on{background:var(--green-soft);color:var(--primary-deep)}
+  .bank .topic .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bank .topic .tick{width:14px;height:14px;border-radius:50%;background:var(--primary);color:#fff;font-size:9px;display:grid;place-items:center;flex:0 0 auto}
+  .bank .topic .pin{color:var(--muted);font-size:11px;flex:0 0 auto}
+  .bank .qs{padding:10px 12px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+  .bank .qtitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .bank .qtitle b{font-size:14px}
+  .bank .qtitle span{font-size:11.5px;color:var(--muted)}
+  .bank .q{width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.4;display:flex;gap:6px;cursor:pointer;color:var(--ink)}
+  .bank .q:hover{background:#F3F8F4}
+  .bank .q.on{background:var(--green-soft);color:var(--primary-deep);font-weight:700}
+  .bank .q .i{font-size:11px;color:var(--muted);font-weight:700;flex:0 0 auto;margin-top:1px}
+  .bank .q .done{width:14px;height:14px;border-radius:50%;background:var(--primary);color:#fff;font-size:9px;display:grid;place-items:center;flex:0 0 auto;margin-top:2px}
+  .bank .q .hcount{font-size:10.5px;font-weight:700;color:var(--primary-deep);background:var(--green-soft);border-radius:999px;padding:1px 6px;flex:0 0 auto;margin-top:1px}
+
+  .samples{margin-top:18px}
+  .stabs{display:flex;gap:20px;border-bottom:1px solid var(--border);padding:0 18px}
+  .stabs button{border:0;background:none;padding:12px 0;font:inherit;font-weight:700;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
+  .stabs button.on{color:var(--ink);border-bottom-color:var(--primary)}
+  .sbody{padding:14px 18px}
+  .samplebox{border:1px solid #D6E6F7;background:#F6FAFF;border-radius:12px;padding:12px 14px}
+  .samplebox p{font-size:15.5px;line-height:1.65;margin:4px 0 8px}
+  .smeta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .phr{background:#FFF6D6;border-bottom:2px dashed #D8A400;border-radius:5px;padding:0 3px;font-weight:700;color:#7A5A00}
+
+  .note{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Proposal · chờ approve</span>
+  <h1>Luyện nói — kết quả: vẫn đổi được forecast khác + lịch sử các lần luyện của câu hiện tại</h1>
+  <p class="sub">Sửa 2 điểm: (1) khi đang xem kết quả, vẫn có cột/phần “Luyện Forecast” để chọn câu/ topic khác; (2) trong câu hiện tại có danh sách “Các lần luyện” (các lần đã luyện câu này) để chọn xem lại, nghe lại và luyện lại.</p>
+
+  <!-- top bar -->
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <h2 style="font-size:20px;font-weight:800;margin:0">Luyện nói</h2>
+    <span class="btn ghost sm" style="margin-left:2px">Part 1</span>
+    <span class="btn ghost sm">Part 2</span>
+    <span class="btn ghost sm">Part 3</span>
+  </div>
+
+  <div class="grid">
+    <!-- ============ LEFT: question / result ============ -->
+    <div class="left">
+      <div class="card">
+        <div class="qhead">
+          <div>
+            <span class="pill part">Part 1</span>
+            <h2>What do you enjoy most about study or work?</h2>
+            <div class="qmeta">20:28:34 29/12/2026</div>
+          </div>
+          <button class="btn ghost sm">Nói lại</button>
+        </div>
+
+        <div class="audio">
+          <div class="play">▶</div>
+          <div class="wave" id="wave"></div>
+          <div class="time">0:12 / 0:34</div>
+        </div>
+
+        <div class="transcript">
+          <p style="margin:0">I enjoy study <span class="pron">in</span><span class="ipa">/mɔr/</span> g more because study
+            <span class="gram">in g</span> <span class="pron">is</span><span class="ipa">/ɪz/</span> someth
+            <span class="pron">in</span><span class="ipa">/ɪn/</span> g <span class="vocab">very interesting</span>
+            <span class="vocab">for</span><span class="ipa">/fɔr/</span> me because by study
+            <span class="pron">in</span><span class="ipa">/ɪn/</span> g I can <span class="pron">can</span><span class="ipa">/kæn/</span> have so many new
+            <span class="pron">new</span><span class="ipa">/nu/</span> friends <span class="pron">in</span> school and
+            <span class="vocab">They</span> can <span class="vocab">help me a lot</span> in my
+            <span class="vocab">studying progress</span> and also I can <span class="vocab">learn a lot</span> from
+            so many wonderful teachers. They can <span class="pron">teach</span><span class="ipa">/tiːtʃ/</span> me a lot.</p>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:#FDECEC;border-bottom:2px solid #DC2626"></i>Phát âm</span>
+          <span><i class="sw" style="background:#7C3AED29;border-bottom:2px solid #6D28D9"></i>Ngữ pháp</span>
+          <span><i class="sw" style="background:#3B82F629;border-bottom:2px solid #2563EB"></i>Từ vựng</span>
+        </div>
+      </div>
+
+      <!-- ===== attempt history of this question ===== -->
+      <div class="card hist" style="margin-top:0">
+        <div class="htitle">
+          <span>Lịch sử các lần luyện của câu này</span>
+          <span class="n">3 lần</span>
+        </div>
+        <div class="att cur">
+          <div class="num">1</div>
+          <div class="mid">
+            <div class="row"><b>Lần mới nhất</b> <span class="when">29/12/2026 20:28</span>
+              <span class="cur-tag">Đang xem</span></div>
+            <div class="snip">I enjoy study in g more because study in g is someth in g very interesting for me ...</div>
+            <div class="scores">
+              <span class="sc">Trôi chảy <b class="g">6.0</b></span>
+              <span class="sc">Từ vựng <b class="a">5.5</b></span>
+              <span class="sc">Ngữ pháp <b class="a">5.5</b></span>
+              <span class="sc">Phát âm <b class="a">6.0</b></span>
+            </div>
+          </div>
+          <div class="act">
+            <div class="row2">
+              <button class="btn ghost sm">▶ Nghe</button>
+              <button class="btn soft sm">Nói lại</button>
+            </div>
+          </div>
+        </div>
+        <div class="att">
+          <div class="num">2</div>
+          <div class="mid">
+            <div class="row"><b>Lần 2</b> <span class="when">28/12/2026 09:12</span></div>
+            <div class="snip">I really enjoy studying because I can learn new things every day and it helps my future career.</div>
+            <div class="scores">
+              <span class="sc">Trôi chảy <b class="g">6.0</b></span>
+              <span class="sc">Từ vựng <b class="g">6.0</b></span>
+              <span class="sc">Ngữ pháp <b class="g">6.5</b></span>
+              <span class="sc">Phát âm <b class="g">6.0</b></span>
+            </div>
+          </div>
+          <div class="act">
+            <div class="row2">
+              <button class="btn soft sm">Xem kết quả</button>
+              <button class="btn ghost sm">▶ Nghe</button>
+            </div>
+          </div>
+        </div>
+        <div class="att">
+          <div class="num">3</div>
+          <div class="mid">
+            <div class="row"><b>Lần 1</b> <span class="when">27/12/2026 18:40</span></div>
+            <div class="snip">Yes, I like my study because I can get more knowledge and meet new friends.</div>
+            <div class="scores">
+              <span class="sc">Trôi chảy <b class="g">6.0</b></span>
+              <span class="sc">Từ vựng <b class="g">6.0</b></span>
+              <span class="sc">Ngữ pháp <b class="g">6.0</b></span>
+              <span class="sc">Phát âm <b class="g">6.0</b></span>
+            </div>
+          </div>
+          <div class="act">
+            <div class="row2">
+              <button class="btn soft sm">Xem kết quả</button>
+              <button class="btn ghost sm">▶ Nghe</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ RIGHT: grading panel + forecast (vertical) ============ -->
+    <div class="left">
+      <div class="card panel">
+        <div class="overall">
+          <div class="lbl">OVERALL SCORE</div>
+          <div style="display:flex;align-items:baseline;gap:6px"><span class="big">6.0</span><small>±0.5</small></div>
+        </div>
+        <div class="crit">
+          <button class="on">Trôi chảy 6.0 <span class="dot"></span></button>
+          <button>Từ vựng 5.5 <span class="dot"></span></button>
+          <button>Ngữ pháp 5.5 <span class="dot"></span></button>
+          <button>Phát âm 6.0 <span class="dot"></span></button>
+        </div>
+        <div class="tabs">
+          <button class="on">Nhận xét</button>
+          <button>Sửa (0)</button>
+        </div>
+        <div class="sumbox"><span>Trôi chảy &amp; Mạch lạc 6.0</span><small>3 cần cải thiện</small></div>
+        <div class="fb">
+          <h4>Điểm mạnh</h4>
+          <ul>
+            <li>Câu trả lời có cấu trúc rõ ràng: nêu ý chính rồi giải thích lý do.</li>
+            <li>Sử dụng được một số từ nối như <em>‘because’, ‘and also’</em> để liên kết ý.</li>
+          </ul>
+          <h4 class="warn">Cần cải thiện</h4>
+          <ul>
+            <li>Tốc độ nói chậm (91 WPM) so với ngưỡng tự nhiên (110–150 WPM).</li>
+            <li>Lặp từ <em>‘because’</em> nhiều lần trong cùng một câu.</li>
+          </ul>
+          <div class="tip">Hãy luyện nói theo khung 3 bước: (1) trả lời trực tiếp, (2) đưa ra 1–2 lý do cụ thể kèm ví dụ, (3) kết thúc bằng một câu cảm nhận.</div>
+        </div>
+      </div>
+
+      <!-- ===== forecast bank stays visible (compact) ===== -->
+      <div class="card bank">
+        <div class="bhead">
+          <h3>Luyện Forecast · Part 1</h3>
+          <span>64 câu · 16 chủ đề</span>
+        </div>
+        <div class="cols">
+          <div class="topics">
+            <div class="topic on"><span class="tick">✓</span><span class="t">Work &amp; St…</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="tick">✓</span><span class="t">Hometown</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Home &amp; …</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Daily rou…</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Music</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Reading</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Weather …</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Food &amp; c…</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Sport &amp; …</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Technolo…</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Friends</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Travel &amp; …</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Shopping</span><span class="pin">📌</span></div>
+            <div class="topic"><span class="t">Sleep</span><span class="pin">📌</span></div>
+          </div>
+          <div class="qs">
+            <div class="qtitle"><b>Work &amp; studies</b><span>Câu 1/4</span></div>
+            <button class="q on"><span class="i">1.</span><span>What do you enjoy most about study or work?</span><span class="hcount">3</span></button>
+            <button class="q"><span class="i">2.</span><span>What do you dislike most about study or work?</span></button>
+            <button class="q"><span class="i">3.</span><span>Do you work or are you a student?</span></button>
+            <button class="q"><span class="i">4.</span><span>What kind of job would you like to have in the future?</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== samples below ===== -->
+  <div class="card samples">
+    <div class="stabs"><button class="on">Câu mẫu đã sửa lỗi</button><button>Câu mẫu nâng band</button></div>
+    <div class="sbody">
+      <div class="samplebox">
+        <div class="smeta"><b style="color:var(--primary-deep)">Câu trả lời của bạn · đã sửa lỗi</b>
+          <span class="pill part">Giữ ý của bạn</span></div>
+        <p>I enjoy studying more because <span class="phr">I find it really interesting</span>, and by studying I can
+          <span class="phr">make so many new friends</span> at school. They can <span class="phr">help me a lot with my academic progress</span>,
+          and <span class="phr">on top of that</span>, I can learn a lot from so many wonderful teachers who can <span class="phr">teach me a great deal</span>.</p>
+        <div class="smeta" style="font-size:12px">Chỉ sửa ngữ pháp/từ vựng, giữ nguyên ý của bạn. Các chỗ sửa được tô xanh.</div>
+        <div style="margin-top:8px"><button class="btn soft sm">▶ Nghe bản đã sửa</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Ghi chú:</b> Bố cục: cột trái = kết quả hiện tại (câu hỏi + audio + transcript + <b>danh sách các lần luyện của đúng câu đó</b>); cột phải = panel chấm <b>+ khối Forecast compact luôn hiển thị</b> để chọn câu/topic khác — chọn câu khác sẽ load kết quả mới nhất của câu đó. Trong “Các lần luyện”: lần đang xem được highlight, các lần khác có nút “Xem kết quả” và “Nghe”; “Nói lại” ở header + nút trong từng lần → vào chế độ thu âm.
+  </div>
+</div>
+<script>
+  const wave = document.getElementById('wave');
+  for (let i = 0; i < 48; i++) { const b = document.createElement('i'); b.style.height = (5 + Math.abs(Math.sin(i*0.5))*22) + 'px'; if (i < 14) b.classList.add('on'); wave.appendChild(b); }
+</script>
+</body>
+</html>

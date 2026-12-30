@@ -1,0 +1,259 @@
+# RUN_GUIDE.md — How to Run & Test This Project Locally
+
+This guide covers running the full stack locally: infrastructure, Spring Boot backend,
+and the Python AI worker, plus how to exercise the API with the Postman collection.
+
+---
+
+## 1. Prerequisites
+
+- **Docker Desktop** (for Redis, MinIO and the AI worker)
+- **PostgreSQL** — provided by `docker-compose.yml` (`postgres:16-alpine`, database `ielts_speaking`)
+- **JDK 17–24** (e.g. JDK 21) — *Lombok does not run on JDK 27*
+- **Maven** — not required to be installed: use the bundled wrapper `./mvnw`
+- **`ffprobe`** — a macOS (arm64) binary is bundled in `bin/ffprobe`; no FFmpeg install needed
+- **python3 / docker** for the AI worker (via docker compose)
+
+### One-time shell setup
+
+Docker and other tools work out of the box, but this Mac has two quirks:
+the default JDK is 27 (Lombok fails) and `mvn`/`ffprobe` are not installed.
+Source the helper script and use the Maven wrapper:
+
+```bash
+cd /Users/macbookcuatien/Documents/Coding/ielts-speaking-ai-project
+source .env.sh          # switches to JDK 21 and puts bin/ffprobe on PATH
+
+cd backend-springboot
+./mvnw -version         # Maven wrapper (3.9.9)
+```
+
+`source .env.sh` prints the selected `JAVA_HOME` and `ffprobe` path so you can
+confirm both are set. It is safe to source in every new shell.
+
+Verify (after sourcing):
+
+```bash
+java -version           # should be 21.x after .env.sh
+./mvnw -version
+ffprobe -version
+docker --version
+```
+
+> If you prefer not to use the wrapper, install Maven yourself
+> (`brew install maven`) and run `mvn` directly — the commands below use `./mvnw`
+> for convenience but are identical otherwise.
+
+---
+
+## 2. Environment Variables
+
+```bash
+cp .env.example .env
+```
+
+Fill in the values you need. Minimum for a local run:
+
+| Variable | Purpose | Local default |
+| :--- | :--- | :--- |
+| `DEEPSEEK_API_KEY` | DeepSeek grading API | required |
+| `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` / `MINIO_BUCKET` | Local S3 | `minioadmin` / `minioadmin123` / `ielts-speaking-audio` |
+| `DATABASE_URL` / `DATABASE_USERNAME` / `DATABASE_PASSWORD` | PostgreSQL | `jdbc:postgresql://localhost:5432/ielts_speaking` / `postgres` / `postgres` |
+| `JWT_SECRET` | HS256 signing key (32+ chars) | dev placeholder |
+| `INTERNAL_API_KEY` | Worker -> backend callback auth | dev placeholder |
+| `GOOGLE_CLIENT_ID` | Google ID token audience check | your OAuth client id |
+| `SEPAY_API_KEY` | SePay webhook `Authorization: Apikey` value | any test value |
+| `PAYOS_CHECKSUM_KEY` | PayOS HMAC key | any test value |
+| `VIETQR_BANK_CODE` / `VIETQR_ACCOUNT_NUMBER` / `VIETQR_ACCOUNT_NAME` | VietQR image | generic placeholders |
+| `CORS_ALLOWED_ORIGINS` | Allowed frontend origins | `http://localhost:3000,http://localhost:5173` |
+
+---
+
+## 3. Start Infrastructure + AI Worker
+
+```bash
+cp .env.example .env           # fill in DEEPSEEK_API_KEY
+docker compose up -d --build
+docker compose logs -f ai-worker
+```
+
+Wait for:
+
+```text
+[Worker] Listening on queue 'speaking_jobs_queue'...
+```
+
+Services: Redis `localhost:6379`, MinIO API `localhost:9000`, MinIO console `localhost:9001`.
+
+> **MinIO image note:** the official `minio/minio` and `minio/mc` images are no
+> longer published on Docker Hub, so compose uses `alpine/minio:latest-release`
+> and runs it as root (`user: "0:0"`) so the named volume is writable. There is
+> no `minio-init` service; the **backend creates the bucket on startup**.
+>
+> The worker calls back to the backend at `BACKEND_CALLBACK_BASE_URL` (default
+> `http://host.docker.internal:8080`). On Linux the `extra_hosts` entry in
+> `docker-compose.yml` maps it to the host gateway.
+
+---
+
+## 4. Prepare PostgreSQL
+
+PostgreSQL is part of `docker-compose.yml` (`postgres:16-alpine`, container
+`ielts_postgres`, host port `5432`, database `ielts_speaking`), so step 3 already
+started it. The database is created empty — **Flyway creates the tables automatically**
+when the backend starts.
+
+If you prefer to use your own PostgreSQL instead, stop the compose service and point
+`DATABASE_URL`/`DATABASE_USERNAME`/`DATABASE_PASSWORD` in `.env` at it.
+
+> **Schema is managed by Flyway.** Migrations live in
+> `backend-springboot/src/main/resources/db/migration/` and run automatically when the
+> backend starts (controlled by `spring.flyway.*` in `application.yml`). No manual
+> `psql -f schema.sql` step is needed; `backend-springboot/schema.sql` is now just a
+> reference and is not executed.
+
+### Seed test data (local development only)
+
+The repo ships an idempotent seed migration:
+`backend-springboot/src/main/resources/db/seed/R__seed_test_data.sql`.
+It inserts 4 users, quotas, submissions, and payment orders:
+
+| Email | Role / state | Use |
+| :--- | :--- | :--- |
+| `admin@test.ielts` | `ADMIN` | `/api/v1/admin/**` endpoints |
+| `pro@test.ielts` | `PRO_MONTHLY`, 30 credits | Pro limits, paid credits |
+| `free@test.ielts` | `FREE`, trial active, 1/3 quota used today | free quota flow |
+| `banned@test.ielts` | banned | JWT revocation check |
+
+Two ways to load it:
+
+**Option A — automatic via Flyway.** Set this in `.env` (already added there) and
+restart the backend; Flyway applies the schema + seed on startup:
+
+```bash
+APP_SEED_LOCATIONS=classpath:db/migration,classpath:db/seed
+```
+
+**Option B — manual one-liner.** With the compose Postgres running:
+
+```bash
+./scripts/seed.sh
+```
+
+> The seed is **not** loaded by default (a normal run only loads `classpath:db/migration`),
+> so production databases are never polluted. Remove/comment `APP_SEED_LOCATIONS` when
+> not testing.
+
+---
+
+## 5. Start the Spring Boot Backend
+
+In a terminal, from the project root:
+
+```bash
+source .env.sh                  # JDK 21 + bin/ffprobe on PATH
+cd backend-springboot
+./mvnw spring-boot:run
+```
+
+Or build and run the jar:
+
+```bash
+source .env.sh
+cd backend-springboot
+./mvnw -DskipTests package
+java -jar target/speaking-grader-backend-0.0.1-SNAPSHOT.jar
+```
+
+The API is available at `http://localhost:8080`.
+
+---
+
+## 5b. Start the Frontend (Next.js)
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Create `frontend/.env.local`:
+
+```dotenv
+NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
+```
+
+Production build: `npm run build && npm start`.
+See `PHASE5_UI_UX_SPEC.md` for routes, components and responsive rules.
+
+---
+
+## 6. End-to-End Smoke Test
+
+1. **Authenticate** — `POST /api/v1/auth/google` with `{ "idToken": "...", "deviceFingerprint": "..." }`.
+   Copy `access_token`. The `refresh_token` is set as an `HttpOnly` cookie on `/api/v1/auth`.
+   See **[GOOGLE_AUTH_SETUP.md](GOOGLE_AUTH_SETUP.md)** for creating the Google OAuth
+   client, setting `GOOGLE_CLIENT_ID`, and obtaining a test ID token.
+2. **Create a payment order** — `POST /api/v1/payments/create-order?package_code=CREDIT_10`.
+3. **Submit audio** — `POST /api/v1/speaking/submit` (`multipart/form-data`: `audio`, `ielts_part`, `question`) with `Authorization: Bearer <access_token>`.
+4. **Poll status** — `GET /api/v1/speaking/status/{jobId}` every 2 seconds until `COMPLETED`.
+5. **Verify result** — `GET /api/v1/speaking/history` contains `overall_band` and the persisted grading.
+
+---
+
+## 7. Run the Unit Tests
+
+```bash
+source .env.sh
+cd backend-springboot
+./mvnw test
+```
+
+Expected: 14 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds).
+
+---
+
+## 8. Explore the API with OpenAPI / Swagger UI
+
+The backend serves an OpenAPI 3 document automatically:
+
+- **Swagger UI:** `http://localhost:8080/swagger-ui/index.html`
+- **Raw spec:** `http://localhost:8080/v3/api-docs`
+
+Use the **Authorize** button in Swagger UI to paste your access token (from
+`POST /api/v1/auth/google`); it is sent as `Authorization: Bearer <token>`.
+Webhook and internal-callback endpoints are shown without bearer auth because they
+use their own header/signature checks.
+
+---
+
+## 9. Exercise the API with Postman
+
+Import `postman/IELTS_Speaking_API.postman_collection.json` into Postman.
+
+1. Create an environment with variables:
+   - `base_url` = `http://localhost:8080`
+   - `access_token` = your bearer token (from step 6.1)
+   - `internal_api_key` = same as `INTERNAL_API_KEY`
+   - `sepay_api_key` = same as `SEPAY_API_KEY`
+2. Run the requests in the "Auth", "Payments", "Webhooks", "Speaking", "Admin" folders.
+3. The "Webhooks" -> "SePay (fulfill order)" request uses the order code returned by
+   "Create payment order" (`{{order_code}}` variable is set automatically by a test script).
+
+---
+
+## 10. Troubleshooting
+
+| Symptom | Cause / fix |
+| :--- | :--- |
+| `zsh: command not found: mvn` | Use the bundled wrapper: `cd backend-springboot && ./mvnw ...` (no Maven install needed). |
+| `zsh: command not found: ffprobe` | Run `source .env.sh` (puts the bundled `bin/ffprobe` on PATH). |
+| `cannot find symbol` for Lombok getters | You are on JDK 27. Run `source .env.sh` to switch to JDK 21, or `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`. |
+| `mvnw` fails with "Could not find or load main class ... MavenWrapperMain" | Make sure `backend-springboot/.mvn/wrapper/maven-wrapper.properties` exists (it ships with the repo). |
+| 401 on every protected endpoint | Missing/expired token, or `JWT_SECRET` mismatch. Check Redis is reachable (`spring.data.redis.host` / `REDIS_HOST`). |
+| `RedisConnectionFailure` | Redis not running or wrong `REDIS_HOST`/`REDIS_PORT`. |
+| 403 on `/api/v1/admin/**` | Logged-in user is not `ADMIN`. Seed `role = 'ADMIN'` or promote the user. |
+| Webhook returns `ignored` | Order code already fulfilled (idempotent) or transfer note does not match `IELTS<orderCode>`. |
+| Audio rejected with duration error | File exceeds 65s (Free) / 185s (Pro); check `ffprobe` is installed. |
+| Worker never calls back | `INTERNAL_API_KEY` / `BACKEND_CALLBACK_BASE_URL` not set or backend not reachable from the container. |

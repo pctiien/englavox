@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IELTS Speaking AI — UI Mockups (Phase 5)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    /* Brand palette: green (primary) + white + amber (accent) */
+    --primary:#16A34A; --primary-deep:#128A3E; --ink:#14231A; --muted:#66776D;
+    --bg:#F5FAF6; --card:#fff; --border:#E3EEE6;
+    --green:#16A34A; --green-soft:#E9F7EE; --amber:#EAB308; --amber-deep:#B58105;
+    --red:#DC2626; --soft:#E9F7EE; --soft-amber:#FEF7DD;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .mock{max-width:1280px;margin:0 auto;padding:28px 24px 80px}
+  .mock-label{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:#fff;background:var(--primary-deep);padding:4px 10px;border-radius:999px;margin-bottom:14px}
+  .mock-note{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .frame{background:var(--card);border:1px solid var(--border);border-radius:20px;
+    box-shadow:0 18px 40px rgba(20,35,26,.08);overflow:hidden}
+  .nav{display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--border);background:#fff}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+  .logo .dot{width:26px;height:26px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:14px}
+  .navlinks{display:flex;gap:16px;color:var(--muted);font-size:14px}
+  .navlinks .on{color:var(--ink);font-weight:600}
+  .navright{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+    font:inherit;font-weight:600;border-radius:12px;padding:10px 16px;background:var(--primary);color:#fff;font-size:14px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border)}
+  .btn.soft{background:var(--soft);color:var(--primary)}
+  .btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+  .btn.block{width:100%}
+  .ico{width:18px;height:18px;flex:0 0 18px;display:inline-block;vertical-align:-3px}
+  .ico.lg{width:26px;height:26px;vertical-align:0}
+  .ico.sm{width:15px;height:15px;vertical-align:-2px}
+  .btn .ico{stroke:currentColor}
+  .icog{gap:8px}
+
+  .app{display:grid;grid-template-columns:248px 1fr;min-height:600px}
+  .side{border-right:1px solid var(--border);padding:20px 14px 16px;display:flex;flex-direction:column;gap:2px;background:#fff}
+  .side .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+  .side .brand .mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#16A34A,#22C55E);
+    color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800;box-shadow:0 6px 14px rgba(22,163,74,.28)}
+  .side .brand b{font-size:15.5px;letter-spacing:-.01em}
+  .side .group{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#9AA9A0;
+    padding:14px 12px 6px}
+  .side .item{position:relative;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;
+    color:#56665D;font-size:14px;font-weight:500;transition:background .15s,color .15s}
+  .side .item svg{width:18px;height:18px;flex:0 0 18px;opacity:.72}
+  .side .item:hover{background:#F3F8F4;color:#14231A}
+  .side .item.on{background:var(--green-soft);color:var(--primary-deep);font-weight:700}
+  .side .item.on svg{opacity:1;color:var(--primary)}
+  .side .item.on::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--primary)}
+  .side .spacer{flex:1}
+  .side .quota{border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:12px;color:var(--muted);
+    background:#FBFEFC;margin-bottom:8px}
+  .side .quota b{display:block;color:var(--ink);font-size:15px;margin-bottom:1px}
+  .side .quota .bar{height:6px;border-radius:999px;background:#E7F1EA;margin:8px 0 6px;overflow:hidden}
+  .side .quota .bar>span{display:block;height:100%;border-radius:999px;background:var(--primary)}
+  .side .user{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:12px;border:1px solid var(--border)}
+  .side .user .av{width:32px;height:32px;border-radius:50%;background:var(--soft-amber);color:var(--amber-deep);
+    display:grid;place-items:center;font-weight:800;font-size:12px}
+  .side .user small{display:block;color:var(--muted);font-size:11.5px}
+  .main{padding:26px 30px;min-width:0}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:18px;margin:0 0 4px}
+  h3{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px}
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .between{justify-content:space-between}
+  .band{font-weight:800;font-size:30px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--soft);
+    color:var(--primary);font-size:12px;font-weight:700}
+  .pill.green{background:#E8F7EE;color:var(--green)}
+  .pill.amber{background:#FDF3E3;color:var(--amber)}
+  .pill.red{background:#FDECEC;color:var(--red)}
+  .criteria{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .crit{padding:12px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;gap:8px}
+  .crit .b{padding:3px 8px;border-radius:999px;background:var(--primary);color:#fff;font-size:12px}
+  .crit.on{background:#fff;border:1px solid var(--border);box-shadow:0 6px 16px rgba(20,35,26,.06)}
+  .bandring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;border:8px solid var(--primary);
+    color:var(--primary);font-weight:800;font-size:24px;line-height:1;text-align:center}
+  .bandring small{font-size:9px;font-weight:600;color:var(--muted);display:block;margin-top:2px}
+  .transcript{line-height:1.9;font-size:15px}
+  .w{position:relative}
+  .w.red{border-bottom:2px solid var(--red)}
+  .w.amber{border-bottom:2px solid var(--amber)}
+  .w.green{border-bottom:2px solid var(--green)}
+  .ipa{font-size:11px;color:var(--red);background:#FDECEC;border-radius:6px;padding:1px 5px;margin-left:4px}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .barrow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  .progress{height:8px;border-radius:999px;background:#EDEEF3;overflow:hidden}
+  .progress>span{display:block;height:100%;background:var(--primary);border-radius:999px}
+  .widget{border:1px solid var(--border);border-radius:16px;padding:16px}
+  .heat{display:grid;grid-template-rows:repeat(7,10px);grid-auto-flow:column;gap:3px}
+  .heat i{width:10px;height:10px;border-radius:2px;display:block;background:#EEF0F6}
+  .heat i.l1{background:#CDEFD9}.heat i.l2{background:#93DFAE}.heat i.l3{background:#4FC27C}.heat i.l4{background:#16A34A}
+  .stat{font-weight:800;font-size:22px}
+  .table{width:100%;border-collapse:collapse;font-size:14px}
+  .table td,.table th{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left}
+  .table th{color:var(--muted);font-weight:600;font-size:12px}
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:34px 30px}
+  .hero h1{font-size:38px;line-height:1.12}
+  .hero .accent{color:var(--primary)}
+  .bubble{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:90px;height:90px;
+    border-radius:22px;border:2px solid var(--border);font-size:18px;font-weight:800;background:#fff;margin:6px}
+  .bubble small{font-size:10px;color:var(--muted);font-weight:600}
+  .bubble.big{width:150px;height:150px;border-radius:50%;background:linear-gradient(135deg,#16A34A,#22C55E);color:#fff;border:0}
+  .bubble.big small{color:#D8F5E2}
+  .qhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .qbox{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px}
+  .rec{display:flex;align-items:center;gap:16px}
+  .mic{width:64px;height:64px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+  .wave{display:flex;align-items:center;gap:3px;height:42px;flex:1}
+  .wave i{width:4px;border-radius:2px;background:#C9CBD6;display:block}
+  .timer{font-weight:800;font-size:22px;width:86px;text-align:right}
+  .step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);padding:6px 0}
+  .step .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#EDEEF3;font-size:11px;font-weight:700;color:var(--muted)}
+  .step.done .n{background:var(--green);color:#fff}.step.done{color:var(--ink);font-weight:600}
+  .step.now .n{background:var(--primary);color:#fff}.step.now{color:var(--ink);font-weight:700}
+  .tabs{display:flex;gap:6px;background:#EDF6F0;padding:4px;border-radius:12px;margin-bottom:14px}
+  .tab{flex:1;text-align:center;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
+  .tab.on{background:#fff;color:var(--primary);box-shadow:0 2px 6px rgba(20,35,26,.08)}
+  .split{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+  .plan{border:1px solid var(--border);border-radius:16px;padding:20px;position:relative}
+  .plan.hot{border-color:var(--primary);box-shadow:0 10px 26px rgba(22,163,74,.18)}
+  .plan .price{font-size:30px;font-weight:800;margin:8px 0 2px}
+  .plan .per{color:var(--muted);font-size:13px}
+  .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;
+    font-size:11px;font-weight:700;padding:4px 12px;border-radius:999px}
+  .mockframes .frame{margin-bottom:44px}
+  .screenbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);
+    background:#FBFBFE;font-size:12px;color:var(--muted)}
+  .screenbar b{color:var(--ink)}
+
+  /* ==== animated empty-state / brand decorations ==== */
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @keyframes floatX{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-6px)}}
+  @keyframes pulseRing{0%{transform:scale(.85);opacity:.7}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+  @keyframes wavebar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  @keyframes dash{to{stroke-dashoffset:-40}}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  .anim-float{animation:floatY 5s ease-in-out infinite}
+  .anim-float.d1{animation-delay:-1.2s}
+  .anim-float.d2{animation-delay:-2.4s}
+  .anim-x{animation:floatX 6s ease-in-out infinite}
+  .anim-up{animation:fadeInUp .6s ease both}
+  .deco{position:relative;overflow:hidden}
+  .deco .floating{position:absolute;color:var(--primary);opacity:.14;font-weight:800;
+    pointer-events:none;user-select:none;letter-spacing:-.04em}
+  .deco .floating.amber{color:var(--amber-deep);opacity:.18}
+  .deco .floating.sm{font-weight:700;opacity:.22}
+  .pulse-dot{position:absolute;border-radius:50%;background:var(--primary);opacity:.25}
+  .ring{position:absolute;border:1px solid var(--primary);border-radius:50%;opacity:.18}
+  .pulse-ring::before{content:"";position:absolute;inset:-6px;border-radius:50%;
+    border:2px solid var(--primary);opacity:.5;animation:pulseRing 2.4s ease-out infinite}
+  .wavebar{display:inline-flex;align-items:center;gap:3px;height:26px}
+  .wavebar i{width:4px;height:22px;border-radius:2px;background:var(--primary);
+    transform-origin:center;animation:wavebar 1.1s ease-in-out infinite}
+  .wavebar i:nth-child(2){animation-delay:.12s}
+  .wavebar i:nth-child(3){animation-delay:.24s}
+  .wavebar i:nth-child(4){animation-delay:.36s}
+  .wavebar i:nth-child(5){animation-delay:.48s}
+  .dashline{position:absolute;inset:0;pointer-events:none}
+  .dashline path{fill:none;stroke:var(--green);stroke-width:1.2;stroke-dasharray:4 5;
+    stroke-linecap:round;animation:dash 3s linear infinite;opacity:.35}
+  .empty-illustration{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:34px 16px;text-align:center;gap:10px}
+  .empty-illustration .glow{width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle at 50% 45%,var(--green-soft),transparent 70%);
+    display:grid;place-items:center;position:relative}
+  .empty-illustration .glow svg{width:52px;height:52px;color:var(--green);opacity:.85}
+  .shimmer{background:linear-gradient(90deg,#EAF4EC 25%,#F7FCF9 37%,#EAF4EC 63%);
+    background-size:200% 100%;animation:shimmer 1.6s linear infinite;border-radius:10px;height:12px}
+  .brand-watermark{position:absolute;right:22px;bottom:16px;width:130px;height:130px;
+    color:var(--green);opacity:.06;pointer-events:none}
+
+  /* ==== responsive (web-first: sidebar becomes an icon rail on smaller desktops) ==== */
+  @media (max-width:1024px){
+    .checkout-grid{grid-template-columns:1fr!important}
+    html,body{overflow-x:hidden}
+    .mock{max-width:100%}
+    .frame{max-width:100%}
+    .app{grid-template-columns:84px 1fr}
+    .side{padding:16px 8px 12px;align-items:center}
+    .side .brand{justify-content:center;padding:2px 0 14px}
+    .side .brand b{display:none}
+    .side .group{display:none}
+    .side .item{justify-content:center;padding:12px;width:52px}
+    .side .item .label{display:none}
+    .side .item.on::before{display:none}
+    .side .quota,.side .user{display:none}
+    .main{min-width:0;padding:20px 22px}
+    .table{width:100%;table-layout:fixed}
+    .table td,.table th{overflow-wrap:anywhere}
+    .split{grid-template-columns:1fr}
+    .hero{grid-template-columns:1fr;gap:16px}
+    .g4{grid-template-columns:repeat(2,1fr)}
+    .g3{grid-template-columns:repeat(2,1fr)}
+    .navlinks{gap:10px}
+  }
+  @media (max-width:760px){
+    .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr}
+    .criteria{grid-template-columns:repeat(2,1fr)}
+    .bubble{width:72px;height:72px;font-size:15px;margin:4px}
+    .bubble.big{width:110px;height:110px}
+    .rec{gap:10px}
+    .mic{width:52px;height:52px}
+    .timer{font-size:18px;width:70px}
+    .qhead{flex-wrap:wrap}
+    .qhead h1{font-size:18px!important}
+    .table{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="mock">
+  <p class="mock-label">Phase 5 · UI Mockups</p>
+  <p class="mock-note">Static previews for approval — not final frontend. Colors, copy and spacing follow <b>PHASE5_UI_UX_SPEC.md</b>.</p>
+
+  <!-- ================= LANDING ================= -->
+  <div class="frame mockframes">
+    <div class="screenbar"><b>S1 · Landing</b><span>/</span></div>
+    <div class="nav">
+      <div class="logo"><span class="dot">L</span>Luyen Noi AI</div>
+      <div class="navlinks"><a>Cách luyện</a><a>Thi thử</a><a>Bảng giá</a></div>
+      <div class="navright"><a class="muted">Đăng nhập</a><button class="btn sm">Mở app</button></div>
+    </div>
+    <div class="hero deco">
+      <span class="floating anim-float" style="left:38%;top:12%;font-size:44px">A</span>
+      <span class="floating amber anim-float d1" style="left:60%;top:6%;font-size:30px">a</span>
+      <span class="floating sm anim-x" style="left:52%;bottom:8%;font-size:22px">“Hello!”</span>
+      <span class="floating anim-float d2" style="left:4%;bottom:14%;font-size:34px">B</span>
+      <span class="floating amber sm anim-float" style="left:86%;bottom:20%;font-size:26px">/iː/</span>
+      <svg class="brand-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
+      <div>
+        <h1>Luyện nói IELTS.<br><span class="accent">Sửa từng âm sai.</span></h1>
+        <p class="sub">Ghi âm một câu trả lời để xem band ước tính, nghe lại từng từ và biết nên sửa gì ở lần nói tiếp theo.</p>
+        <div class="row" style="margin-top:18px">
+          <button class="btn">Thử ngay, không cần đăng nhập</button>
+          <span class="small muted">Đăng nhập nhận 3 lượt chấm miễn phí mỗi ngày</span>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div class="bubble">6.0<small>Trôi chảy</small></div>
+        <div class="bubble">6.5<small>Từ vựng</small></div><br>
+        <div class="bubble big">6.5<small>Overall</small></div>
+        <div class="bubble">5.5<small>Ngữ pháp</small></div>
+        <div class="bubble">6.0<small>Phát âm</small></div>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding:18px 30px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#FBFBFE">
+      <div><div class="stat">3</div><div class="small muted">lượt chấm miễn phí / ngày</div></div>
+      <div><div class="stat">4</div><div class="small muted">tiêu chí IELTS</div></div>
+      <div><div class="stat">65‒185s</div><div class="small muted">giới hạn theo gói</div></div>
+      <div><div class="stat">AI</div><div class="small muted">chấm điểm tức thì</div></div>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S3 · Dashboard</b><span>/dashboard</span></div>
+    <div class="app">
+      <div class="side"><div class="brand"><span class="mark">L</span><b>Luyen Noi AI</b></div><div class="group">Luyện tập</div><div class="item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg> <span class="label">Trang chủ</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg> <span class="label">Luyện nói</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg> <span class="label">Thi thử</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg> <span class="label">Lịch sử</span></div><div class="group">Tài khoản</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 14.5h4"/></svg> <span class="label">Bảng giá</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> <span class="label">Tài khoản</span></div><div class="spacer"></div><div class="quota"><b>1 / 3</b>lượt miễn phí hôm nay<div class="bar"><span style="width:33%"></span></div>Streak: <b style="display:inline;font-size:12px">0 ngày</b></div><div class="user"><span class="av">PT</span><span><b style="font-size:13px">pctien</b><small>Gói Free</small></span></div></div>
+      <div class="main">
+        <div class="row between" style="margin-bottom:18px">
+          <div><h1>Xin chào</h1><p class="sub">Hôm nay nói thứ bạn muốn — AI sẽ chỉ chỗ cần sửa.</p></div>
+          <button class="btn"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg> Luyện ngay</button>
+        </div>
+        <div class="grid g4" style="margin-bottom:18px">
+          <div class="card"><h3>Percent</h3><div class="stat">1/3</div><div class="small muted">lượt đã dùng hôm nay</div></div>
+          <div class="card"><h3>Streak</h3><div class="stat">0 ngày</div><div class="small muted">liên tiếp</div></div>
+          <div class="card"><h3>Band gần nhất</h3><div class="stat">6.5</div><div class="small muted">Part 1 · hôm nay</div></div>
+          <div class="card"><h3>Gói</h3><div class="stat" style="font-size:18px">Free</div><div class="small muted">còn 3 ngày dùng thử</div></div>
+        </div>
+        <div class="split">
+          <div>
+            <h2>Luyện nhanh</h2>
+            <div class="grid g3" style="margin:10px 0 22px">
+              <div class="card"><b>Part 1</b><div class="small muted">Câu hỏi ngắn</div><p></p><button class="btn sm soft">Luyện</button></div>
+              <div class="card"><b>Part 2</b><div class="small muted">Cue card 2 phút</div><p></p><button class="btn sm soft">Luyện</button></div>
+              <div class="card"><b>Part 3</b><div class="small muted">Thảo luận sâu</div><p></p><button class="btn sm soft">Luyện</button></div>
+            </div>
+            <h2>Lịch sử gần đây</h2>
+            <table class="table">
+              <tr><th>Part</th><th>Câu hỏi</th><th>Band</th><th>Ngày</th></tr>
+              <tr><td>Part 1</td><td>Do you like music?</td><td><span class="pill amber">6.5</span></td><td class="muted">Hôm nay</td></tr>
+              <tr><td>Part 2</td><td>Describe a place…</td><td><span class="pill amber">6.0</span></td><td class="muted">28/12</td></tr>
+            </table>
+          </div>
+          <div>
+            <h2>Tiến độ 20 tuần</h2>
+            <div class="card" style="margin-top:10px">
+              <div class="heat" id="heat"></div>
+              <div class="barrow" style="justify-content:flex-end;margin-top:10px">
+                <span class="small">Ít</span><i class="w" style="width:10px;height:10px;background:#EEF0F6;display:inline-block;border-radius:2px"></i>
+                <i class="w" style="width:10px;height:10px;background:#D5CFF7;display:inline-block;border-radius:2px"></i>
+                <i class="w" style="width:10px;height:10px;background:#A79BF0;display:inline-block;border-radius:2px"></i>
+                <i class="w" style="width:10px;height:10px;background:#5B4BE0;display:inline-block;border-radius:2px"></i>
+                <span class="small">Nhiều</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+</div>
+  </div>
+
+  <!-- ================= PRACTICE ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S4 · Practice (result state)</b><span>/practice?part=1</span></div>
+    <div class="app">
+      <div class="side"><div class="brand"><span class="mark">L</span><b>Luyen Noi AI</b></div><div class="group">Luyện tập</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg> <span class="label">Trang chủ</span></div><div class="item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg> <span class="label">Luyện nói</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg> <span class="label">Thi thử</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg> <span class="label">Lịch sử</span></div><div class="group">Tài khoản</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 14.5h4"/></svg> <span class="label">Bảng giá</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> <span class="label">Tài khoản</span></div><div class="spacer"></div><div class="quota"><b>2 / 3</b>lượt miễn phí hôm nay<div class="bar"><span style="width:66%"></span></div>Streak: <b style="display:inline;font-size:12px">0 ngày</b></div><div class="user"><span class="av">PT</span><span><b style="font-size:13px">pctien</b><small>Gói Free</small></span></div></div>
+      <div class="main">
+        <div class="qhead">
+          <span class="pill">PART 1</span>
+          <h1 style="font-size:22px;margin:0">Do you think a vacation is a good time for you to relax?</h1>
+          <button class="btn ghost sm icog" style="margin-left:auto"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5 19 12 7 19.5Z"/></svg> Nghe câu hỏi</button>
+        </div>
+        <div class="split">
+          <div>
+            <div class="qbox" style="margin-bottom:14px">
+              <div class="rec">
+                <div class="mic"><svg class="ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2M7 8v8M11 4v16M15 7v10M19 10v4M21 12h0"/></svg></div>
+                <div class="wave" id="wave"></div>
+                <div class="timer">0:37</div>
+              </div>
+              <div class="barrow" style="margin-top:10px"><span class="small muted">Ép ghi tối đa 65s (Free) · tối thiểu 3s</span>
+                <span style="margin-left:auto" class="small muted">Đã gửi, đang chấm…</span></div>
+            </div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="step done"><span class="n"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></span> Nhận audio</div>
+              <div class="step done"><span class="n"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></span> Xử lý âm thanh (WhisperX + phoneme)</div>
+              <div class="step now"><span class="n">3</span> Chấm bằng AI (DeepSeek)</div>
+              <div class="step"><span class="n">4</span> Hiển thị kết quả</div>
+            </div>
+            <div class="card">
+              <div class="row" style="align-items:flex-start;gap:18px">
+                <div class="bandring">6.5<small>Overall</small></div>
+                <div style="flex:1;min-width:0">
+                  <h2 style="margin-bottom:10px">Mạnh nhất: Trôi chảy 7.0</h2>
+                  <div class="criteria">
+                    <div class="crit">Trôi chảy <span class="b">7.0</span></div>
+                    <div class="crit">Từ vựng <span class="b">7.0</span></div>
+                    <div class="crit">Ngữ pháp <span class="b">7.0</span></div>
+                    <div class="crit on">Phát âm <span class="b">6.0</span></div>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:16px" class="tabs">
+                <div class="tab">Tiêu chí</div>
+                <div class="tab">Bài nói</div>
+                <div class="tab on">AI sửa</div>
+              </div>
+              <div class="transcript">
+                Yes, definitely. I <span class="w amber">think</span> going on a vacation is one of the best ways to
+                <span class="w red">relax <span class="ipa">/rɪˈlæks/</span></span> because during this time I can have a
+                <span class="w red">chance <span class="ipa">/tʃæns/</span></span> to switch up from working and take a break from my routine.
+              </div>
+              <div class="row" style="margin-top:12px">
+                <span class="pill red">red &lt; 65</span><span class="pill amber">amber 65–84</span><span class="pill green">green ≥ 85</span>
+                <span class="small muted" style="margin-left:auto">Nhấn từ để xem chi tiết</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:14px">
+              <h3>Mức mẫu</h3>
+              <div class="row">
+                <span class="pill">6.0 Hợp với bạn</span><span class="pill">7.0 Tự nhiên</span>
+                <span class="pill" style="opacity:.5">8.0 Nâng cao</span>
+              </div>
+              <p class="small muted" style="margin:10px 0 0">V1 trả 1 mức từ AI; nhiều mức là gap backend (xem spec §9).</p>
+            </div>
+            <div class="card" style="margin-bottom:14px">
+              <h3>Cải thiện</h3>
+              <b>Ngữ pháp</b>
+              <p class="small">“I grab the breakfast” → “I grab breakfast / grab a quick breakfast”</p>
+              <b>Từ vựng</b>
+              <p class="small">“very big” → “vast / enormous”</p>
+            </div>
+            <div class="card">
+              <h3>Câu mẫu (sample answer)</h3>
+              <p class="small">Target 7.5 — “Yes, absolutely. Vacations are my favourite way to unwind because…”</p>
+              <div class="row"><button class="btn sm soft icog"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5 19 12 7 19.5Z"/></svg> Nghe mẫu</button><button class="btn ghost sm">Nghe chậm</button></div>
+            </div>
+            <div class="row" style="margin-top:14px">
+              <button class="btn ghost" style="flex:1">Nói lại</button>
+              <button class="btn" style="flex:1">Xong →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+</div>
+  </div>
+
+  <!-- ================= MOCK CONFIG ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S5 · Mock test config</b><span>/mock</span></div>
+    <div class="app">
+      <div class="side"><div class="brand"><span class="mark">L</span><b>Luyen Noi AI</b></div><div class="group">Luyện tập</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg> <span class="label">Trang chủ</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg> <span class="label">Luyện nói</span></div><div class="item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg> <span class="label">Thi thử</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg> <span class="label">Lịch sử</span></div><div class="group">Tài khoản</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 14.5h4"/></svg> <span class="label">Bảng giá</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> <span class="label">Tài khoản</span></div><div class="spacer"></div><div class="quota"><b>0 / 3</b>lượt miễn phí hôm nay<div class="bar"><span style="width:0%"></span></div>Streak: <b style="display:inline;font-size:12px">0 ngày</b></div><div class="user"><span class="av">PT</span><span><b style="font-size:13px">pctien</b><small>Gói Free</small></span></div></div>
+      <div class="main">
+        <h1>Thi thử</h1>
+        <p class="sub" style="margin-bottom:16px">Giám khảo hỏi, bạn trả lời liền mạch như phòng thi.</p>
+        <div class="grid g2">
+          <div class="card" style="border-color:var(--primary)"><div class="row between"><b>Full test</b><span class="pill">11–14 phút</span></div><p class="small muted">Part 1, 2, 3 như thi thật · 10 câu</p><button class="btn sm block">Bắt đầu</button></div>
+          <div class="card"><div class="row between"><b>Part 1</b><span class="pill">4–5 phút</span></div><p class="small muted">Câu hỏi ngắn · 6 câu</p><button class="btn sm ghost block">Bắt đầu</button></div>
+          <div class="card"><div class="row between"><b>Part 2</b><span class="pill">3–4 phút</span></div><p class="small muted">Cue card · 1 cue card</p><button class="btn sm ghost block">Bắt đầu</button></div>
+          <div class="card"><div class="row between"><b>Part 2 + 3</b><span class="pill">7–8 phút</span></div><p class="small muted">Cue card và thảo luận · 4 câu</p><button class="btn sm ghost block">Bắt đầu</button></div>
+        </div>
+        <h2 style="margin-top:22px">Bài đã thi</h2>
+        <div class="card deco" style="text-align:center">
+          <div class="empty-illustration">
+            <div class="glow pulse-ring">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg>
+            </div>
+            <div class="wavebar"><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="sub">Chưa có bài nào. Thử Part 1 trước, chỉ mất chừng 5 phút.</p>
+            <button class="btn sm soft">Bắt đầu Part 1</button>
+          </div>
+        </div>
+      </div>
+</div>
+  </div>
+
+  <!-- ================= PRICING ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S9 · Pricing</b><span>/pricing</span></div>
+    <div class="app">
+      <div class="side"><div class="brand"><span class="mark">L</span><b>Luyen Noi AI</b></div><div class="group">Luyện tập</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg> <span class="label">Trang chủ</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg> <span class="label">Luyện nói</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg> <span class="label">Thi thử</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg> <span class="label">Lịch sử</span></div><div class="group">Tài khoản</div><div class="item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 14.5h4"/></svg> <span class="label">Bảng giá</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> <span class="label">Tài khoản</span></div><div class="spacer"></div><div class="quota"><b>0 / 3</b>lượt miễn phí hôm nay<div class="bar"><span style="width:0%"></span></div>Streak: <b style="display:inline;font-size:12px">0 ngày</b></div><div class="user"><span class="av">PT</span><span><b style="font-size:13px">pctien</b><small>Gói Free</small></span></div></div>
+      <div class="main">
+        <h1>Chọn gói</h1>
+        <p class="sub" style="margin-bottom:18px">Chuyển khoản xong, trang tự cập nhật sau vài giây.</p>
+        <div class="grid g3">
+          <div class="plan"><b>Credit 10</b><div class="price">49.000đ</div><div class="per">10 lượt chấm</div><p></p><button class="btn ghost sm block">Thanh toán</button></div>
+          <div class="plan hot"><span class="tag">Phổ biến nhất</span><b>Credit 30</b><div class="price">129.000đ</div><div class="per">30 lượt chấm</div><p></p><button class="btn sm block">Thanh toán</button></div>
+          <div class="plan"><b>Pro Monthly</b><div class="price">199.000đ</div><div class="per">30 ngày · không giới hạn</div><p></p><button class="btn ghost sm block">Thanh toán</button></div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <div class="row between"><div><b>VietQR checkout (modal)</b><div class="small muted">QR generated by <code>/payments/create-order</code>; poll <code>/orders/{orderCode}/status</code> every 3s</div></div><span class="pill amber">Đang chờ thanh toán</span></div>
+        </div>
+      </div>
+</div>
+  </div>
+
+
+  <!-- ================= CHECKOUT (S9b) ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S9b · Payment QR checkout</b><span>/checkout/:orderCode</span></div>
+    <div class="nav">
+      <div class="logo"><span class="dot">L</span>Luyen Noi AI</div>
+      <div class="navlinks"><a class="on">‹ Quay lại</a></div>
+      <div class="navright"><span class="small muted">Thanh toán</span></div>
+    </div>
+    <div style="padding:22px 24px 28px;display:grid;grid-template-columns:1fr 1fr;gap:20px" class="checkout-grid">
+      <div>
+        <div class="card" style="padding:18px">
+          <div class="row" style="align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:56px;height:56px;border-radius:14px;background:var(--soft-amber);display:grid;place-items:center;color:var(--amber-deep);font-weight:800;font-size:13px">PRO</div>
+            <div>
+              <b style="font-size:17px">Gói 1 tháng · +30 ngày</b>
+              <div class="small muted">Còn 29 ngày → 59 ngày, dùng đến 25-02-2027</div>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;place-items:center;background:#fff">
+            <div style="width:230px;height:230px;border-radius:12px;border:1px dashed var(--border);display:grid;place-items:center;color:var(--muted);text-align:center">
+              <div>
+                <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M17 20h4M14 20v-2"/></svg>
+                <div class="small" style="margin-top:8px">VietQR<br><code>vietqr_url</code></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px;padding:12px;background:#FBFBFE;text-align:center">
+            <div class="row" style="justify-content:center;gap:8px">
+              <span class="wavebar" style="height:18px"><i style="height:14px"></i><i style="height:14px"></i><i style="height:14px"></i><i style="height:14px"></i></span>
+              <b style="font-size:13px">Đang chờ tiền về... thường dưới 1 phút</b>
+            </div>
+          </div>
+          <p class="small muted" style="margin:12px 0 0">Tiền về là tự lên gói, kể cả khi bạn đã rời trang này.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="padding:18px">
+          <div class="row between" style="margin-bottom:6px">
+            <div>
+              <b style="font-size:16px">MB BANK</b>
+              <div class="small muted">HỘ KINH DOANH LUYEN NOI AI</div>
+            </div>
+            <span class="pill amber">Đang chờ thanh toán</span>
+          </div>
+          <div style="margin-top:12px">
+            <div class="row between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <span class="small muted">Số tài khoản</span>
+              <span class="row" style="gap:6px"><b>0000000000</b><button class="btn ghost sm" title="Copy" style="padding:4px 8px"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button></span>
+            </div>
+            <div class="row between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <span class="small muted">Số tiền</span>
+              <span class="row" style="gap:6px"><b>199.000 VND</b><button class="btn ghost sm" style="padding:4px 8px"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button></span>
+            </div>
+            <div style="padding:10px 0">
+              <span class="small muted">Nội dung chuyển khoản</span>
+              <div class="row between" style="margin-top:6px;padding:10px 12px;border:1px solid var(--primary);border-radius:12px;background:var(--soft)">
+                <b style="color:var(--primary-deep);letter-spacing:.02em">IELTS12345678</b>
+                <button class="btn sm" style="padding:4px 10px">Sao chép</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:6px;padding:12px;background:var(--soft-amber);border-color:#F3E2A8">
+            <b style="font-size:13px">GIỮ NGUYÊN nội dung này, đừng sửa hay thêm chữ</b>
+            <div class="small muted" style="margin-top:4px">Dùng đúng nội dung thì tiền vào là tự lên gói.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;padding:14px">
+          <h3>Cách thanh toán</h3>
+          <ol class="small" style="margin:0;padding-left:18px;line-height:1.9;color:var(--muted)">
+            <li>Mở app ngân hàng → Quét mã QR</li>
+            <li>Kiểm tra đúng số tiền &amp; nội dung</li>
+            <li>Xác nhận chuyển khoản</li>
+          </ol>
+        </div>
+
+        <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap">
+          <button class="btn ghost sm">Cần hóa đơn ghi tên công ty?</button>
+          <button class="btn ghost sm">Chuyển rồi mà chưa được kích hoạt? Nhắn Zalo</button>
+        </div>
+        <p class="small muted" style="margin-top:10px">Nhắn gửi kèm ảnh chuyển khoản và email của bạn nhé.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOGIN ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S2 · Login</b><span>/login</span></div>
+    <div class="deco" style="display:grid;place-items:center;padding:44px 24px">
+      <span class="floating anim-float" style="left:16%;top:18%;font-size:40px">A</span>
+      <span class="floating amber anim-float d1" style="left:74%;top:14%;font-size:28px">b</span>
+      <span class="floating sm anim-x" style="left:24%;bottom:16%;font-size:20px">/ˈɪŋɡlɪʃ/</span>
+      <span class="floating amber sm anim-float d2" style="left:72%;bottom:20%;font-size:22px">C</span>
+      <div style="width:380px;text-align:center" class="anim-up">
+        <div class="empty-illustration" style="padding:0 0 14px">
+          <div class="glow pulse-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
+          </div>
+          <div class="wavebar"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="card" style="width:380px;text-align:center">
+        <div class="logo" style="justify-content:center;margin-bottom:10px"><span class="dot">L</span>Luyen Noi AI</div>
+        <h2>Đăng nhập để luyện</h2>
+        <p class="small muted">Đăng nhập Google để nhận 3 lượt chấm miễn phí mỗi ngày.</p>
+        <p></p>
+        <button class="btn block">Đăng nhập với Google</button>
+        <p class="small muted" style="margin-top:12px">Tiếp tục đồng nghĩa với việc đồng ý <a href="#">Điều khoản</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HISTORY ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S8 · History</b><span>/history</span></div>
+    <div class="app">
+      <div class="side"><div class="brand"><span class="mark">L</span><b>Luyen Noi AI</b></div><div class="group">Luyện tập</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg> <span class="label">Trang chủ</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg> <span class="label">Luyện nói</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg> <span class="label">Thi thử</span></div><div class="item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg> <span class="label">Lịch sử</span></div><div class="group">Tài khoản</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 14.5h4"/></svg> <span class="label">Bảng giá</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> <span class="label">Tài khoản</span></div><div class="spacer"></div><div class="quota"><b>0 / 3</b>lượt miễn phí hôm nay<div class="bar"><span style="width:0%"></span></div>Streak: <b style="display:inline;font-size:12px">0 ngày</b></div><div class="user"><span class="av">PT</span><span><b style="font-size:13px">pctien</b><small>Gói Free</small></span></div></div>
+      <div class="main">
+        <h1>Lịch sử</h1>
+        <p class="sub" style="margin-bottom:14px">Tất cả bài đã nộp. Bấm vào để xem lại chi tiết.</p>
+        <div class="row" style="margin-bottom:12px">
+          <span class="pill">Part 1</span><span class="pill">Part 2</span><span class="pill">Part 3</span>
+          <span class="pill" style="margin-left:auto">Mới nhất</span>
+        </div>
+        <table class="table">
+          <tr><th>Part</th><th>Câu hỏi</th><th>Thời lượng</th><th>Band</th><th>Ngày</th></tr>
+          <tr><td>Part 1</td><td>Do you like music?</td><td>0:37</td><td><span class="pill amber">6.5</span></td><td class="muted">hôm nay</td></tr>
+          <tr><td>Part 2</td><td>Describe a place you would like to visit.</td><td>1:35</td><td><span class="pill amber">6.0</span></td><td class="muted">28/12</td></tr>
+          <tr><td>Part 1</td><td>What do you do in your free time?</td><td>0:38</td><td><span class="pill red">FAILED</span></td><td class="muted">27/12</td></tr>
+        </table>
+      </div>
+</div>
+  </div>
+
+  <!-- ================= ACCOUNT ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S10 · Account</b><span>/account</span></div>
+    <div class="app">
+      <div class="side"><div class="brand"><span class="mark">L</span><b>Luyen Noi AI</b></div><div class="group">Luyện tập</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg> <span class="label">Trang chủ</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg> <span class="label">Luyện nói</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg> <span class="label">Thi thử</span></div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg> <span class="label">Lịch sử</span></div><div class="group">Tài khoản</div><div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 14.5h4"/></svg> <span class="label">Bảng giá</span></div><div class="item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> <span class="label">Tài khoản</span></div><div class="spacer"></div><div class="quota"><b>0 / 3</b>lượt miễn phí hôm nay<div class="bar"><span style="width:0%"></span></div>Streak: <b style="display:inline;font-size:12px">0 ngày</b></div><div class="user"><span class="av">PT</span><span><b style="font-size:13px">pctien</b><small>Gói Free</small></span></div></div>
+      <div class="main">
+        <h1>Tài khoản</h1>
+        <div class="grid g2" style="margin-top:12px">
+          <div class="card"><h3>Hồ sơ</h3><b>pctien1401@gmail.com</b><div class="small muted">Đăng nhập bằng Google</div></div>
+          <div class="card"><h3>Gói hiện tại</h3><b>Free — còn 3 ngày</b><div class="small muted">Còn 3 lượt miễn phí hôm nay</div></div>
+          <div class="card"><h3>Credits</h3><div class="stat">0</div><div class="small muted">lượt trả phí</div></div>
+          <div class="card"><h3>Phiên</h3><button class="btn ghost sm">Đăng xuất</button></div>
+        </div>
+      </div>
+</div>
+  </div>
+
+  <!-- ================= MOCK RUNNER ================= -->
+  <div class="frame mockframes" style="margin-top:44px">
+    <div class="screenbar"><b>S6 · Mock runner</b><span>/mock/run</span></div>
+    <div style="padding:0">
+      <div class="between" style="display:flex;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border)">
+        <b class="icog"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg> Part 1</b><span class="small muted">Câu 1/6</span>
+      </div>
+      <div style="padding:18px 22px">
+        <div class="progress" style="margin-bottom:16px"><span style="width:16%"></span></div>
+        <div class="card" style="margin-bottom:14px;text-align:center">
+          <p class="small muted" style="margin:0 0 8px">Chữ câu hỏi đang ẩn.</p>
+          <button class="btn soft sm"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg> Hiện chữ</button>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="rec" style="justify-content:center"><div class="mic"><svg class="ico lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2M7 8v8M11 4v16M15 7v10M19 10v4M21 12h0"/></svg></div></div>
+          <div class="timer" style="width:auto;font-size:34px;margin:12px 0 4px">0:04 <span class="small muted">/ 0:45</span></div>
+          <p class="small muted">Tối thiểu 8 giây và 15 từ</p>
+          <button class="btn" style="margin-top:10px">Xong, sang câu 2</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="frame deco" style="margin-top:44px;padding:0">
+    <div class="empty-illustration" style="padding:54px 20px">
+      <span class="floating anim-float" style="left:12%;top:20%;font-size:38px">A</span>
+      <span class="floating amber anim-float d1" style="left:82%;top:16%;font-size:28px">B</span>
+      <span class="floating sm anim-x" style="left:20%;bottom:18%;font-size:20px">“Say it. Fix it.”</span>
+      <span class="floating amber sm anim-float d2" style="left:76%;bottom:22%;font-size:20px">/tʃæns/</span>
+      <div class="glow pulse-ring" style="width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--green-soft),transparent 70%);display:grid;place-items:center;position:relative">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:52px;height:52px;color:var(--green)"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
+      </div>
+      <div class="wavebar"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="small muted">Luyen Noi AI — luyện nói IELTS, sửa từng âm sai</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // heatmap demo
+  const heat = document.getElementById('heat');
+  const levels = [0,0,1,0,2,0,0, 0,1,0,0,3,0,0, 1,0,1,0,0,2,0, 0,1,0,0,2,0,0, 0,0,2,0,0,1,0, 1,0,0,2,0,0,0, 0,2,0,0,1,0,1, 0,0,1,0,0,2,0, 0,1,0,0,0,1,0];
+  levels.forEach(l=>{const i=document.createElement('i'); i.className = l?('l'+l):''; heat.appendChild(i);});
+  // waveform demo
+  const wave = document.getElementById('wave');
+  for(let n=0;n<70;n++){const i=document.createElement('i'); i.style.height=(6+Math.abs(Math.sin(n*0.8))*26)+'px'; wave.appendChild(i);}
+</script>
+</body>
+</html>

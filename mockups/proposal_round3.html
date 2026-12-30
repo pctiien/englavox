@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>IELTS Speaking AI — Đề xuất thay đổi UI (vòng 3)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --primary:#16A34A; --primary-deep:#128A3E; --ink:#14231A; --muted:#66776D;
+    --bg:#F5FAF6; --card:#fff; --border:#E3EEE6;
+    --green:#16A34A; --green-soft:#E9F7EE; --amber:#EAB308; --amber-deep:#B58105;
+    --red:#DC2626; --soft:#E9F7EE; --soft-amber:#FEF7DD;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+  .head{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:22px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .sec{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin-bottom:22px;box-shadow:0 14px 30px rgba(20,35,26,.06)}
+  .sec h2{font-size:17px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+  .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--green-soft);color:var(--primary-deep);font-size:13px;font-weight:800}
+  .note{color:var(--muted);font-size:13px;margin:2px 0 14px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--soft);color:var(--primary-deep)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:600;
+    border-radius:12px;padding:10px 16px;background:var(--primary);color:#fff;font-size:14px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border)}
+  .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  .card{border:1px solid var(--border);border-radius:14px;background:#fff;padding:16px}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+
+  /* 1. IPA letters colored, no numbers */
+  .ipa-line{font-size:34px;font-weight:800;letter-spacing:.06em;font-family:Georgia,"Times New Roman",serif}
+  .ipa-line .ok{color:#16A34A}.ipa-line .bad{color:#DC2626}
+  .ipa-line .part{color:#B58105}
+
+  /* 2. transcript */
+  .transcript{font-size:18px;line-height:2.2}
+  .tw{border-bottom:2px solid var(--red);font-weight:600;cursor:pointer}
+  .tw.ok{border-color:var(--green)}
+  .ipa-chip{display:inline-block;font-size:14px;font-weight:700;color:#128A3E;background:#E9F7EE;border-radius:7px;padding:1px 7px;margin-left:6px}
+
+  /* 3. feedback typography */
+  .fb{font-size:18px;line-height:1.65}
+  .fb .k{color:var(--ink);font-weight:700;background:#FEF7DD;padding:0 3px;border-radius:4px}
+  .fb .kw{color:var(--primary-deep);font-weight:700}
+  .fb .warn{color:#B58105;font-weight:700}
+  .fb .danger{color:var(--red);font-weight:800}
+  .fb h4{font-size:22px;margin:0 0 6px}
+  .fb h4.good{color:var(--primary-deep)} .fb h4.warn{color:#B58105}
+  .fb ul{margin:0;padding-left:22px}
+  .fb li{margin:8px 0;color:var(--ink)}
+  .fb li b{color:var(--ink)}
+  .fb .tip{margin-top:14px;background:var(--green-soft);color:#128A3E;border:1px solid #CFE8D8;border-radius:14px;padding:16px 18px;font-size:18px;line-height:1.6;font-weight:600}
+
+  /* 3/4. feedback example */
+  .fb-list{font-size:17px;color:var(--ink)}
+  .fb-list li{margin:10px 0}
+  .fb-list b{color:var(--ink)}
+  .fb-list .kp{color:var(--primary-deep);font-weight:700}
+
+  /* 5. forecast list with pin + done */
+  .forecast{border:1px solid var(--border);border-radius:16px;background:#fff;padding:16px 18px}
+  .forecast h3{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+  .fitem{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+  .fitem .num2{font-size:12px;font-weight:700;color:var(--muted);width:20px;padding-top:2px}
+  .fitem .txt{font-size:15px;line-height:1.4;flex:1}
+  .fitem .txt b{font-weight:800;color:var(--ink)}
+    .fitem .txt .topic{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9AA9A0;display:block;margin-bottom:2px}
+  .fitem .pin{font-size:13px;border:0;background:transparent;cursor:pointer;color:#A7B3AC}
+  .fitem .pin.active{color:var(--amber-deep)}
+  .fitem.pinned{border-color:#EAB308;background:#FFFDF3}
+  .fitem.sel{border-color:var(--primary);background:var(--green-soft)}
+  .fitem.sel .txt{color:var(--primary-deep);font-weight:700}
+  .fitem .tick{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;border:2px solid var(--border);color:#A7B3AC;flex:0 0 22px;margin-top:2px}
+  .fitem .tick.on{background:var(--primary);border-color:var(--primary);color:#fff}
+
+  /* 4. part3 set */
+  .p3set{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:#fff}
+  .p3set .q{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);font-size:15px;color:var(--ink)}
+  .p3set .q:last-child{border-bottom:0}
+  .p3set .q .i{font-weight:800;color:var(--primary-deep);width:18px}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9AA9A0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <span class="badge">Đề xuất · chờ approve</span>
+      <h1>Thay đổi UI Luyện nói — 6 điểm</h1>
+      <p class="sub">Bản xem trước (không phải code cuối). Màu sắc, font, bố cục theo đúng design token hiện tại.</p>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <section class="sec">
+    <h2><span class="num">1</span> Pronunciation modal — chỉ tô màu chữ IPA, bỏ số điểm từng âm</h2>
+    <p class="note">Thay vì chip có số (97, 17, 99…), hiển thị IPA liền mạch như Luyennoi: xanh = đúng, đỏ = sai, hổ phách = gần đúng.</p>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div style="font-size:20px;font-weight:800">because</div>
+          <div style="color:#128A3E;font-weight:700;margin-top:2px">/bɪˈkɔz/ (Anh) hoặc /bɪˈkɔːz/ (Mỹ)</div>
+        </div>
+        <span class="pill">Điểm phát âm: <b style="color:#B58105">72</b> · Khá</span>
+      </div>
+      <div class="row" style="justify-content:center;margin:16px 0 6px">
+        <div class="ipa-line">
+          <span class="ok">b</span><span class="ok">ɪ</span><span class="ok">k</span><span class="part">ɔ</span><span class="ok">z</span>
+        </div>
+      </div>
+      <div class="row" style="justify-content:center;gap:6px">
+        <span class="small muted">1 âm cần chú ý:</span>
+        <span style="font-weight:800;color:#B58105">ɔ</span>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" style="background:#E9F7EE;color:#128A3E">▷ Nghe mẫu</button>
+        <button class="btn sm ghost">▷ Nghe chậm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec">
+    <h2><span class="num">2</span> Bỏ legend màu (red &lt; 65 / amber 65–84 / green ≥ 85)</h2>
+    <p class="note">Chỉ giữ dòng gợi ý “Bấm vào từ bị gạch chân để luyện phát âm”. Màu gạch chân tự nói lên mức độ.</p>
+    <div class="card">
+      <p class="transcript">Yes, of course, study. I
+        <span class="tw">think<span class="ipa-chip">/θɪŋk/</span></span> study is one of my best favorites because by
+        <span class="tw">studying</span>, I can <span class="tw">have<span class="ipa-chip">/hæv/</span></span> a chance to learn new things that I
+        <span class="tw">have<span class="ipa-chip">/hæv/</span></span> never <span class="tw">heard</span> about.
+      </p>
+      <div class="small muted" style="text-align:right;margin-top:6px">Bấm vào từ bị gạch chân để luyện phát âm</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec">
+    <h2><span class="num">3</span> Chữ / font nội dung chấm chữa — làm nổi bật key content</h2>
+    <p class="note">Tiêu đề mục lớn hơn, câu nhận xét dễ đọc hơn, từ khoá/bằng chứng được in đậm và tô màu.</p>
+    <div class="card fb">
+      <h4 class="good">Điểm mạnh</h4>
+      <ul>
+        <li>Bạn đã <span class="kw">trả lời trực tiếp</span> vào câu hỏi và đưa ra lý do cụ thể <span class="kw">(học điều mới, có bạn bè đại học)</span>.</li>
+        <li>Có sử dụng một số <span class="kw">từ nối cơ bản</span> như <b>'because'</b>, <b>'and'</b> để liên kết ý.</li>
+      </ul>
+      <h4 class="warn" style="margin-top:18px">Cần cải thiện</h4>
+      <ul>
+        <li>Tốc độ nói khá chậm <b>80 WPM</b> so với tốc độ tự nhiên (<span class="warn">110–150 WPM</span>), cho thấy bạn đang phải dừng lại nhiều để tìm ý hoặc từ.</li>
+        <li>Có <b>4 lần dừng dài trên 1 giây</b>, lần dài nhất <b>gần 2 giây</b>, làm gián đoạn mạch nói.</li>
+        <li>Câu trả lời còn <b>ngắn và chưa mở rộng ý tưởng</b>, đặc biệt là ý về bạn bè đại học chưa được giải thích rõ.</li>
+      </ul>
+      <div class="tip">Hãy luyện tập nói theo chủ đề với cấu trúc <b>'Point – Reason – Example'</b> để kéo dài câu trả lời một cách tự nhiên. Ví dụ: nêu ý chính, giải thích lý do, rồi kể một ví dụ ngắn. Đồng thời, luyện nói theo nhịp đều hơn, tránh dừng quá lâu giữa các cụm từ.</div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec">
+    <h2><span class="num">4</span> Part 3 — mỗi chủ đề gồm một set 3–4 câu</h2>
+    <p class="note">Thay vì mỗi câu lẻ, nhóm thành “bộ câu hỏi” giống Luyennoi: 1 chủ đề có nhiều câu hỏi thảo luận.</p>
+    <div class="p3set">
+      <div class="tag" style="margin-bottom:6px">Travel · Part 3</div>
+      <div class="q"><span class="i">1.</span> Why do people like travelling?</div>
+      <div class="q"><span class="i">2.</span> What are the advantages of travelling abroad?</div>
+      <div class="q"><span class="i">3.</span> Do people travel more today than in the past?</div>
+      <div class="q"><span class="i">4.</span> What problems can tourism cause?</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="sec">
+    <h2><span class="num">5</span> Forecast list — ghim topic lên đầu + tự đánh dấu “đã xong”</h2>
+    <p class="note">Mỗi item topic có nút ghim (icon SVG) và dấu ✓ tự bật khi bạn đã luyện/hoàn thành topic đó; topic ghim luôn nằm trên đầu.</p>
+    <div class="forecast">
+      <h3>Luyện Forecast · Part 1 <span class="small muted" style="font-weight:400">16 chủ đề</span></h3>
+      <div class="fitem pinned">
+        <span class="tick on">✓</span>
+        <div class="txt"><span class="topic">Hometown</span><b>Where are you from?</b></div>
+        <button class="pin active" title="Bỏ ghim"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 3l5 5-2 2-2.5-.5-3.7 3.7L14 17l-2 2-4-4-4.5 4.5L2 18l4.5-4.5-4-4 2-2 3.8 1.2L12 5l-.5-2.5L14 0z"/></svg></button>
+      </div>
+      <div class="fitem">
+        <span class="tick on">✓</span>
+        <div class="txt"><span class="topic">Daily routine</span><b>What is your daily routine like?</b></div>
+        <button class="pin" title="Ghim lên đầu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l2 3.2v2H7v-2z"/></svg></button>
+      </div>
+      <div class="fitem sel">
+        <span class="tick">✓</span>
+        <div class="txt"><span class="topic">Work &amp; studies</span><b>What do you enjoy most about study or work?</b></div>
+        <button class="pin" title="Ghim lên đầu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l2 3.2v2H7v-2z"/></svg></button>
+      </div>
+      <div class="fitem">
+        <span class="tick">✓</span>
+        <div class="txt"><span class="topic">Music</span><b>Do you like music?</b></div>
+        <button class="pin" title="Ghim lên đầu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l2 3.2v2H7v-2z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="sec">
+    <h2><span class="num">6</span> Forecast topic — nổi bật hơn (font, size, đậm)</h2>
+    <p class="note">Topic là thẻ to, chữ đậm; câu hỏi bên dưới rõ ràng; trạng thái (ghim/đã xong) nổi bật bằng màu + icon.</p>
+    <div class="row">
+      <span class="pill" style="font-size:13px;padding:5px 12px"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="display:inline-block;vertical-align:-2px"><path d="M16 3l5 5-2 2-2.5-.5-3.7 3.7L14 17l-2 2-4-4-4.5 4.5L2 18l4.5-4.5-4-4 2-2 3.8 1.2L12 5l-.5-2.5L14 0z"/></svg> Đang ghim</span>
+      <span class="pill" style="font-size:13px;padding:5px 12px;background:#E9F7EE;color:#128A3E">✓ Đã luyện</span>
+      <span class="pill" style="font-size:13px;padding:5px 12px;background:#FEF7DD;color:#B58105">● Đang luyện</span>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">+</span> Cách chấm phát âm IPA — làm dịu ngưỡng (đề xuất)</h2>
+    <p class="note">Hiện tại: mỗi âm &lt; 65 điểm bị coi là sai (màu đỏ), và điểm tổng = trung bình các âm → dễ bị thấp/đỏ quá mức. Luyennoi chấm "dễ thở" hơn.</p>
+    <div class="row" style="gap:18px;align-items:flex-start">
+      <div style="flex:1;min-width:260px">
+        <div class="tag" style="margin-bottom:6px">Hiện tại (gắt)</div>
+        <div class="ipa-line" style="font-size:30px"><span class="ok">b</span><span class="ok">ɪ</span><span class="bad">k</span><span class="bad">ɔ</span><span class="ok">z</span></div>
+        <div class="small muted" style="margin-top:4px">2 âm đỏ · điểm 46 → "Cần luyện"</div>
+      </div>
+      <div style="flex:1;min-width:260px">
+        <div class="tag" style="margin-bottom:6px">Đề xuất (dịu hơn)</div>
+        <div class="ipa-line" style="font-size:30px"><span class="ok">b</span><span class="ok">ɪ</span><span class="part">k</span><span class="part">ɔ</span><span class="ok">z</span></div>
+        <div class="small muted" style="margin-top:4px">0 âm đỏ · 2 âm gần đúng (hổ phách) · điểm 72 → "Khá"</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;font-size:14px;color:var(--ink);line-height:1.6">
+      <b>Đề xuất cụ thể:</b>
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li>Đỏ chỉ khi điểm âm rất thấp (&lt; 50); hổ phách 50–74; xanh ≥ 75.</li>
+        <li>Điểm tổng = trọng số thiên về âm tốt nhất + phạt nhẹ âm yếu (ví dụ 80% trung bình + 20% âm cao nhất) thay vì lấy trung bình cứng.</li>
+        <li>Điểm tổng bị chặn dưới mức "Cần luyện" chỉ khi có ≥ 2 âm đỏ.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="sec" style="background:#FFFDF3;border-color:#F3E2A8">
+    <h2>✅ Sau khi bạn approve</h2>
+    <p class="note" style="margin:0">Mình sẽ triển khai đúng 6 điểm trên vào frontend (PronunciationModal, ResultPanel, questions.ts, practice page question bank) + verify bằng typecheck/build + screenshot.</p>
+  </div>
+</div>
+</body>
+</html>

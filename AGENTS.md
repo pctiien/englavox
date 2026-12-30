@@ -1,0 +1,119 @@
+# AGENTS.md — AI Coding Agent Context & Operating Instructions
+
+This repository implements an **IELTS Speaking Automated Grading Platform** using a hybrid architecture: a **Spring Boot (Java 17+)** core backend paired with an asynchronous **Python AI Worker** (`WhisperX` + `ONNX INT8 Phoneme` + `DeepSeek API`).
+
+When reading, modifying, or extending this codebase, AI coding agents MUST follow the rules and architectural invariants documented below.
+
+---
+
+## 1. Repository Layout
+
+```text
+ielts-speaking-ai-project/
+├── docker-compose.yml                  # Orchestrates Redis, MinIO (alpine/minio), and ai-worker
+├── .env                                # Environment variables (DeepSeek, MinIO, JWT, Payment keys)
+├── AGENTS.md                           # Agent context, invariants, and safe modification rules
+├── ARCHITECTURE.md                     # End-to-end system design, data flows, and schemas
+├── GUIDELINE.md                        # Coding standards, security conventions, and testing workflows
+├── ai-worker/                          # Python asynchronous audio & LLM grading worker
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   ├── audio_pipeline.py               # WhisperX alignment + ONNX INT8 GOP phoneme scoring
+│   ├── deepseek_grader.py              # DeepSeek API client with Context Caching & IELTS rounding
+│   └── worker.py                       # Redis BRPOP consumer, S3 downloader, HTTP callback emitter
+└── backend-springboot/                 # Spring Boot 3.x REST API, IAM, Quota, and Payment engine
+    ├── pom.xml
+    └── src/main/
+        ├── resources/
+        │   ├── application.yml
+        │   └── db/migration/
+        │       └── V1__init_schema.sql # Flyway-managed PostgreSQL DDL (auto-applied on startup)
+        └── java/com/ielts/speaking/
+            ├── SpeakingGraderApplication.java
+            ├── config/
+            │   └── S3Config.java
+            ├── controller/
+            │   ├── AdminController.java
+            │   ├── AuthController.java
+            │   ├── InternalCallbackController.java
+            │   ├── PaymentController.java
+            │   ├── PaymentWebhookController.java
+            │   └── SpeakingController.java
+            ├── dto/
+            │   └── GoogleAuthRequest.java
+            ├── entity/
+            │   ├── DailyUsageQuota.java
+            │   ├── PaymentOrder.java
+            │   ├── SpeakingSubmission.java
+            │   └── User.java
+            ├── repository/
+            │   ├── PaymentOrderRepository.java
+            │   ├── QuotaRepository.java
+            │   ├── SpeakingSubmissionRepository.java
+            │   └── UserRepository.java
+            ├── security/
+            │   ├── JwtAuthenticationFilter.java
+            │   ├── JwtService.java
+            │   ├── PayOsSignatureVerifier.java
+            │   └── SecurityConfig.java
+            └── service/
+                ├── AudioDurationService.java
+                ├── GoogleAuthService.java
+                ├── InternalCallbackService.java
+                ├── PaymentService.java
+                └── SpeakingSubmissionService.java
+```
+
+---
+
+## 2. Critical System Invariants (DO NOT BREAK)
+
+1. **DeepSeek Context Caching Invariant (`ai-worker/deepseek_grader.py`):**
+   - `SYSTEM_PROMPT` MUST remain 100% static across all requests. Never interpolate timestamps, user IDs, questions, or dynamic variables into `SYSTEM_PROMPT`. Dynamic data belongs exclusively in the `user` message JSON payload so DeepSeek's prefix cache hits consistently.
+2. **Idempotent Quota & Payment Transitions (`QuotaRepository.java`, `PaymentOrderRepository.java`, `SpeakingSubmissionRepository.java`):**
+   - All quota deductions, failure refunds, and payment order state transitions (`PENDING` -> `PAID`) rely on native PostgreSQL atomic `UPDATE` queries with `WHERE` guards. Never replace these with read-modify-write ORM patterns, as concurrent requests or webhook retries will cause race conditions.
+3. **Timezone Alignment (`Asia/Ho_Chi_Minh`):**
+   - Daily free quota resets are anchored to `ZoneId.of("Asia/Ho_Chi_Minh")`. Do not switch quota date calculations to `UTC` or `ZoneId.systemDefault()`.
+4. **Server-Side Audio Duration Validation (`AudioDurationService.java`):**
+   - Audio duration MUST be verified server-side via `ffprobe` (`65s` max for Free, `185s` max for Pro) before uploading to S3 or pushing to Redis. Never trust client-provided duration metadata.
+5. **JWT Cookie Path & Rotation (`AuthController.java`, `JwtService.java`):**
+   - Access tokens (`15m`) are sent via `Authorization: Bearer <token>`. Refresh tokens (`14d`) are stored in an `HttpOnly` cookie scoped to `/api/v1/auth` and tracked by `jti` in Redis (`refresh_jti:{jti}`) for single-use rotation.
+6. **Language Convention:**
+   - All source code, comments, exception messages, log lines, and `.md` documentation MUST be written strictly in **English**. The only exception is the instruction inside `SYSTEM_PROMPT` telling DeepSeek to output user-facing IELTS feedback explanations in Vietnamese.
+
+---
+
+## 3. Inter-Service Contracts
+
+### Redis Queue Message (`speaking_jobs_queue`)
+Pushed by `SpeakingSubmissionService` (`LPUSH`) and consumed by `worker.py` (`BRPOP`):
+```json
+{
+  "job_id": "uuid-string",
+  "user_id": "uuid-string",
+  "ielts_part": "Part 1 | Part 2 | Part 3",
+  "question": "string",
+  "s3_key": "submissions/{userId}/{jobId}.mp3",
+  "created_at": 1798475160
+}
+```
+
+### Worker Internal Callback (`POST /api/v1/internal/submissions/{jobId}/callback`)
+Authenticated via `X-Internal-Api-Key` header matching `app.internal.api-key`:
+```json
+{
+  "status": "COMPLETED | FAILED",
+  "overall_band": 6.5,
+  "result": { ... },
+  "error": "optional error message when status is FAILED"
+}
+```
+
+---
+
+## 4. Common Agent Tasks & Entry Points
+
+- **Adding a new subscription package:** Update `PACKAGE_PRICES` and `applyPackageBenefits()` in `PaymentService.java`.
+- **Adjusting IELTS grading rubric or JSON output fields:** Edit `SYSTEM_PROMPT` in `ai-worker/deepseek_grader.py` (keep it static) and verify `round_ielts_overall()` post-processing remains intact.
+- **Changing audio scoring thresholds:** Edit `score < 65.0` and `top_mispronounced[:15]` in `ai-worker/audio_pipeline.py`.
+- **Adding new protected REST endpoints:** Place user endpoints under `/api/v1/**` (authenticated automatically via `JwtAuthenticationFilter` with `@AuthenticationPrincipal UUID userId`) and admin endpoints under `/api/v1/admin/**` (protected by `hasRole("ADMIN")`).

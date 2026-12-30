@@ -1,0 +1,54 @@
+package com.ielts.speaking.controller;
+
+import com.ielts.speaking.repository.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Duration;
+import java.util.Map;
+import java.util.UUID;
+
+@Tag(name = "Admin", description = "Administrative user management (requires ROLE_ADMIN)")
+@RestController
+@RequestMapping("/api/v1/admin")
+public class AdminController {
+
+    private static final String BAN_KEY_PREFIX = "banned_user:";
+
+    private final UserRepository userRepository;
+    private final StringRedisTemplate redisTemplate;
+
+    public AdminController(UserRepository userRepository, StringRedisTemplate redisTemplate) {
+        this.userRepository = userRepository;
+        this.redisTemplate = redisTemplate;
+    }
+
+    @Operation(summary = "Ban a user",
+            description = "Sets users.is_banned = true and writes a Redis ban key for instant revocation.")
+    @PostMapping("/users/{userId}/ban")
+    public ResponseEntity<Map<String, Object>> banUser(@PathVariable UUID userId) {
+        if (userRepository.findById(userId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found.");
+        }
+        userRepository.setBanned(userId, true);
+        redisTemplate.opsForValue().set(BAN_KEY_PREFIX + userId, "1", Duration.ofDays(30));
+        return ResponseEntity.ok(Map.of("user_id", userId.toString(), "banned", true));
+    }
+
+    @Operation(summary = "Unban a user",
+            description = "Clears users.is_banned and removes the Redis ban key.")
+    @PostMapping("/users/{userId}/unban")
+    public ResponseEntity<Map<String, Object>> unbanUser(@PathVariable UUID userId) {
+        if (userRepository.findById(userId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found.");
+        }
+        userRepository.setBanned(userId, false);
+        redisTemplate.delete(BAN_KEY_PREFIX + userId);
+        return ResponseEntity.ok(Map.of("user_id", userId.toString(), "banned", false));
+    }
+}

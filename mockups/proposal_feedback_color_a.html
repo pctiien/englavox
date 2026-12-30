@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>IELTS Speaking AI — Đề xuất: rich text từ vựng/IPA + micro stock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --primary:#16A34A; --primary-deep:#128A3E; --ink:#14231A; --muted:#66776D;
+    --bg:#F5FAF6; --card:#fff; --border:#E3EEE6;
+    --green-soft:#E9F7EE; --amber:#EAB308; --amber-deep:#B58105; --amber-soft:#FEF7DD;
+    --red:#DC2626;
+    --gram-bg:#7C3AED29; --gram-ink:#6D28D9; --vocab-bg:#3B82F629; --vocab-ink:#2563EB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#fff;background:var(--primary);padding:4px 10px;border-radius:999px}
+  h1{font-size:20px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px}
+  .panel{max-width:640px;margin:0 auto}
+  .overall{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+  .overall .lbl{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);width:100%}
+  .overall .big{font-size:34px;font-weight:800;color:#B58105;line-height:1}
+  .overall small{color:var(--muted);font-size:12px;font-weight:600}
+  .crit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .crit button{border:1px solid var(--border);background:#fff;border-radius:10px;padding:8px 6px;font:inherit;
+    font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted)}
+  .crit button.on{background:var(--green-soft);color:var(--primary-deep);border-color:var(--primary)}
+  .crit .dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
+  .tabs{display:flex;gap:20px;border-bottom:1px solid var(--border);margin-bottom:14px}
+  .tabs button{border:0;background:none;padding:10px 2px;font:inherit;font-weight:700;font-size:14px;color:var(--muted);
+    cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--primary)}
+  .sumbox{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:10px;
+    padding:8px 10px;margin-bottom:10px;font-size:14px;font-weight:700}
+  .sumbox small{color:var(--muted);font-weight:600}
+  .para{font-size:16px;line-height:1.62;color:var(--ink);margin:0 0 12px}
+  /* rich text: vocabulary / IPA highlight in feedback & fix cards */
+  .rt-ipa{font-weight:700;font-style:normal;color:var(--primary-deep);font-family:"Georgia","Times New Roman",serif}
+  .rt-word{font-weight:700;color:var(--ink)}
+  .rt-vocab{font-weight:700;font-style:italic;color:var(--vocab-ink)}
+  .rt-gram{font-weight:700;color:var(--gram-ink)}
+  .h4{font-size:16px;font-weight:800;color:var(--ink);margin:14px 0 8px}
+  /* pronunciation cards */
+  .pcard{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .tag{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
+  .tag.p{background:#FDECEC;color:var(--red)}
+  .tag.v{background:var(--vocab-bg);color:var(--vocab-ink)}
+  .tag.g{background:var(--gram-bg);color:var(--gram-ink)}
+  .pword{font-size:16px;font-weight:800;color:var(--ink)}
+  .pipa{font-weight:700;font-style:italic;color:var(--primary-deep);font-family:"Georgia","Times New Roman",serif;font-size:15px}
+  .mic-btn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+    border-radius:999px;border:1px solid #CFE8D8;background:var(--green-soft);color:var(--primary-deep);cursor:pointer;flex:0 0 auto}
+  .mic-btn:hover{background:#D6F0E0}
+  .mic-btn svg{width:15px;height:15px}
+  .pissue{font-size:14px;line-height:1.55;color:var(--ink)}
+  .pissue .ipa{font-weight:700;color:var(--primary-deep);font-family:"Georgia","Times New Roman",serif}
+  /* vocab card */
+  .vcard{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .vline{font-size:15px;margin-bottom:4px}
+  .strike{text-decoration:line-through;color:var(--red);font-weight:600}
+  .arrow{color:var(--muted);margin:0 4px}
+  .sug{font-weight:700;color:var(--primary-deep)}
+  .vexp{font-size:14px;line-height:1.55;color:var(--ink)}
+  .vexp em{font-style:italic;color:var(--vocab-ink)}
+  .vexp strong{color:var(--primary-deep)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .coltitle{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 8px}
+
+  /* ---- Variant A: restrained ink + single accent ---- */
+  .rt-ipa{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;color:inherit}
+  .rt-word{font-weight:700;color:inherit}
+  .rt-vocab{font-style:italic;font-weight:600;color:inherit}
+  .rt-gram{font-weight:600;color:inherit}
+  .pissue .ipa{font-weight:600;color:inherit;font-family:Georgia,"Times New Roman",serif;font-style:italic}
+  .vexp em{font-style:italic;color:inherit;font-weight:600}
+  .vexp strong{color:inherit;font-weight:700}
+  .pipa{font-weight:700;font-style:italic;color:inherit;font-family:Georgia,"Times New Roman",serif}
+  .sug{font-weight:700;color:inherit}
+  .strike{text-decoration:line-through;color:inherit;opacity:.55}
+  .pword{font-weight:800;color:inherit}
+  .rt-ink{color:inherit}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Phương án a · chờ chọn</span>
+  <h1>Phương án A — “biên tập”: chữ đen, chỉ nghiêng/đậm</h1>
+  <p class="sub">A: bỏ màu cho chữ nội dung, chỉ dùng font (đậm/nghiêng/serif) để phân biệt. Màu chỉ còn ở tag/nút/đường kẻ trạng thái.</p>
+
+  <div class="two">
+    <!-- ============ PHẠM VI PHÁP ÂM: tab Nhận xét ============ -->
+    <div>
+      <div class="coltitle">Phát âm · tab Nhận xét</div>
+      <div class="card panel" style="max-width:none">
+        <div class="overall"><span class="lbl">OVERALL SCORE</span><span class="big">5.0</span><small>±0.5</small></div>
+        <div class="crit">
+          <button>Trôi chảy 5.0 <span class="dot"></span></button>
+          <button>Từ vựng 5.0 <span class="dot"></span></button>
+          <button>Ngữ pháp 5.0 <span class="dot"></span></button>
+          <button class="on">Phát âm 5.5 <span class="dot"></span></button>
+        </div>
+        <div class="tabs">
+          <button class="on">Nhận xét</button>
+          <button>Sửa (3)</button>
+        </div>
+        <div class="sumbox"><span>Phát âm 5.5</span><small>3 từ cần luyện</small></div>
+
+        <p class="para">
+          Điểm phát âm trung bình của bạn là <strong>78/100</strong>, ở mức khá. Tuy nhiên, một số từ quan trọng bị phát âm sai
+          rõ rệt khiến người nghe khó hiểu, đặc biệt là
+          <span class="rt-word">'think'</span> <span class="rt-ipa">/θɪŋk/</span>,
+          <span class="rt-word">'have'</span> <span class="rt-ipa">/hæv/</span> và
+          <span class="rt-word">'never'</span> <span class="rt-ipa">/nevɜr/</span>.
+          Lỗi chủ yếu nằm ở phụ âm cuối và âm <span class="rt-ipa">/θ/</span>.
+          Bạn cần luyện tập nhiều hơn để cải thiện độ rõ ràng.
+        </p>
+
+        <div class="h4">Ưu tiên luyện phát âm</div>
+
+        <div class="pcard">
+          <div class="phead">
+            <span class="tag p">Phát âm</span>
+            <span class="pword">think</span>
+            <span class="pipa">/θɪŋk/</span>
+            <button class="mic-btn" title="Luyện phát âm think" aria-label="Luyện phát âm think">
+              <!-- stock mic SVG -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+                <path d="M5 11a7 7 0 0 0 14 0"/>
+                <path d="M12 18v3.5"/>
+                <path d="M8.5 21.5h7"/>
+              </svg>
+            </button>
+          </div>
+          <div class="pissue">Bạn phát âm thành <span class="ipa">/eɪt/</span> thay vì <span class="ipa">/θɪŋk/</span>. Âm <span class="ipa">/θ/</span> (đặt lưỡi giữa hai hàm răng) bị thay bằng âm <span class="ipa">/eɪ/</span> và âm cuối <span class="ipa">/k/</span> bị mất. Hãy luyện đặt lưỡi giữa hai hàm răng và thổi hơi nhẹ để tạo âm <span class="ipa">/θ/</span>, sau đó kết thúc bằng <span class="ipa">/k/</span>.</div>
+        </div>
+
+        <div class="pcard">
+          <div class="phead">
+            <span class="tag p">Phát âm</span>
+            <span class="pword">have</span>
+            <span class="pipa">/hæv/</span>
+            <button class="mic-btn" title="Luyện phát âm have" aria-label="Luyện phát âm have">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+                <path d="M5 11a7 7 0 0 0 14 0"/>
+                <path d="M12 18v3.5"/>
+                <path d="M8.5 21.5h7"/>
+              </svg>
+            </button>
+          </div>
+          <div class="pissue">Bạn phát âm thành <span class="ipa">/æp/</span> hoặc <span class="ipa">/seɪpən/</span> thay vì <span class="ipa">/hæv/</span>. Âm <span class="ipa">/h/</span> bị mất, nguyên âm <span class="ipa">/æ/</span> bị thay bằng âm <span class="ipa">/ʌ/</span> hoặc <span class="ipa">/e/</span>, và phụ âm cuối <span class="ipa">/v/</span> bị thay bằng <span class="ipa">/p/</span> hoặc <span class="ipa">/n/</span>.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TỪ VỰNG: tab Sửa ============ -->
+    <div>
+      <div class="coltitle">Từ vựng · tab Sửa</div>
+      <div class="card panel" style="max-width:none">
+        <div class="overall"><span class="lbl">OVERALL SCORE</span><span class="big">5.0</span><small>±0.5</small></div>
+        <div class="crit">
+          <button>Trôi chảy 5.0 <span class="dot"></span></button>
+          <button class="on">Từ vựng 5.0 <span class="dot"></span></button>
+          <button>Ngữ pháp 5.0 <span class="dot"></span></button>
+          <button>Phát âm 5.5 <span class="dot"></span></button>
+        </div>
+        <div class="tabs">
+          <button>Nhận xét</button>
+          <button class="on">Sửa (4)</button>
+        </div>
+        <div class="sumbox"><span>Từ vựng — chỉ lỗi của tiêu chí này</span><small>4 lỗi</small></div>
+
+        <div class="vcard">
+          <div class="vline">
+            <span class="tag v">Từ vựng</span>
+            <span class="strike">one of my best favorites</span><span class="arrow">→</span>
+            <span class="sug">one of my favorite things</span>
+          </div>
+          <div class="vexp">Cụm <em>'best favorites'</em> bị lặp nghĩa. <strong>'One of my favorite things'</strong> là cách nói tự nhiên hơn để diễn tả điều mình thích nhất.</div>
+        </div>
+
+        <div class="vcard">
+          <div class="vline">
+            <span class="tag v">Từ vựng</span>
+            <span class="strike">by shooting</span><span class="arrow">→</span>
+            <span class="sug">by studying</span>
+          </div>
+          <div class="vexp">Từ <em>'shooting'</em> không phủ hợp ngữ cảnh. Nếu bạn muốn nói 'học', hãy dùng <em>'studying'</em> hoặc <em>'through my studies'</em>.</div>
+        </div>
+
+        <div class="vcard">
+          <div class="vline">
+            <span class="tag v">Từ vựng</span>
+            <span class="strike">learn new things that I have never heard about</span><span class="arrow">→</span>
+            <span class="sug">learn new things that I've never come across before</span>
+          </div>
+          <div class="vexp"><em>'Come across'</em> là cụm động từ tự nhiên hơn <em>'heard about'</em> khi nói về việc tiếp xúc với kiến thức mới.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="coltitle" style="margin-top:0">Ngữ pháp · tab Sửa (minh hoạ rich text)</div>
+    <div class="vcard">
+      <div class="vline">
+        <span class="tag g">Ngữ pháp</span>
+        <span class="strike">study</span><span class="arrow">→</span>
+        <span class="sug">studying</span>
+      </div>
+      <div class="vexp">Dùng <em class="rt-vocab">'studying'</em> (danh động từ) thay cho <em class="rt-vocab">'study'</em> để làm chủ ngữ. Bỏ <em class="rt-vocab">'best'</em> vì <em class="rt-vocab">'favorites'</em> đã mang nghĩa yêu thích nhất.</div>
+    </div>
+  </div>
+
+  <p class="note"><b>Ghi chú:</b> đây là biến thể màu để so sánh; nội dung, bố cục, icon micro giống hệt bản đề xuất.</p>
+</div>
+</body>
+</html>
