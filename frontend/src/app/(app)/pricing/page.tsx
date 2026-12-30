@@ -66,8 +66,12 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
   const saved = pkg.price_vnd - pkg.final_price_vnd;
   return (
     <div
-      className={`relative flex flex-col rounded-[20px] border bg-surface p-6 transition-transform duration-150 hover:-translate-y-[3px] hover:shadow-card ${
-        meta.hot || highlighted ? "border-[#BCE5CC] bg-gradient-to-b from-[#F3FBF6] to-surface shadow-[0_8px_24px_rgba(22,163,74,.10)]" : "border-line"
+      className={`relative flex flex-col rounded-[20px] border bg-surface p-6 transition-all duration-200 ${
+        highlighted
+          ? "-translate-y-1 border-[#9FD9B4] bg-gradient-to-b from-[#F3FBF6] to-surface shadow-[0_0_0_3px_rgba(22,163,74,.16),0_18px_34px_rgba(22,163,74,.18)]"
+          : meta.hot
+            ? "border-[#BCE5CC] bg-gradient-to-b from-[#F6FCF8] to-surface shadow-[0_8px_22px_rgba(22,163,74,.10)] hover:-translate-y-[2px] hover:shadow-card"
+            : "border-line hover:-translate-y-[3px] hover:shadow-card"
       }`}
     >
       {meta.ribbon && (
@@ -223,11 +227,9 @@ export default function PricingPage() {
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-3 gap-5">
-          {[...list]
-            .sort((a, b) => (a.code === period ? -1 : b.code === period ? 1 : 0))
-            .map((p) => (
-              <PlanCard key={p.code} pkg={p} busy={busy === p.code} onPay={() => void pay(p.code)} highlighted={p.code === period} />
-            ))}
+          {list.map((p) => (
+            <PlanCard key={p.code} pkg={p} busy={busy === p.code} onPay={() => void pay(p.code)} highlighted={p.code === period} />
+          ))}
         </div>
       )}
     </div>

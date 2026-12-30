@@ -8,8 +8,8 @@ package com.ielts.speaking.entity;
  */
 public enum SubscriptionPackage {
     PRO_WEEKLY(1_000L, PlanType.PRO_WEEKLY, 7),
-    PRO_MONTHLY(399_000L, PlanType.PRO_MONTHLY, 30),
-    PRO_YEARLY(499_000L, PlanType.PRO_YEARLY, 365);
+    PRO_MONTHLY(2_000L, PlanType.PRO_MONTHLY, 30),
+    PRO_YEARLY(3_000L, PlanType.PRO_YEARLY, 365);
 
     private final long priceVnd;
     private final PlanType planType;

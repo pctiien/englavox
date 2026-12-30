@@ -38,11 +38,11 @@ class PaymentServiceTest {
     @Test
     void proMonthlyFulfillmentEnqueuesPlan() {
         long orderCode = 12345680L;
-        PaymentOrder order = pendingOrder(orderCode, "PRO_MONTHLY", 399000L);
-        when(orderRepository.markPaidIfPending(eq(orderCode), any(), any(), eq(399000L))).thenReturn(1);
+        PaymentOrder order = pendingOrder(orderCode, "PRO_MONTHLY", 2000L);
+        when(orderRepository.markPaidIfPending(eq(orderCode), any(), any(), eq(2000L))).thenReturn(1);
         when(orderRepository.findByOrderCode(orderCode)).thenReturn(Optional.of(order));
 
-        assertTrue(paymentService.fulfillOrder(orderCode, 399000L, "tx-3"));
+        assertTrue(paymentService.fulfillOrder(orderCode, 2000L, "tx-3"));
         verify(planQueueService).enqueue(eq(order.getUserId()), eq(SubscriptionPackage.PRO_MONTHLY), eq(order.getId()), any());
         verify(planQueueService).refresh(eq(order.getUserId()), any());
     }
@@ -61,11 +61,11 @@ class PaymentServiceTest {
     @Test
     void duplicateCallbackDoesNotEnqueueTwice() {
         long orderCode = 12345682L;
-        PaymentOrder order = pendingOrder(orderCode, "PRO_YEARLY", 499000L);
-        when(orderRepository.markPaidIfPending(eq(orderCode), any(), any(), eq(499000L))).thenReturn(0);
+        PaymentOrder order = pendingOrder(orderCode, "PRO_YEARLY", 3000L);
+        when(orderRepository.markPaidIfPending(eq(orderCode), any(), any(), eq(3000L))).thenReturn(0);
         when(orderRepository.findByOrderCode(orderCode)).thenReturn(Optional.of(order));
 
-        assertFalse(paymentService.fulfillOrder(orderCode, 499000L, "tx-5"));
+        assertFalse(paymentService.fulfillOrder(orderCode, 3000L, "tx-5"));
         verify(planQueueService, never()).enqueue(any(), any(), any(), any());
     }
 
@@ -77,9 +77,9 @@ class PaymentServiceTest {
         assertEquals("PRO_WEEKLY", packages.get(0).code());
         assertEquals(1000L, packages.get(0).price_vnd());
         assertEquals("PRO_MONTHLY", packages.get(1).code());
-        assertEquals(399000L, packages.get(1).price_vnd());
+        assertEquals(2000L, packages.get(1).price_vnd());
         assertEquals("PRO_YEARLY", packages.get(2).code());
-        assertEquals(499000L, packages.get(2).price_vnd());
+        assertEquals(3000L, packages.get(2).price_vnd());
     }
 
     private static PaymentOrder pendingOrder(long orderCode, String packageCode, long amount) {
