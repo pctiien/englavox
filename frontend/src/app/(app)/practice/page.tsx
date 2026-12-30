@@ -15,6 +15,7 @@ import { Recorder } from "@/components/Recorder";
 import { ResultPanel } from "@/components/ResultPanel";
 import { GradingWait } from "@/components/GradingWait";
 import { CheckIcon, PlayIcon } from "@/components/Icons";
+import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/components/EnglaVoxMascot";
 
 /** History row extended with lazily loaded details used by the UI. */
 type HItem = HistoryItem & {
@@ -24,6 +25,16 @@ type HItem = HistoryItem & {
 
 const PARTS = ["Part 1", "Part 2", "Part 3"] as const;
 type PartName = (typeof PARTS)[number];
+
+type RecorderVisualState = "idle" | "recording" | "preview" | "uploading";
+
+const PRACTICE_MASCOT_COPY: Partial<Record<EnglaVoxMascotState, { title: string; hint: string }>> = {
+  listening: { title: "Đang nghe bạn nói…", hint: "Nhấn micro để dừng khi nói xong" },
+  analyzing: { title: "Đang phân tích câu trả lời…", hint: "AI đang nghe lại và chấm điểm" },
+  determined: { title: "Thử lại nào!", hint: "Mỗi lần nói lại sẽ tốt hơn" },
+  audio_error: { title: "Chưa nghe được bạn", hint: "Kiểm tra quyền micro hoặc kết nối rồi thử lại" },
+  sneaky: { title: "Sẵn sàng khi bạn sẵn sàng", hint: "Nhấn micro để bắt đầu" },
+};
 
 function speak(text: string) {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
@@ -528,6 +539,17 @@ export default function PracticePage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [recorderState, setRecorderState] = useState<RecorderVisualState>("idle");
+  const [micError, setMicError] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
+
+  const handleRecorderState = useCallback((state: RecorderVisualState) => {
+    setRecorderState(state);
+    if (state === "recording") setRetrying(false);
+  }, []);
+  const handleRecorderAudioError = useCallback((message: string | null) => {
+    setMicError(message);
+  }, []);
 
   // Enriched history rows: attempt count per question (client-side grouping).
   const historyItems: HItem[] = useMemo(() => {
@@ -701,6 +723,18 @@ export default function PracticePage() {
 
   const busy = submitting || (status != null && status !== "COMPLETED" && status !== "FAILED");
 
+  const practiceMascotState: EnglaVoxMascotState =
+    micError || (error && /micro|gửi bài thất bại|mạng|network|audio/i.test(error))
+      ? "audio_error"
+      : busy || recorderState === "uploading"
+        ? "analyzing"
+        : recorderState === "recording"
+          ? "listening"
+          : retrying
+            ? "determined"
+            : "sneaky";
+  const practiceMascotCopy = PRACTICE_MASCOT_COPY[practiceMascotState] ?? PRACTICE_MASCOT_COPY.sneaky!;
+
   const resultContext = {
     part,
     question: question || current?.question,
@@ -801,6 +835,7 @@ export default function PracticePage() {
             resetResult();
             setShowForecast(false);
             setForecastPickedNew(false);
+            setRetrying(true);
           }}
           onOpenForecast={() => setShowForecast(true)}
           showForecast={showForecast}
@@ -851,7 +886,9 @@ export default function PracticePage() {
       <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(380px,1fr)] gap-6">
         <div className="space-y-5">
           {/* Question header */}
-          <Card className="p-5 lg:p-6">
+          <Card className="relative p-5 lg:p-6">
+            <div className="flex gap-4">
+              <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5 mb-2">
               <span className="rounded-full bg-brand-soft text-brand-deep text-xs font-bold px-3 py-1">
                 {part}
@@ -894,6 +931,18 @@ export default function PracticePage() {
                 </div>
               </div>
             ) : null}
+              </div>
+              <div className="hidden w-[148px] shrink-0 flex-col items-center justify-center rounded-xl border border-[#A7F3D0] bg-gradient-to-b from-brand-soft to-surface px-2 py-3 text-center sm:flex">
+                <EnglaVoxMascot
+                  key={practiceMascotState}
+                  state={practiceMascotState}
+                  size={110}
+                  motion={practiceMascotState === "sneaky" || practiceMascotState === "listening" ? "float" : "pop"}
+                />
+                <div className="mt-1 text-[12px] font-extrabold leading-snug text-ink">{practiceMascotCopy.title}</div>
+                <div className="mt-1 text-[10.5px] leading-relaxed text-muted">{practiceMascotCopy.hint}</div>
+              </div>
+            </div>
           </Card>
 
           <Recorder
@@ -902,6 +951,8 @@ export default function PracticePage() {
             onComplete={onComplete}
             disabled={busy}
             onReset={resetResult}
+            onStateChange={handleRecorderState}
+            onAudioError={handleRecorderAudioError}
           />
 
           {busy && status && <GradingWait status={status} />}

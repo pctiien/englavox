@@ -149,7 +149,7 @@ export function NotesEmptyIllustration({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
-      <EnglaVoxMascot state="skeptical" size={132} motion="float" />
+      <EnglaVoxMascot state="sneaky" size={132} motion="float" />
       <h4 className="text-[16px] font-normal text-muted">{title}</h4>
       {action}
     </div>

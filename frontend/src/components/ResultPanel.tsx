@@ -12,6 +12,7 @@ import type {
 import { ListIcon, MicIcon, PauseIcon, PlayIcon } from "./Icons";
 import { PronunciationModal } from "./PronunciationModal";
 import { SavePhrasePopover } from "./SavePhrasePopover";
+import { EnglaVoxMascot, type EnglaVoxMascotState } from "./EnglaVoxMascot";
 import { loadVocabWithMigration, saveEntries, loadEntries, saveNotebooks, loadNotebooks, type VocabEntry, type VocabNotebook } from "@/lib/vocab";
 import { getSubmissionAudio } from "@/lib/api";
 
@@ -1221,6 +1222,12 @@ export function ResultPanel(
   const scores = grading.scores;
   const sample = grading.sample_answer;
   const corrected = grading.corrected_answer;
+  const resultMascotState: EnglaVoxMascotState =
+    (metrics?.average_pronunciation_score ?? 0) >= 85 || (scores?.overall ?? 0) >= 7.5
+      ? "victory"
+      : (scores?.overall ?? 0) >= 6
+        ? "determined"
+        : "grumpy";
 
   const [criterion, setCriterion] = useState<CriterionKey>("fluency_coherence");
   const [panelTab, setPanelTab] = useState<PanelTab>("feedback");
@@ -1492,15 +1499,25 @@ export function ResultPanel(
                 <div className="mt-1 text-[12px] text-muted">{context.createdAt}</div>
               )}
             </div>
-            {onRetry && (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="shrink-0 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-deep"
-              >
-                Nói lại
-              </button>
-            )}
+            <div className="flex shrink-0 items-center gap-2">
+              <EnglaVoxMascot
+                key={resultMascotState}
+                state={resultMascotState}
+                size={84}
+                motion="pop"
+                decorative={false}
+                className="hidden sm:block"
+              />
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="shrink-0 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-deep"
+                >
+                  Nói lại
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 lg:px-5">

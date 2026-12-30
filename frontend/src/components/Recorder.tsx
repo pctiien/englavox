@@ -12,6 +12,10 @@ interface RecorderProps {
   onComplete: (blob: Blob, filename: string) => void;
   onReset?: () => void;
   disabled?: boolean;
+  /** Notifies the parent when the recorder moves between idle/recording/preview/uploading. */
+  onStateChange?: (state: RecorderState) => void;
+  /** Extra signal for mic permission errors (the local error message still renders here). */
+  onAudioError?: (message: string | null) => void;
 }
 
 const IDLE_BARS = 64;
@@ -30,6 +34,8 @@ export function Recorder({
   onComplete,
   onReset,
   disabled = false,
+  onStateChange,
+  onAudioError,
 }: RecorderProps) {
   const [state, setState] = useState<RecorderState>("idle");
   const [elapsed, setElapsed] = useState(0);
@@ -60,8 +66,13 @@ export function Recorder({
 
   useEffect(() => () => cleanup(), [cleanup]);
 
+  useEffect(() => {
+    onStateChange?.(state);
+  }, [state, onStateChange]);
+
   const startRecording = useCallback(async () => {
     setError(null);
+    onAudioError?.(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -126,10 +137,12 @@ export function Recorder({
         setElapsed((Date.now() - startedAtRef.current) / 1000);
       }, 250);
     } catch {
-      setError("Không thể truy cập micro. Vui lòng cấp quyền micro và thử lại.");
+      const message = "Không thể truy cập micro. Vui lòng cấp quyền micro và thử lại.";
+      setError(message);
+      onAudioError?.(message);
       cleanup();
     }
-  }, [maxSeconds, onComplete, cleanup, handsFree]);
+  }, [maxSeconds, onComplete, cleanup, handsFree, onAudioError]);
 
   const stopRecording = useCallback(() => {
     autoStopRef.current = false;
@@ -149,8 +162,9 @@ export function Recorder({
     setElapsed(0);
     setLevel(0);
     setState("idle");
+    onAudioError?.(null);
     onReset?.();
-  }, [previewUrl, onReset]);
+  }, [previewUrl, onReset, onAudioError]);
 
   const remaining = Math.max(0, maxSeconds - elapsed);
   const mm = Math.floor(elapsed / 60);

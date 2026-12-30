@@ -15,6 +15,7 @@ import {
   type PhonemeScore,
   type PronunciationCheckResult,
 } from "@/lib/api";
+import { EnglaVoxMascot } from "./EnglaVoxMascot";
 
 interface PronunciationModalProps {
   word: string;
@@ -332,6 +333,14 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
           >
             <CloseIcon size={18} />
           </button>
+        </div>
+
+        <div className="mb-3 flex items-center gap-2.5 rounded-xl border border-[#A7F3D0] bg-gradient-to-r from-brand-soft to-surface px-3 py-2">
+          <EnglaVoxMascot state="coaching" size={64} motion="float" />
+          <div>
+            <b className="block text-[12.5px] font-extrabold text-ink">Coaching phát âm</b>
+            <span className="text-[11.5px] text-muted">Nghe mẫu, nhấn đúng trọng âm rồi thử lại.</span>
+          </div>
         </div>
 
         {statusScore != null && !result && (

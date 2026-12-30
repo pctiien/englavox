@@ -125,6 +125,59 @@ body {
   animation: evxMascotRunBob 0.42s ease-in-out infinite;
 }
 
+/* Run track used only in empty states (one trailing ghost, never in forms). */
+@keyframes evxRunAcross {
+  0% {
+    left: 6px;
+  }
+  100% {
+    left: calc(100% - var(--evx-run-size) - 6px);
+  }
+}
+@keyframes evxRunFace {
+  0%,
+  49.9% {
+    transform: scaleX(1);
+  }
+  50%,
+  100% {
+    transform: scaleX(-1);
+  }
+}
+.evx-run-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px dashed rgb(var(--line));
+  border-radius: 12px;
+  background: repeating-linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0 22px, transparent 22px 44px);
+}
+.evx-run-track::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  border-top: 2px dashed rgb(var(--line));
+}
+.evx-runner {
+  position: absolute;
+  bottom: 4px;
+  left: 6px;
+  z-index: 2;
+  animation: evxRunAcross 5.5s ease-in-out infinite alternate, evxRunFace 11s linear infinite;
+}
+.evx-run-ghost {
+  position: absolute;
+  bottom: 8px;
+  left: 6px;
+  z-index: 1;
+  margin-left: -16px;
+  opacity: 0.16;
+  animation: evxRunAcross 5.5s ease-in-out infinite alternate;
+}
+
 /* shimmer skeleton */
 .skeleton {
   background: linear-gradient(90deg, rgb(var(--surface-3)) 25%, rgb(var(--surface-2)) 37%, rgb(var(--surface-3)) 63%);

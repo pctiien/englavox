@@ -141,3 +141,32 @@ export function EnglaVoxMascot({
     />
   );
 }
+
+/**
+ * Empty-state runner: one mascot crossing a track with a single trailing ghost.
+ * Only use in genuinely empty areas (never while recording, calling AI, or over
+ * a primary CTA). Decorative by design and reduced-motion friendly (global CSS).
+ */
+export function EnglaVoxMascotRun({
+  state = "impatient",
+  height = 96,
+  className = "",
+}: {
+  state?: EnglaVoxMascotState;
+  height?: number;
+  className?: string;
+}) {
+  const size = Math.max(56, Math.round(height * 0.72));
+  const ghostSize = Math.round(size * 0.82);
+  const style = { height, "--evx-run-size": `${size}px` } as CSSProperties;
+  return (
+    <span className={`evx-run-track ${className}`} style={style} aria-hidden="true">
+      <span className="evx-run-ghost">
+        <EnglaVoxMascot state={state} size={ghostSize} />
+      </span>
+      <span className="evx-runner">
+        <EnglaVoxMascot state={state} size={size} motion="run" />
+      </span>
+    </span>
+  );
+}
