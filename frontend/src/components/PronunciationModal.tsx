@@ -64,6 +64,7 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
   const [recording, setRecording] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fetchedIpa, setFetchedIpa] = useState<string>("");
+  const [ipaLoading, setIpaLoading] = useState(false);
   const ipaText = (ipa || fetchedIpa).trim();
   const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
   const [recordingBlob, setRecordingBlob] = useState<Blob | null>(null);
@@ -114,12 +115,18 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
   // fetch it from the worker g2p endpoint.
   useEffect(() => {
     let cancelled = false;
+    setFetchedIpa("");
+    setIpaLoading(false);
     if (ipa && ipa.trim()) return;
+    setIpaLoading(true);
     getIpaForText(word)
       .then((res) => {
         if (!cancelled && res?.ipa) setFetchedIpa(res.ipa);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setIpaLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -310,6 +317,9 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
             <div className="mt-1.5 break-words font-serif text-[13px] font-bold leading-snug text-brand-deep/85">
               {ipaText}
             </div>
+          )}
+          {!ipaText && ipaLoading && (
+            <div className="mt-1.5 text-[12px] text-brand-deep/60">Đang lấy phiên âm…</div>
           )}
         </div>
 

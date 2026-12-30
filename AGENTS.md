@@ -117,3 +117,17 @@ Authenticated via `X-Internal-Api-Key` header matching `app.internal.api-key`:
 - **Adjusting IELTS grading rubric or JSON output fields:** Edit `SYSTEM_PROMPT` in `ai-worker/deepseek_grader.py` (keep it static) and verify `round_ielts_overall()` post-processing remains intact.
 - **Changing audio scoring thresholds:** Edit `score < 65.0` and `top_mispronounced[:15]` in `ai-worker/audio_pipeline.py`.
 - **Adding new protected REST endpoints:** Place user endpoints under `/api/v1/**` (authenticated automatically via `JwtAuthenticationFilter` with `@AuthenticationPrincipal UUID userId`) and admin endpoints under `/api/v1/admin/**` (protected by `hasRole("ADMIN")`).
+
+
+---
+
+## 5. Git Workflow Preference (Owner Instruction — 2026-12-30)
+
+- **Small fixes / updates / chores (bug fixes, wording tweaks, small UI changes, docs, log entries):**
+  the agent may open a feature branch, push it, open a Pull Request to `main`, and **merge it into
+  `main` without waiting for the owner**. Report the result briefly afterwards (what merged, PR/commit).
+- **New features or important changes (new module/endpoint/schema/payment/AI grading contract, UX
+  redesigns, dependency upgrades):** still open a branch + PR first and **wait for the owner to
+  review/approve** before merging.
+- Always: never commit directly on `main`; merge through a PR; keep `.env` and secrets out of git.
+- If unsure whether a change is "small" or "important", treat it as important and ask the owner.

@@ -20,14 +20,24 @@ _ARPABET_TO_IPA = {
 
 
 def phones_to_ipa(phones: list[str]) -> str:
-    """Convert an ARPAbet phone list (with stress digits) into a /IPA/ string."""
+    """Convert an ARPAbet phone list (with stress digits) into a /IPA/ string.
+
+    ``g2p_en`` returns space tokens between words; render those as word
+    boundaries so a phrase stays readable ("/aɪ faɪnd ɪt/") instead of one
+    joined string.
+    """
     out = []
     for ph in phones:
+        if not ph or not ph.strip():
+            if out and out[-1] != " ":
+                out.append(" ")
+            continue
         base = re.sub(r"\d+", "", ph)
         sym = _ARPABET_TO_IPA.get(base)
         if sym:
             out.append(sym)
-    return "/" + "".join(out) + "/" if out else ""
+    body = "".join(out).strip()
+    return "/" + body + "/" if body else ""
 
 
 def _phonemes_to_ipa_list(phones: list[str]) -> list[str]:
