@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -29,9 +29,9 @@ type PartName = (typeof PARTS)[number];
 type RecorderVisualState = "idle" | "recording" | "preview" | "uploading";
 
 const PRACTICE_MASCOT_COPY: Partial<Record<EnglaVoxMascotState, { title: string; hint: string }>> = {
-  listening: { title: "Đang nghe bạn nói…", hint: "Nhấn micro để dừng khi nói xong" },
+  listening: { title: "Listening · mic đang bật", hint: "Nhấn micro để dừng khi nói xong" },
   analyzing: { title: "Đang phân tích câu trả lời…", hint: "AI đang nghe lại và chấm điểm" },
-  determined: { title: "Thử lại nào!", hint: "Mỗi lần nói lại sẽ tốt hơn" },
+  determined: { title: "Có lỗi khi chấm bài", hint: "Thử lại — lượt chấm đã được hoàn" },
   audio_error: { title: "Chưa nghe được bạn", hint: "Kiểm tra quyền micro hoặc kết nối rồi thử lại" },
   sneaky: { title: "Sẵn sàng khi bạn sẵn sàng", hint: "Nhấn micro để bắt đầu" },
 };
@@ -97,6 +97,10 @@ function QuestionBank({
   doneQuestions,
   onTogglePin,
   backButton,
+  locked = false,
+  lockMessage,
+  onCollapse,
+  collapseButtonRef,
 }: {
   part: PartName;
   selectedId: string | null;
@@ -106,6 +110,12 @@ function QuestionBank({
   onTogglePin: (key: string) => void;
   /** Optional back button rendered inside the panel header (used in result view). */
   backButton?: ReactNode;
+  /** While recording/reviewing/grading the learner may browse but not change the question. */
+  locked?: boolean;
+  lockMessage?: string;
+  /** Practice view only: turns the panel header into the "collapse" control. */
+  onCollapse?: () => void;
+  collapseButtonRef?: Ref<HTMLButtonElement>;
 }) {
   const list = questionsByPart(part);
   const [activeTopic, setActiveTopic] = useState<string | null>(null);
@@ -114,6 +124,49 @@ function QuestionBank({
   const groups =
     part === "Part 1" ? PART1_TOPICS : part === "Part 3" ? PART3_TOPICS : null;
 
+  const headerInner = (meta: string) => (
+    <>
+      {backButton}
+      {onCollapse ? (
+        <button
+          ref={collapseButtonRef}
+          type="button"
+          onClick={onCollapse}
+          aria-label="Thu gọn Luyện Forecast"
+          aria-expanded="true"
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+        >
+          <span className="truncate text-base font-extrabold">Luyện Forecast · {part}</span>
+          <span className="ml-auto shrink-0 text-xs text-muted">{meta}</span>
+          <span
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-line bg-surface-2 text-muted"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </span>
+        </button>
+      ) : (
+        <>
+          <h3 className="text-base font-extrabold">Luyện Forecast · {part}</h3>
+          <span className="ml-auto text-xs text-muted">{meta}</span>
+        </>
+      )}
+    </>
+  );
+
+  const lockBanner =
+    locked && lockMessage ? (
+      <div className="flex items-start gap-2 border-b border-amber/30 bg-amber-soft px-5 py-2.5 text-[12px] font-semibold leading-relaxed text-amber-deep">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="9" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+        <span>{lockMessage}</span>
+      </div>
+    ) : null;
+
   if (groups) {
     const ordered = orderTopics(groups, part, pinned);
     const topic = ordered.find((x) => x.topic === activeTopic) ?? ordered[0];
@@ -121,13 +174,10 @@ function QuestionBank({
     return (
       <Card className="p-0 overflow-hidden">
         <div className="flex items-center gap-2.5 px-5 py-4 border-b border-line">
-          {backButton}
-          <h3 className="text-base font-extrabold">Luyện Forecast · {part}</h3>
-          <span className="ml-auto text-xs text-muted">
-            {list.length} câu · {groups.length} chủ đề
-          </span>
+          {headerInner(`${list.length} câu · ${groups.length} chủ đề`)}
         </div>
-        <div className="grid grid-cols-[168px_1fr]">
+        {lockBanner}
+        <div className={`grid grid-cols-[168px_1fr] ${locked ? "opacity-50" : ""}`}>
           <div className="max-h-[560px] overflow-y-auto border-r border-line p-2 space-y-1">
             {ordered.map((tp) => {
               const key = topicKey(part, tp.topic);
@@ -144,6 +194,7 @@ function QuestionBank({
                   <button
                     type="button"
                     onClick={() => setActiveTopic(tp.topic)}
+                    disabled={locked}
                     className={`flex-1 min-w-0 text-left px-3 py-2 text-sm font-bold ${
                       active ? "text-brand-deep" : "text-ink"
                     }`}
@@ -173,6 +224,7 @@ function QuestionBank({
                   <button
                     type="button"
                     onClick={() => onTogglePin(key)}
+                    disabled={locked}
                     title={isPinned ? "Bỏ ghim" : "Ghim lên đầu"}
                     aria-label={isPinned ? "Bỏ ghim" : "Ghim lên đầu"}
                     aria-pressed={isPinned}
@@ -201,6 +253,7 @@ function QuestionBank({
                   key={q.id}
                   type="button"
                   onClick={() => onSelect(q)}
+                  disabled={locked}
                   className={`w-full text-left rounded-xl px-3 py-2.5 text-[15px] transition-colors flex items-start gap-2 ${
                     selectedId === q.id
                       ? "bg-brand-soft text-brand-deep font-bold"
@@ -229,11 +282,10 @@ function QuestionBank({
   return (
     <Card className="p-5">
       <div className="flex items-center gap-2.5 mb-3">
-        {backButton}
-        <h3 className="text-base font-extrabold">Luyện Forecast · {part}</h3>
-        <span className="ml-auto text-xs text-muted">{list.length} cue card</span>
+        {headerInner(`${list.length} cue card`)}
       </div>
-      <div className="max-h-[560px] overflow-y-auto space-y-1.5 pr-1">
+      {lockBanner}
+      <div className={`max-h-[560px] overflow-y-auto space-y-1.5 pr-1 ${locked ? "opacity-50" : ""}`}>
         {ordered.map((q) => {
           const key = topicKey(part, q.topic);
           const isPinned = pinned.has(key);
@@ -248,6 +300,7 @@ function QuestionBank({
               <button
                 type="button"
                 onClick={() => onSelect(q)}
+                disabled={locked}
                 className="flex-1 min-w-0 text-left"
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-muted tracking-wide mb-0.5">
@@ -265,6 +318,7 @@ function QuestionBank({
               <button
                 type="button"
                 onClick={() => onTogglePin(key)}
+                disabled={locked}
                 title={isPinned ? "Bỏ ghim" : "Ghim lên đầu"}
                 aria-label={isPinned ? "Bỏ ghim" : "Ghim lên đầu"}
                 aria-pressed={isPinned}
@@ -541,14 +595,20 @@ export default function PracticePage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [recorderState, setRecorderState] = useState<RecorderVisualState>("idle");
   const [micError, setMicError] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
+  const [micErrorTick, setMicErrorTick] = useState(0);
+  // Remount the Recorder after a failed submission/grading so it returns to idle
+  // and the learner can record again (the error card stays visible).
+  const [recorderInstanceKey, setRecorderInstanceKey] = useState(0);
 
   const handleRecorderState = useCallback((state: RecorderVisualState) => {
     setRecorderState(state);
-    if (state === "recording") setRetrying(false);
+    if (state === "recording") setError(null);
   }, []);
   const handleRecorderAudioError = useCallback((message: string | null) => {
     setMicError(message);
+    // Retrying and failing again must collapse the Forecast pane every time,
+    // even though the error text is identical.
+    if (message) setMicErrorTick((n) => n + 1);
   }, []);
 
   // Enriched history rows: attempt count per question (client-side grouping).
@@ -641,6 +701,9 @@ export default function PracticePage() {
     setStatus(null);
     setResult(null);
     setError(null);
+    // The Recorder also resets itself (via its onReset callback) or remounts
+    // when a result closes, so the page-level recorder state is idle too.
+    setRecorderState("idle");
   }, [stopPolling]);
 
   // Load the most recent graded attempt of a question so selecting a
@@ -680,6 +743,77 @@ export default function PracticePage() {
   // button that leaves forecast mode becomes "Forecast" (not "Quay lại kết quả").
   const [forecastPickedNew, setForecastPickedNew] = useState(false);
 
+  // Practice view (no result yet): the right column is a two-layer stage.
+  // The Forecast stays mounted in normal flow so switching layers never changes
+  // the column height; the mascot stage covers it absolutely.
+  const [practiceRightView, setPracticeRightView] = useState<"forecast" | "mascot">("forecast");
+  const forecastPaneRef = useRef<HTMLDivElement | null>(null);
+  const mascotPaneRef = useRef<HTMLDivElement | null>(null);
+  const forecastCollapseRef = useRef<HTMLButtonElement | null>(null);
+  const forecastPillRef = useRef<HTMLButtonElement | null>(null);
+  const rightViewFocusIntent = useRef<"forecast" | "mascot" | null>(null);
+
+  // Starting a recording (or a failed mic attempt) collapses the Forecast pane.
+  // After that only an explicit Forecast/pill toggle changes the right column,
+  // so a Forecast the user re-opens while recording stays open through preview
+  // and grading.
+  useEffect(() => {
+    if (recorderState === "recording") setPracticeRightView("mascot");
+  }, [recorderState]);
+  useEffect(() => {
+    if (micErrorTick > 0) setPracticeRightView("mascot");
+  }, [micErrorTick]);
+
+  useEffect(() => {
+    const forecast = forecastPaneRef.current;
+    const mascot = mascotPaneRef.current;
+    if (forecast) {
+      (forecast as HTMLElement & { inert: boolean }).inert = practiceRightView !== "forecast";
+    }
+    if (mascot) {
+      (mascot as HTMLElement & { inert: boolean }).inert = practiceRightView !== "mascot";
+    }
+  }, [practiceRightView, result]);
+
+  useEffect(() => {
+    const intent = rightViewFocusIntent.current;
+    if (!intent) return;
+    rightViewFocusIntent.current = null;
+    const id = requestAnimationFrame(() => {
+      if (intent === "forecast") {
+        forecastCollapseRef.current?.focus({ preventScroll: true });
+      } else {
+        forecastPillRef.current?.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, [practiceRightView]);
+
+  const openPracticeForecast = useCallback(() => {
+    rightViewFocusIntent.current = "forecast";
+    setPracticeRightView("forecast");
+  }, []);
+  const collapsePracticeToMascot = useCallback(() => {
+    rightViewFocusIntent.current = "mascot";
+    setPracticeRightView("mascot");
+  }, []);
+
+  // While an answer is being recorded, reviewed or graded the Forecast can be
+  // read and scrolled, but the question/Part cannot be changed.
+  const practiceLocked =
+    !result &&
+    (recorderState !== "idle" ||
+      submitting ||
+      (status != null && status !== "COMPLETED" && status !== "FAILED"));
+  const practiceLockMessage =
+    recorderState === "recording"
+      ? "Đang ghi âm — dừng ghi âm để đổi câu hỏi."
+      : recorderState === "preview"
+        ? "Câu trả lời đang chờ gửi — bấm Ghi lại nếu muốn đổi câu hỏi."
+        : recorderState === "uploading"
+          ? "Đang chấm câu trả lời này — chờ kết quả trước khi đổi câu hỏi."
+          : undefined;
+
   const openResult = useCallback(
     async (h: HistoryItem) => {
       setHistoryLoading(true);
@@ -701,8 +835,10 @@ export default function PracticePage() {
   );
 
   const selectQuestion = (q: PracticeQuestion) => {
+    if (practiceLocked) return;
     resetResult();
     setShowForecast(false);
+    setPracticeRightView("forecast");
     setQid(q.id);
     setQuestion(q.question);
     // Selecting a forecast question that has history loads its latest result.
@@ -710,10 +846,11 @@ export default function PracticePage() {
   };
 
   const switchPart = (p: PartName) => {
-    if (p === part) return;
+    if (p === part || practiceLocked) return;
     resetResult();
     setShowForecast(false);
     setForecastPickedNew(false);
+    setPracticeRightView("forecast");
     setPart(p);
     const list = questionsByPart(p);
     const first = list[0];
@@ -723,17 +860,54 @@ export default function PracticePage() {
 
   const busy = submitting || (status != null && status !== "COMPLETED" && status !== "FAILED");
 
-  const practiceMascotState: EnglaVoxMascotState =
-    micError || (error && /micro|gửi bài thất bại|mạng|network|audio/i.test(error))
-      ? "audio_error"
-      : busy || recorderState === "uploading"
-        ? "analyzing"
-        : recorderState === "recording"
-          ? "listening"
-          : retrying
-            ? "determined"
-            : "sneaky";
-  const practiceMascotCopy = PRACTICE_MASCOT_COPY[practiceMascotState] ?? PRACTICE_MASCOT_COPY.sneaky!;
+  // A failed submit/grade leaves the Recorder in its uploading state. Remount it
+  // once so it returns to idle while the error card stays on screen; the learner
+  // can then record again ("bấm micro để ghi lại").
+  useEffect(() => {
+    if (error && recorderState === "uploading") {
+      setRecorderInstanceKey((k) => k + 1);
+    }
+  }, [error, recorderState]);
+
+  // Audio/mic failures and network failures caused while sending the answer
+  // keep the existing audio_error pose (they are "we could not receive it"
+  // states). A server-side grading failure uses `determined` instead.
+  const isAudioFailure =
+    !!micError ||
+    (!!error && /micro|audio|mạng|network|gửi bài thất bại|kết nối|fetch/i.test(error));
+  const practiceMascotState: EnglaVoxMascotState = isAudioFailure
+    ? "audio_error"
+    : busy || recorderState === "uploading"
+      ? "analyzing"
+      : recorderState === "recording"
+        ? "listening"
+        : error
+          ? "determined"
+          : "sneaky";
+
+  const practiceMascotCopy = (() => {
+    if (practiceMascotState === "audio_error") {
+      const networkLike =
+        !micError && !!error && /mạng|network|gửi bài thất bại|kết nối|fetch/i.test(error);
+      if (networkLike) {
+        return { title: "Kết nối chưa ổn", hint: "Kiểm tra mạng rồi bấm micro để thử lại." };
+      }
+      return PRACTICE_MASCOT_COPY.audio_error!;
+    }
+    if (practiceMascotState === "determined") {
+      if (error && /chấm bài thất bại/i.test(error)) {
+        return { title: "Có lỗi khi chấm bài", hint: "Thử lại — lượt chấm đã được hoàn" };
+      }
+      if (error && /hết lượt/i.test(error)) {
+        return { title: "Hết lượt chấm hôm nay", hint: "Nâng cấp Pro hoặc mua thêm lượt để tiếp tục" };
+      }
+      return { title: "Có lỗi khi gửi bài", hint: "Kiểm tra kết nối và thử lại" };
+    }
+    if (practiceMascotState === "sneaky" && recorderState === "preview") {
+      return { title: "Sẵn sàng khi bạn sẵn sàng", hint: "Nghe lại rồi bấm Gửi bài" };
+    }
+    return PRACTICE_MASCOT_COPY[practiceMascotState] ?? PRACTICE_MASCOT_COPY.sneaky!;
+  })();
 
   const resultContext = {
     part,
@@ -812,7 +986,9 @@ export default function PracticePage() {
           key={p}
           type="button"
           onClick={() => switchPart(p)}
-          className={`rounded-xl px-4 py-2 text-base font-semibold ${
+          disabled={practiceLocked}
+          title={practiceLocked ? "Dừng ghi âm để đổi Part" : undefined}
+          className={`rounded-xl px-4 py-2 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
             part === p ? "bg-brand text-white" : "bg-surface border border-line text-muted hover:text-ink"
           }`}
         >
@@ -835,7 +1011,8 @@ export default function PracticePage() {
             resetResult();
             setShowForecast(false);
             setForecastPickedNew(false);
-            setRetrying(true);
+            setPracticeRightView("forecast");
+            setMicError(null);
           }}
           onOpenForecast={() => setShowForecast(true)}
           showForecast={showForecast}
@@ -883,8 +1060,8 @@ export default function PracticePage() {
       <PageTitle title="Luyện nói" />
       {partTabs}
 
-      <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(380px,1fr)] gap-6">
-        <div className="space-y-5">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(380px,1fr)]">
+        <div className="min-w-0 space-y-5">
           {/* Question header */}
           <Card className="relative p-5 lg:p-6">
             <div className="flex gap-4">
@@ -904,13 +1081,15 @@ export default function PracticePage() {
               <input
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-lg font-semibold"
+                disabled={practiceLocked}
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-70"
                 aria-label="Câu hỏi"
               />
               <button
                 type="button"
                 onClick={() => speak(question)}
-                className="self-start rounded-xl border border-line px-4 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0"
+                disabled={practiceLocked}
+                className="self-start rounded-xl border border-line px-4 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <PlayIcon size={16} /> Nghe câu hỏi
               </button>
@@ -932,20 +1111,11 @@ export default function PracticePage() {
               </div>
             ) : null}
               </div>
-              <div className="hidden w-[148px] shrink-0 flex-col items-center justify-center rounded-xl border border-[#A7F3D0] bg-gradient-to-b from-brand-soft to-surface px-2 py-3 text-center sm:flex">
-                <EnglaVoxMascot
-                  key={practiceMascotState}
-                  state={practiceMascotState}
-                  size={110}
-                  motion={practiceMascotState === "sneaky" || practiceMascotState === "listening" ? "float" : "pop"}
-                />
-                <div className="mt-1 text-[12px] font-extrabold leading-snug text-ink">{practiceMascotCopy.title}</div>
-                <div className="mt-1 text-[10.5px] leading-relaxed text-muted">{practiceMascotCopy.hint}</div>
-              </div>
             </div>
           </Card>
 
           <Recorder
+            key={recorderInstanceKey}
             maxSeconds={maxSeconds}
             handsFree={false}
             onComplete={onComplete}
@@ -957,7 +1127,7 @@ export default function PracticePage() {
 
           {busy && status && <GradingWait status={status} />}
 
-          {!result && !busy && !error && (
+          {!result && !busy && !error && recorderState === "idle" && (
             <Card className="p-5 text-center">
               <p className="text-base text-muted">
                 Chưa có kết quả. Nhấn micro để bắt đầu ghi âm câu trả lời của bạn.
@@ -983,14 +1153,67 @@ export default function PracticePage() {
           />
         </div>
 
-        <QuestionBank
-          part={part}
-          selectedId={current?.id ?? null}
-          onSelect={selectQuestion}
-          pinned={pinned}
-          doneQuestions={doneQuestions}
-          onTogglePin={togglePin}
-        />
+        <div className="relative min-w-0 overflow-hidden rounded-card">
+          <div
+            ref={forecastPaneRef}
+            aria-hidden={practiceRightView !== "forecast"}
+            className={`relative z-0 transition-all duration-300 ease-out ${
+              practiceRightView === "forecast"
+                ? "translate-x-0 translate-y-0 opacity-100"
+                : "pointer-events-none translate-y-2 opacity-0 lg:translate-y-0 lg:translate-x-[calc(100%+14px)]"
+            }`}
+          >
+            <QuestionBank
+              part={part}
+              selectedId={current?.id ?? null}
+              onSelect={selectQuestion}
+              pinned={pinned}
+              doneQuestions={doneQuestions}
+              onTogglePin={togglePin}
+              locked={practiceLocked}
+              lockMessage={practiceLockMessage}
+              onCollapse={collapsePracticeToMascot}
+              collapseButtonRef={forecastCollapseRef}
+            />
+          </div>
+
+          <div
+            ref={mascotPaneRef}
+            aria-hidden={practiceRightView !== "mascot"}
+            className={`absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden rounded-card border border-brand/25 bg-gradient-to-b from-brand-soft/90 via-brand-soft/40 to-surface px-4 py-8 transition-all duration-300 ease-out ${
+              practiceRightView === "mascot"
+                ? "pointer-events-auto translate-x-0 translate-y-0 scale-100 opacity-100 delay-100"
+                : "pointer-events-none translate-y-2 scale-[.98] opacity-0 lg:translate-y-0 lg:translate-x-[42px]"
+            }`}
+          >
+            <button
+              ref={forecastPillRef}
+              type="button"
+              onClick={openPracticeForecast}
+              aria-label="Mở Luyện Forecast"
+              className="absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] font-bold text-ink shadow-[0_6px_14px_-10px_rgba(15,23,42,.25)] hover:bg-surface-3"
+            >
+              Luyện Forecast ›
+            </button>
+            <span
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,.2),transparent_68%)]"
+              aria-hidden="true"
+            />
+            <EnglaVoxMascot
+              state={practiceMascotState}
+              size={196}
+              motion="float"
+              className="relative z-10 max-w-[178px] lg:max-w-none"
+            />
+            <div className="relative z-10 mt-2 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-surface px-3 py-1.5 text-[12px] font-bold text-brand-deep shadow-[0_10px_22px_-16px_rgba(5,150,105,.55)]">
+              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-brand" aria-hidden="true" />
+              <span>{practiceMascotCopy.title}</span>
+            </div>
+            <p className="relative z-10 mt-2 max-w-[280px] text-center text-[12px] leading-relaxed text-muted">
+              {practiceMascotCopy.hint}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -217,8 +217,8 @@ export function Recorder({
 
         <div className="flex-1 min-w-0">
           {recording ? (
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-14 flex items-center gap-[3px] overflow-hidden" aria-hidden>
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex-1 min-w-0 h-14 flex items-center gap-[3px] overflow-hidden" aria-hidden>
                 {heights.map((h, i) => (
                   <i
                     key={i}
