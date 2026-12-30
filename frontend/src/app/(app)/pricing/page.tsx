@@ -59,28 +59,66 @@ function useCountdown(endsAt: string | null | undefined) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function PlanCard({ pkg, busy, onPay }: { pkg: PackageInfo; busy: boolean; onPay: () => void }) {
+function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: boolean; onPay: () => void; highlighted?: boolean }) {
   const meta = PLAN_META[pkg.code] ?? { icon: "PRO", iconBg: "bg-brand", iconColor: "text-white", perks: [], cta: "Nâng cấp" };
   const countdown = useCountdown(pkg.discount_ends_at);
   const hasDiscount = pkg.discount_vnd > 0;
   const saved = pkg.price_vnd - pkg.final_price_vnd;
   return (
     <div
-      className={`relative flex flex-col rounded-[20px] border bg-surface p-6 transition-transform duration-150 hover:-translate-y-[3px] hover:shadow-card ${
-        meta.hot ? "border-[#BCE5CC] bg-gradient-to-b from-[#F3FBF6] to-surface shadow-[0_8px_24px_rgba(22,163,74,.10)]" : "border-line"
+      className={`relative flex flex-col rounded-[20px] border bg-surface p-6 transition-all duration-200 ${
+        highlighted
+          ? "-translate-y-1 border-[#16A34A] bg-gradient-to-b from-[#E6F8EC] via-[#F7FDF9] to-surface"
+          : meta.hot
+            ? "border-[#BCE5CC] bg-gradient-to-b from-[#F6FCF8] to-surface shadow-[0_8px_22px_rgba(22,163,74,.10)] hover:-translate-y-[2px] hover:shadow-card"
+            : "border-line hover:-translate-y-[3px] hover:shadow-card"
       }`}
+      style={highlighted ? { animation: "planGlow 2.4s ease-in-out infinite" } : undefined}
     >
+      {highlighted && (
+        <>
+          {/* Animated sheen sweeping across the selected card (clipped to card bounds) */}
+          <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]" aria-hidden>
+            <span
+              className="absolute inset-y-0 left-0 w-1/3"
+              style={{
+                background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0))",
+                animation: "planShine 3.2s ease-in-out infinite",
+              }}
+            />
+          </span>
+          {/* Sparkles near the top-right corner */}
+          <span
+            className="pointer-events-none absolute right-5 top-4 text-[18px] leading-none text-[#22C55E]"
+            style={{ animation: "sparkle 2s ease-in-out infinite" }}
+            aria-hidden
+          >
+            ✦
+          </span>
+          <span
+            className="pointer-events-none absolute right-12 top-10 text-[12px] leading-none text-[#4ADE80]"
+            style={{ animation: "sparkle 2.6s .5s ease-in-out infinite" }}
+            aria-hidden
+          >
+            ✦
+          </span>
+          <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]" aria-hidden>
+            <span className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#22C55E]/15 blur-2xl" />
+            <span className="absolute -bottom-12 -left-10 h-36 w-36 rounded-full bg-[#22C55E]/10 blur-2xl" />
+          </span>
+        </>
+      )}
       {meta.ribbon && (
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#F59E0B] to-[#EAB308] px-3 py-1 text-[12px] font-extrabold text-white shadow-[0_6px_14px_rgba(234,179,8,.35)]">
           {meta.ribbon}
         </span>
       )}
       {meta.badge && (
-        <span className="absolute right-3.5 top-3.5 rounded-full bg-[#DCFCE7] px-2.5 py-[3px] text-[12px] font-extrabold text-[#15803D]">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#22C55E] to-[#15803D] px-3 py-1 text-[12px] font-extrabold text-white shadow-[0_6px_14px_rgba(22,163,74,.35)]">
           {meta.badge}
         </span>
       )}
-      <div className={`flex items-center gap-2.5 ${meta.badge ? "pr-16 sm:pr-0" : ""}`}>
+      <div className="flex items-center gap-2.5">
         <div
           className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-[14px] font-extrabold ${meta.iconBg} ${meta.iconColor}`}
         >
@@ -144,6 +182,7 @@ export default function PricingPage() {
   const q = account?.quota;
   const packages = useQuery({ queryKey: ["packages"], queryFn: getPackages });
   const list = useMemo(() => packages.data ?? [], [packages.data]);
+  const [period, setPeriod] = useState<"PRO_WEEKLY" | "PRO_MONTHLY" | "PRO_YEARLY">("PRO_WEEKLY");
 
   const pay = async (code: string) => {
     setBusy(code);
@@ -160,6 +199,11 @@ export default function PricingPage() {
 
   return (
     <div className="max-w-6xl">
+      <style jsx global>{`
+        @keyframes planGlow { 0%,100% { box-shadow: 0 0 0 3px rgba(22,163,74,.18), 0 18px 34px rgba(22,163,74,.18), 0 0 30px rgba(34,197,94,.22); } 50% { box-shadow: 0 0 0 5px rgba(22,163,74,.26), 0 22px 40px rgba(22,163,74,.26), 0 0 46px rgba(34,197,94,.36); } }
+        @keyframes planShine { 0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; } 15% { opacity: .65; } 55% { opacity: .45; } 100% { transform: translateX(220%) skewX(-18deg); opacity: 0; } }
+        @keyframes sparkle { 0%,100% { transform: scale(.6) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(90deg); opacity: 1; } }
+      `}</style>
       <PageTitle title="Chọn gói" sub="Chuyển khoản xong, trang tự cập nhật sau vài giây." />
 
       {account && (
@@ -191,11 +235,24 @@ export default function PricingPage() {
         <h2 className="text-[30px] font-extrabold">Bảng giá luyện IELTS Speaking</h2>
         <p className="mt-1.5 text-[15px] opacity-85">Chọn gói phù hợp — thanh toán qua VietQR, kích hoạt tự động trong vài giây.</p>
         <div className="relative z-10 mt-4 inline-flex flex-wrap gap-1 rounded-xl border border-white/25 bg-white/15 p-1 text-[13px] font-bold sm:text-[14px]">
-          <span className="rounded-[9px] bg-white px-5 py-2 text-[#0E3D24]">Tuần</span>
-          <span className="px-5 py-2">Tháng</span>
-          <span className="px-5 py-2">
-            Năm <small className="font-extrabold">−17%</small>
-          </span>
+          {([
+            ["PRO_WEEKLY", "Tuần"],
+            ["PRO_MONTHLY", "Tháng"],
+            ["PRO_YEARLY", "Năm"],
+          ] as const).map(([code, label]) => (
+            <button
+              key={code}
+              type="button"
+              aria-pressed={period === code}
+              onClick={() => setPeriod(code)}
+              className={`rounded-[9px] px-5 py-2 transition-colors ${
+                period === code ? "bg-white text-[#0E3D24]" : "text-white/85 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              {label}
+              {code === "PRO_YEARLY" && <small className="ml-1 font-extrabold">−17%</small>}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -210,7 +267,7 @@ export default function PricingPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-3 gap-5">
           {list.map((p) => (
-            <PlanCard key={p.code} pkg={p} busy={busy === p.code} onPay={() => void pay(p.code)} />
+            <PlanCard key={p.code} pkg={p} busy={busy === p.code} onPay={() => void pay(p.code)} highlighted={p.code === period} />
           ))}
         </div>
       )}

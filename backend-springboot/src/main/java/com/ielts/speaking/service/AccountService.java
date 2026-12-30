@@ -22,7 +22,7 @@ import java.util.UUID;
 @Service
 public class AccountService {
 
-    public static final int FREE_DAILY_LIMIT = 3;
+    public static final int FREE_DAILY_LIMIT = 7;
     private static final ZoneId VIETNAM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final UserRepository userRepository;

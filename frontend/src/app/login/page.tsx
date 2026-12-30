@@ -69,7 +69,7 @@ export default function LoginPage() {
           <div className="rounded-card border border-line bg-surface p-6 shadow-card">
             <h1 className="text-xl font-extrabold">Đăng nhập để luyện</h1>
             <p className="text-sm text-muted mt-1 mb-4">
-              Đăng nhập Google để nhận 3 lượt chấm miễn phí mỗi ngày.
+              Đăng nhập Google để nhận 7 lượt chấm miễn phí mỗi ngày.
             </p>
             <div className="flex justify-center">
               <GoogleSignIn onCredential={handleCredential} disabled={busy} />

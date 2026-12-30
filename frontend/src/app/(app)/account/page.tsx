@@ -9,6 +9,11 @@ function fmtDate(d: string | null | undefined) {
   return new Date(d).toLocaleDateString("vi-VN");
 }
 
+function itemDays(startsAt: string, endsAt: string) {
+  const ms = new Date(endsAt).getTime() - new Date(startsAt).getTime();
+  return Math.max(1, Math.round(ms / 86400000));
+}
+
 function daysLeft(endsAt: string | null | undefined) {
   if (!endsAt) return null;
   const ms = new Date(endsAt).getTime() - Date.now();
@@ -31,6 +36,7 @@ export default function AccountPage() {
   const planName = activePlan?.display_name ?? account?.plan_name ?? (proActive ? "Pro" : "Free");
   const desc = PLAN_DESC[planCode];
   const queue = (account?.plan_queue ?? []).filter((x) => x.status !== "EXPIRED");
+  const upcoming = queue.filter((x) => x.status === "QUEUED");
   const left = daysLeft(account?.plan_expires_at ?? activePlan?.ends_at);
 
   return (
@@ -56,9 +62,9 @@ export default function AccountPage() {
                 ))}
               </div>
             )}
-            <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-white/30 bg-white/15 px-3.5 py-3">
-              <b>Gia hạn hoặc đổi sang gói Năm — tiết kiệm hơn</b>
-              <Link href="/pricing" className="rounded-[10px] bg-white px-3 py-1.5 text-sm font-bold text-[#0E3D24]">
+            <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[18px] border border-white/30 bg-white/15 px-4 py-3.5">
+              <b>Gia hạn hoặc đổi sang gói khác tiết kiệm hơn</b>
+              <Link href="/pricing" className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-[#0E3D24]">
                 Bảng giá →
               </Link>
             </div>
@@ -69,7 +75,7 @@ export default function AccountPage() {
           <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">GÓI HIỆN TẠI</div>
           <h2 className="mt-1.5 text-2xl font-extrabold">Free</h2>
           <div className="text-[13px] text-muted">
-            {account?.trial_ends_at ? `Dùng thử đến ${fmtDate(account.trial_ends_at)}` : "Gói miễn phí"} · {q?.free_daily_limit ?? 3} lượt miễn phí mỗi ngày
+            {account?.trial_ends_at ? `Dùng thử đến ${fmtDate(account.trial_ends_at)}` : "Gói miễn phí"} · {q?.free_daily_limit ?? 7} lượt miễn phí mỗi ngày
           </div>
           <Link href="/pricing" className="mt-3 inline-flex rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white">
             Xem gói Pro →
@@ -77,20 +83,58 @@ export default function AccountPage() {
         </div>
       )}
 
-      {queue.length > 1 && (
-        <Card className="mb-4 p-4">
-          <div className="mb-2 text-xs font-bold uppercase tracking-[.06em] text-brand-deep">Hàng đợi gói của bạn</div>
-          <div className="space-y-2">
-            {queue.map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm">
-                <b>{item.display_name}</b>
-                <span className="text-xs text-muted">
-                  {item.status === "ACTIVE" ? "Đang hiệu lực" : "Xếp sau"} · từ {fmtDate(item.starts_at)} đến {fmtDate(item.ends_at)}
-                </span>
-              </div>
-            ))}
+      {upcoming.length > 0 && (
+        <div className="mb-4">
+          <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
+            <h3 className="text-[15px] font-extrabold text-ink">Sắp áp dụng</h3>
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-extrabold text-brand-deep">
+              {upcoming.length} gói đang chờ
+            </span>
           </div>
-        </Card>
+          <div className="relative space-y-2.5 pl-6">
+            <span className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-brand-soft" aria-hidden />
+            {upcoming.map((item, idx) => {
+              const next = idx === 0;
+              return (
+                <div key={item.id} className="relative">
+                  <span
+                    className={`absolute -left-6 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-[3px] bg-surface ${
+                      next ? "border-amber" : "border-brand"
+                    }`}
+                    style={{ boxShadow: `0 0 0 3px ${next ? "rgb(var(--amber-soft))" : "rgb(var(--brand-soft))"}` }}
+                    aria-hidden
+                  />
+                  <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface px-3.5 py-3">
+                    <div
+                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-[11px] text-xs font-extrabold ${
+                        next ? "bg-amber-soft text-amber-deep" : "bg-brand-soft text-brand-deep"
+                      }`}
+                    >
+                      {item.package_code === "PRO_WEEKLY" ? "7" : item.package_code === "PRO_YEARLY" ? "365" : "★"}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[14.5px] font-extrabold text-ink">{item.display_name}</div>
+                      <div className="mt-0.5 text-[12px] text-muted">
+                        Từ {fmtDate(item.starts_at)} · đến {fmtDate(item.ends_at)} ({itemDays(item.starts_at, item.ends_at)} ngày)
+                      </div>
+                    </div>
+                    <div className="ml-auto shrink-0 text-right">
+                      <b className={`block text-[12px] font-extrabold ${next ? "text-amber-deep" : "text-brand-deep"}`}>
+                        {next ? "Tiếp theo" : "Xếp sau"}
+                      </b>
+                      <span className="text-[11px] text-muted">
+                        {next ? (proActive ? `Sau ${planName}` : "Khi gói miễn phí kết thúc") : `Sau ${upcoming[idx - 1].display_name}`}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2.5 px-0.5 text-[12.5px] text-muted">
+            Thứ tự theo thời điểm mua. Khi gói hiện tại hết hạn, hệ thống tự chuyển sang gói kế tiếp — bạn không cần làm gì.
+          </p>
+        </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">

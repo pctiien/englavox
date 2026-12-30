@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>IELTS Speaking AI — Pricing period pill highlight (no reorder)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --brand:#16A34A; --brand-deep:#128A3E; --brand-soft:#E9F7EE;
+    --amber:#EAB308; --amber-deep:#B58105; --amber-soft:#FEF7DD;
+    --ink:#14231A; --muted:#66776D;
+    --page:#F5FAF6; --line:#E3EEE6; --surface:#FFFFFF; --surface-2:#FBFEFC; --surface-3:#F3F8F4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--brand);padding:4px 10px;border-radius:999px}
+  h1{font-size:22px;margin:8px 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .sec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:20px;box-shadow:0 14px 30px rgba(20,35,26,.06)}
+  .sec h2{font-size:16px;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--brand-soft);color:var(--brand-deep);font-size:12px;font-weight:800}
+  .hero{position:relative;border-radius:22px;padding:24px 26px 20px;background:linear-gradient(120deg,#0E5C2E 0%,#128A3E 55%,#16A34A 100%);color:#fff;overflow:hidden;margin-bottom:16px}
+  .hero h2{font-size:26px;margin:0 0 4px;font-weight:800;color:#fff}
+  .hero p{margin:0;opacity:.85;font-size:14px}
+  .hero .orbs{position:absolute;inset:0;pointer-events:none}
+  .hero .orbs i{position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
+  .hero .orbs i:nth-child(1){width:200px;height:200px;right:-40px;top:-70px}
+  .hero .orbs i:nth-child(2){width:110px;height:110px;right:120px;bottom:-55px}
+  .hero .orbs i:nth-child(3){width:60px;height:60px;right:300px;top:15px;background:rgba(250,204,21,.2)}
+  .seg{display:inline-flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:4px;margin-top:12px;gap:4px;font-size:13.5px;font-weight:700;position:relative;z-index:1}
+  .seg span{padding:7px 16px;border-radius:9px;transition:background .15s ease}
+  .seg .on{background:#fff;color:#0E3D24}
+  .seg .hover{background:rgba(255,255,255,.22)}
+  .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  .plan{position:relative;border-radius:18px;border:1px solid var(--line);background:#fff;padding:20px 18px;display:flex;flex-direction:column;transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease, background .18s ease}
+  .plan .ribbon{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(90deg,#F59E0B,#EAB308);white-space:nowrap;box-shadow:0 6px 14px rgba(234,179,8,.35)}
+  .plan .r2{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#DCFCE7;color:#15803D}
+  .plan .tier{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .plan .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+  .plan .name{font-size:18px;font-weight:800}
+  .plan .desc{font-size:13px;color:var(--muted);margin-top:2px}
+  .plan .price{margin:14px 0 2px;display:flex;align-items:baseline;gap:8px}
+  .plan .price b{font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .plan .unit{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .plan ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;font-size:14.5px}
+  .plan li{display:flex;gap:8px;align-items:flex-start}
+  .plan li::before{content:"✓";width:17px;height:17px;border-radius:50%;background:#DCFCE7;color:#15803D;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:2px}
+  .plan .btn{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:700;text-align:center}
+  .plan .btn.green{background:linear-gradient(135deg,#16A34A,#0E8A3C);color:#fff;border-color:transparent}
+  .plan.spot{background:linear-gradient(180deg,#F3FBF6 0%,#FFFFFF 75%);border-color:#9FD9B4;box-shadow:0 0 0 3px rgba(22,163,74,.16), 0 18px 34px rgba(22,163,74,.18);transform:translateY(-4px)}
+  .plan.spot .name{color:#0E3D24}
+  .plan.pop{background:linear-gradient(180deg,#F6FCF8 0%,#FFFFFF 75%);border-color:#BCE5CC;box-shadow:0 8px 22px rgba(22,163,74,.10)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:4px 0 0}
+  .legend span{display:inline-flex;gap:6px;align-items:center}
+  .legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+  @media (max-width:900px){.plan-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Proposal · Pricing pill highlight</span>
+  <h1>Bảng giá — chọn Tuần / Tháng / Năm chỉ làm nổi bật box, KHÔNG đổi thứ tự</h1>
+  <p class="sub">Ba gói luôn cố định theo thứ tự Tuần → Tháng → Năm. Khi bấm một kỳ hạn, box tương ứng được nổi bật (viền xanh + glow + nhấc nhẹ), các box còn lại giữ nguyên.</p>
+
+  <!-- STATE 1: default (Tuần selected) -->
+  <section class="sec">
+    <h2><span class="num">1</span> Mặc định — chọn “Tuần”</h2>
+    <div class="hero">
+      <div class="orbs"><i></i><i></i><i></i></div>
+      <h2>Bảng giá luyện IELTS Speaking</h2>
+      <p>Chọn gói phù hợp — thanh toán qua VietQR, kích hoạt tự động trong vài giây.</p>
+      <div class="seg"><span class="on">Tuần</span><span>Tháng</span><span>Năm −17%</span></div>
+    </div>
+    <div class="plan-grid">
+      <div class="plan spot">
+        <div class="tier"><div class="icon" style="background:#EEF2FF;color:#4338CA">7</div><div><div class="name">Pro Tuần</div><div class="desc">7 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>1.000đ</b></div>
+        <div class="unit">/ 7 ngày</div>
+        <ul><li>Không giới hạn lượt chấm</li><li>Thời lượng tối đa 185 giây</li><li>Mock test đầy đủ</li></ul>
+        <div class="btn">Nâng cấp Tuần</div>
+      </div>
+      <div class="plan pop">
+        <span class="ribbon">🔥 Phổ biến nhất</span>
+        <div class="tier"><div class="icon" style="background:#16A34A;color:#fff">★</div><div><div class="name">Pro Tháng</div><div class="desc">30 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>399.000đ</b></div>
+        <div class="unit">/ 30 ngày</div>
+        <ul><li>Mọi quyền lợi gói Tuần</li><li>Tiết kiệm hơn 30 ngày</li><li>Dùng cho mock test</li></ul>
+        <div class="btn green">Nâng cấp Tháng</div>
+      </div>
+      <div class="plan">
+        <span class="r2">TIẾT KIỆM NHẤT</span>
+        <div class="tier"><div class="icon" style="background:#FEF7DD;color:#B58105">365</div><div><div class="name">Pro Năm</div><div class="desc">365 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>499.000đ</b></div>
+        <div class="unit">/ 365 ngày</div>
+        <ul><li>Mọi quyền lợi gói Tháng</li><li>Rẻ nhất theo ngày</li><li>Dùng cả năm</li></ul>
+        <div class="btn">Nâng cấp Năm</div>
+      </div>
+    </div>
+    <p class="note">Thứ tự box: Tuần · Tháng · Năm (cố định). Box “Tuần” được nổi bật vì đang chọn.</p>
+  </section>
+
+  <!-- STATE 2: Tháng selected -->
+  <section class="sec">
+    <h2><span class="num">2</span> Bấm “Tháng” — chỉ nổi bật Pro Tháng (thứ tự không đổi)</h2>
+    <div class="hero">
+      <div class="orbs"><i></i><i></i><i></i></div>
+      <h2>Bảng giá luyện IELTS Speaking</h2>
+      <p>Chọn gói phù hợp — thanh toán qua VietQR, kích hoạt tự động trong vài giây.</p>
+      <div class="seg"><span>Tuần</span><span class="on">Tháng</span><span>Năm −17%</span></div>
+    </div>
+    <div class="plan-grid">
+      <div class="plan">
+        <div class="tier"><div class="icon" style="background:#EEF2FF;color:#4338CA">7</div><div><div class="name">Pro Tuần</div><div class="desc">7 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>1.000đ</b></div>
+        <div class="unit">/ 7 ngày</div>
+        <ul><li>Không giới hạn lượt chấm</li><li>Thời lượng tối đa 185 giây</li><li>Mock test đầy đủ</li></ul>
+        <div class="btn">Nâng cấp Tuần</div>
+      </div>
+      <div class="plan spot">
+        <span class="ribbon">🔥 Phổ biến nhất</span>
+        <div class="tier"><div class="icon" style="background:#16A34A;color:#fff">★</div><div><div class="name">Pro Tháng</div><div class="desc">30 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>399.000đ</b></div>
+        <div class="unit">/ 30 ngày</div>
+        <ul><li>Mọi quyền lợi gói Tuần</li><li>Tiết kiệm hơn 30 ngày</li><li>Dùng cho mock test</li></ul>
+        <div class="btn green">Nâng cấp Tháng</div>
+      </div>
+      <div class="plan">
+        <span class="r2">TIẾT KIỆM NHẤT</span>
+        <div class="tier"><div class="icon" style="background:#FEF7DD;color:#B58105">365</div><div><div class="name">Pro Năm</div><div class="desc">365 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>499.000đ</b></div>
+        <div class="unit">/ 365 ngày</div>
+        <ul><li>Mọi quyền lợi gói Tháng</li><li>Rẻ nhất theo ngày</li><li>Dùng cả năm</li></ul>
+        <div class="btn">Nâng cấp Năm</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATE 3: Năm selected, with hover on Tháng -->
+  <section class="sec">
+    <h2><span class="num">3</span> Bấm “Năm” — Pro Năm nổi bật; hover “Tháng” chỉ đổi nhẹ</h2>
+    <div class="hero">
+      <div class="orbs"><i></i><i></i><i></i></div>
+      <h2>Bảng giá luyện IELTS Speaking</h2>
+      <p>Chọn gói phù hợp — thanh toán qua VietQR, kích hoạt tự động trong vài giây.</p>
+      <div class="seg"><span>Tuần</span><span class="hover">Tháng</span><span class="on">Năm −17%</span></div>
+    </div>
+    <div class="plan-grid">
+      <div class="plan">
+        <div class="tier"><div class="icon" style="background:#EEF2FF;color:#4338CA">7</div><div><div class="name">Pro Tuần</div><div class="desc">7 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>1.000đ</b></div>
+        <div class="unit">/ 7 ngày</div>
+        <ul><li>Không giới hạn lượt chấm</li><li>Thời lượng tối đa 185 giây</li><li>Mock test đầy đủ</li></ul>
+        <div class="btn">Nâng cấp Tuần</div>
+      </div>
+      <div class="plan pop" style="transform:translateY(-2px)">
+        <span class="ribbon">🔥 Phổ biến nhất</span>
+        <div class="tier"><div class="icon" style="background:#16A34A;color:#fff">★</div><div><div class="name">Pro Tháng</div><div class="desc">30 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>399.000đ</b></div>
+        <div class="unit">/ 30 ngày</div>
+        <ul><li>Mọi quyền lợi gói Tuần</li><li>Tiết kiệm hơn 30 ngày</li><li>Dùng cho mock test</li></ul>
+        <div class="btn green">Nâng cấp Tháng</div>
+      </div>
+      <div class="plan spot">
+        <span class="r2">TIẾT KIỆM NHẤT</span>
+        <div class="tier"><div class="icon" style="background:#FEF7DD;color:#B58105">365</div><div><div class="name">Pro Năm</div><div class="desc">365 ngày · không giới hạn</div></div></div>
+        <div class="price"><b>499.000đ</b></div>
+        <div class="unit">/ 365 ngày</div>
+        <ul><li>Mọi quyền lợi gói Tháng</li><li>Rẻ nhất theo ngày</li><li>Dùng cả năm</li></ul>
+        <div class="btn">Nâng cấp Năm</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="legend">
+    <span><i style="background:#F3FBF6;border:1px solid #9FD9B4"></i> Box được chọn: viền xanh đậm + glow + nâng nhẹ 4px</span>
+    <span><i style="background:#fff;border:1px solid #E3EEE6"></i> Box thường: viền xám nhạt</span>
+    <span><i style="background:#F6FCF8;border:1px solid #BCE5CC"></i> Box nổi bật sẵn (Phổ biến nhất)</span>
+  </div>
+</div>
+</body>
+</html>
