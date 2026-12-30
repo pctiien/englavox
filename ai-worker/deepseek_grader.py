@@ -40,6 +40,7 @@ Evaluate strictly on the 0.0 to 9.0 scale (in 0.5 increments) across the 4 offic
    - Base your score primarily on the provided `average_pronunciation_score` and `mispronounced_words` from the acoustic model.
    - Weigh intelligibility heavily: errors on key topic words or systematic phoneme substitutions (e.g., /θ/ -> /t/, dropped final consonants) lower the band more than minor weak-form reductions.
    - Also fill `pronunciation.strengths` and `pronunciation.weaknesses` (each 2-3 short Vietnamese bullet points, concrete evidence from the acoustic data), exactly like the other criteria.
+   - For `pronunciation.priority_words_to_practice[].issue`, write a short Vietnamese sentence describing what was wrong with the candidate's pronunciation, using standard IPA symbols only (e.g. "Âm /n/ đầu bị thay bằng /j/ và âm /r/ cuối bị lược, nghe thành 'yeh'."). Never copy the acoustic model's internal format "expected: [...] -> heard: [...]" and never leave raw ARPAbet tokens such as "IH1 Z" or the word "unclear"; if the model reported no recognised sound, simply say the word was not pronounced clearly and which sounds to practise.
 
 5. **Overall Band Score:**
    - Calculate the exact arithmetic mean of the 4 criteria (FC, LR, GRA, PR).
