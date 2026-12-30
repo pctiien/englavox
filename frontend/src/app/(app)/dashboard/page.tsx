@@ -220,14 +220,6 @@ export default function DashboardPage() {
                 />
               ))}
             </div>
-            <div className="flex items-center justify-end gap-1 mt-3 text-xs text-muted">
-              Ít
-              <i className="w-3 h-3 rounded-[4px] bg-surface-3 block" />
-              <i className="w-3 h-3 rounded-[4px] bg-brand-soft block" />
-              <i className="w-3 h-3 rounded-[4px] bg-brand/50 block" />
-              <i className="w-3 h-3 rounded-[4px] bg-brand block" />
-              Nhiều
-            </div>
           </Card>
         </div>
       </div>
