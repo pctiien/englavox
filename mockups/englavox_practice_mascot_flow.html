@@ -64,7 +64,7 @@
   .mic-btn.uploading{background:var(--brand-deep)}
   .rec-copy{min-width:0;flex:1}
   .rec-copy b{display:block;font-size:14px;font-weight:700;color:var(--ink)}
-  .rec-copy span{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  .rec-copy > span{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
   .rec-time{font-variant-numeric:tabular-nums}
   .wave{display:flex;align-items:center;gap:3px;height:26px;margin-top:8px;overflow:hidden}
   .wave i{display:block;width:3px;border-radius:2px;background:#CBD5E1}
@@ -78,6 +78,102 @@
   .progress i{display:block;height:100%;width:46%;background:var(--brand);border-radius:999px}
   .rec-error{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:11.5px;color:var(--amber-deep)}
   .rec-error svg{flex:none;width:14px;height:14px;margin-top:2px}
+
+  /* Recorder: preview + upload are real states of the current component */
+  .recorder{display:block}
+  .rec-row{display:flex;align-items:center;gap:16px;min-height:64px}
+  .mic-btn.done{background:var(--brand-soft);color:var(--brand);box-shadow:none;cursor:default}
+  .mic-btn.done svg{width:26px;height:26px}
+  .rec-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .rec-actions .btn{min-width:112px;padding:10px 18px;font-size:12.5px;border-radius:12px}
+  .audio-mock{display:flex;align-items:center;gap:10px;max-width:420px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .audio-mock .play-dot{display:grid;place-items:center;width:27px;height:27px;flex:none;border:0;border-radius:50%;background:var(--brand);color:#fff}
+  .audio-mock .audio-wave{display:flex;align-items:center;gap:2px;flex:1;height:24px;overflow:hidden}
+  .audio-mock .audio-wave i{display:block;width:2px;border-radius:2px;background:#CBD5E1}
+  .audio-time{flex:none;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* Lock banner inside Forecast while recording / preview / grading */
+  .fc-lock{display:flex;align-items:flex-start;gap:7px;margin:10px 12px 0;padding:8px 10px;border:1px solid #FDE68A;border-radius:10px;background:#FFFBEB;color:#92400E;font-size:10.5px;font-weight:600;line-height:1.45}
+  .fc-lock svg{flex:none;width:13px;height:13px;margin-top:2px}
+  .fc-body.locked .fc-topic,.fc-body.locked .fc-q{opacity:.45;cursor:not-allowed}
+  .fc-body.locked .fc-q.on{opacity:.72}
+  .part-tabs.locked span{opacity:.42;cursor:not-allowed}
+  .part-tabs.locked .on{opacity:.78}
+  .left-extra{display:grid;gap:14px}
+  .left-extra:empty{display:none}
+
+  /* Grading wait (compact version of the existing GradingWait card) */
+  .waiting .wait-top{display:flex;align-items:center;gap:12px}
+  .wait-orb{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:44px;height:44px;flex:none;border-radius:50%;background:var(--brand-soft);padding-bottom:15px}
+  .wait-orb i{display:block;width:3px;height:14px;border-radius:2px;background:var(--brand);animation:wave 1.1s ease-in-out infinite}
+  .wait-top > div > b{display:block;font-size:13px}
+  .wait-top > div > span{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+  .wait-steps{display:grid;gap:6px;margin-top:12px}
+  .wait-step{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+  .wait-step .num{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--surface-3);font-size:10px;font-weight:800;color:var(--muted)}
+  .wait-step.done .num{background:var(--brand);color:#fff}
+  .wait-step.now{color:var(--ink);font-weight:700}
+  .wait-step.now .num{background:var(--brand-deep);color:#fff}
+  .wait-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+  .wait-dots i{display:block;width:7px;height:7px;border-radius:999px;background:var(--surface-3)}
+  .wait-dots i.on{width:26px;background:var(--brand)}
+
+  /* Error card on the left during submit/grading failures */
+  .error-card{border-color:#FECDD3;background:#FFF1F2}
+  .error-row{display:flex;align-items:flex-start;gap:9px}
+  .error-row > svg{flex:none;width:17px;height:17px;margin-top:1px;color:var(--danger)}
+  .error-row b{display:block;font-size:13px;color:#9F1239}
+  .error-row span{display:block;margin-top:2px;font-size:11.5px;line-height:1.55;color:#9F1239}
+
+  /* ResultPanel mock */
+  .resultview .rcol{min-width:0}
+  .rleft{display:grid;gap:14px;min-width:0}
+  .ritem-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .ritem-head .r-live{margin-left:auto;font-size:10.5px;color:var(--muted)}
+  .r-transcript-label{margin-top:14px;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .r-transcript{margin-top:5px;font-size:13px;line-height:2;color:var(--ink)}
+  .r-transcript .g{padding:0 2px;border-radius:4px;background:rgba(109,40,217,.12);border-bottom:2px solid #6D28D9}
+  .r-transcript .v{padding:0 2px;border-radius:4px;background:rgba(37,99,235,.12);border-bottom:2px solid #2563EB}
+  .r-transcript .p{padding:0 2px;border-radius:4px;background:var(--amber-soft);border-bottom:2px solid var(--amber-deep)}
+  .r-sample b{display:block;font-size:12.5px}
+  .r-sample p{margin:6px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+  .rgrade-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .rsmall{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .rscore{margin-top:4px;font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--amber-deep)}
+  .rscore small{margin-left:4px;font-size:11px;font-weight:600;color:var(--muted)}
+  .r-fc-btn{padding:7px 10px;border:1px solid #A7F3D0;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .rcrit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+  .rcrit span{padding:7px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);text-align:center;font-size:9.5px;font-weight:600;color:var(--muted)}
+  .rcrit b{display:block;margin-top:2px;font-size:13px;font-weight:800;color:var(--ink)}
+  .rresult-box{display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px;border:1px solid #A7F3D0;border-radius:14px;background:linear-gradient(135deg,var(--brand-soft),#fff)}
+  .rresult-box .mascot{flex:none;width:78px;margin:-6px 0}
+  .rresult-copy b{display:block;font-size:12.5px}
+  .rresult-copy p{margin:2px 0 8px;font-size:11px;color:var(--muted)}
+  .result-note{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:10.5px;line-height:1.6;color:var(--muted)}
+  .rfc-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+  .rfc-title{font-size:12.5px;font-weight:800}
+  .rfc-topics{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+  .rfc-topics span{padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:10px;font-weight:600;color:#475569}
+  .rfc-topics .on{border-color:#A7F3D0;background:var(--brand-soft);color:var(--brand-deep);font-weight:800}
+
+  /* Complete case matrix */
+  .table-scroll{margin-top:14px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .matrix{min-width:1120px;margin:0;border:0;border-radius:0}
+  .matrix th{white-space:nowrap}
+  .matrix td:first-child{width:14%}
+  .matrix td{padding:9px 10px;font-size:11.5px;line-height:1.5}
+  .matrix td b{color:var(--ink)}
+  .matrix td em{font-style:normal;color:var(--brand-deep);font-weight:700}
+  .flow-strip{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .flow-strip span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:11px;font-weight:700;color:#475569}
+  .flow-strip span.hot{border-color:#A7F3D0;background:var(--brand-soft);color:var(--brand-deep)}
+  .flow-strip i{font-style:normal;color:#94A3B8;font-size:11px}
+
+  /* Mobile case grid */
+  .mobile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+  .mobile-grid .pscreen.mobile{max-width:390px;margin:0 auto}
+  .pscreen.mobile .rcrit{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 
   .pright{position:relative;min-width:0;min-height:532px;overflow:hidden;border-radius:16px}
   .forecast{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .26s ease;z-index:2}
@@ -118,7 +214,7 @@
   .pscreen.mobile{width:100%;max-width:390px;padding:14px 14px 16px}
   .pscreen.mobile .ps-top h2{font-size:20px}
   .pscreen.mobile .pgrid{grid-template-columns:1fr}
-  .pscreen.mobile .pright{min-height:370px}
+  .pscreen.mobile .pright{min-height:460px}
   .pscreen.mobile .mascot{width:178px}
   .pscreen.mobile .fc-body{grid-template-columns:112px minmax(0,1fr)}
 
@@ -182,24 +278,25 @@
   @keyframes wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
   @keyframes pulseRing{0%{transform:scale(.85);opacity:.7}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
-  @media (max-width:1100px){.spec-grid{grid-template-columns:1fr}.mobile-row{grid-template-columns:1fr}.frame .pright{min-height:420px}}
+  @media (max-width:1100px){.spec-grid,.spec-grid.two,.mobile-grid{grid-template-columns:1fr}.frame .pright{min-height:420px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="mockbar">
-    <div class="left"><span class="mock-tag">UI Proposal · v1</span><span class="mock-title">EnglaVox — Luyện nói: Forecast &amp; mascot stage</span></div>
+    <div class="left"><span class="mock-tag">UI Proposal · v2</span><span class="mock-title">EnglaVox — Luyện nói: tất cả trạng thái Forecast ↔ mascot</span></div>
     <div class="right">Đề xuất · chưa code · 31/12/2026</div>
   </div>
 
   <header class="cover">
-    <h1>Luyện nói — <em>Forecast thu vào,</em><br>mascot xuất hiện.</h1>
-    <p>Mặc định: <b>không mascot</b>, cột phải là Luyện Forecast. Khi bắt đầu ghi âm (hoặc click thanh Luyện Forecast), panel Forecast thu sang phải rồi mờ dần; mascot stage hiện ra thay vào chỗ đó.</p>
+    <h1>Luyện nói — <em>Forecast thu vào,</em><br>mascot xuất hiện. Và mọi trường hợp còn lại.</h1>
+    <p>Mặc định: <b>không mascot</b>, cột phải là Luyện Forecast. Bấm micro → Forecast tự thu, mascot <b>listening</b> hiện thay. Người dùng vẫn có thể <b>mở lại Forecast bất cứ lúc nào</b> — kể cả đang ghi âm hoặc đang chấm. Chấm xong, toàn bộ màn Luyện tập được thay bằng <b>ResultPanel</b>.</p>
     <div class="cover-pills">
       <span><b>Mặc định</b> không mascot</span>
-      <span><b>Click micro</b> → Listening</span>
-      <span><b>Click thanh Forecast</b> → thu gọn → mascot</span>
-      <span><b>Reset</b> → Forecast trở lại</span>
+      <span><b>Ghi âm</b> → Forecast tự thu → Listening</span>
+      <span><b>Mở Forecast khi đang ghi âm</b> → được, ghi âm tiếp tục</span>
+      <span><b>Chấm xong</b> → ResultPanel</span>
+      <span><b>Nói lại</b> → về mặc định</span>
     </div>
   </header>
 
@@ -207,18 +304,20 @@
     <div class="demo-top">
       <div>
         <h2>Thử tương tác</h2>
-        <p>Bản HTML này chạy animation thật. Bấm vào <b>micro</b> hoặc <b>thanh “Luyện Forecast”</b> trong màn hình bên dưới.</p>
+        <p>Bản HTML này chạy animation thật. Bấm <b>micro</b>, <b>thanh “Luyện Forecast”</b>, <b>pill “Luyện Forecast ›”</b>, <b>Ghi lại</b>, <b>Gửi bài</b> và <b>Nói lại</b> trong màn hình bên dưới. Hai nút “Lỗi micro / Lỗi chấm” dùng để xem các trạng thái lỗi.</p>
       </div>
       <div class="demo-tools">
         <span class="demo-state" id="demoState">Mặc định: Forecast mở · không mascot</span>
+        <button class="demo-reset" id="simMicError" type="button">Lỗi micro</button>
+        <button class="demo-reset" id="simGradeError" type="button">Lỗi chấm</button>
         <button class="demo-reset" id="resetDemo" type="button">Reset</button>
       </div>
     </div>
     <ul class="demo-hint">
-      <li><b>1.</b> Bấm micro → Forecast tự thu, mascot <code>listening</code></li>
-      <li><b>2.</b> Bấm micro lần nữa → mascot <code>analyzing</code></li>
-      <li><b>3.</b> Ở trạng thái chưa ghi âm, bấm thanh “Luyện Forecast” → mascot <code>sneaky</code></li>
-      <li><b>4.</b> Bấm nút “Luyện Forecast ›” để mở lại Forecast</li>
+      <li><b>1.</b> Bấm micro → Forecast tự thu, mascot <code>listening</code>; ghi âm bắt đầu</li>
+      <li><b>2.</b> Đang ghi âm, bấm pill <b>“Luyện Forecast ›”</b> → Forecast mở lại, ghi âm vẫn tiếp tục</li>
+      <li><b>3.</b> Bấm micro đỏ để dừng → <b>Nghe lại</b> (Ghi lại / Gửi bài); cột phải giữ nguyên lựa chọn</li>
+      <li><b>4.</b> Bấm <b>Gửi bài</b> → đang chấm; chấm xong → <b>ResultPanel</b>; bấm <b>Nói lại</b> → về mặc định</li>
     </ul>
     <div id="demoScreen"></div>
   </section>
@@ -231,19 +330,26 @@
         <p>Mỗi khung là một thời điểm trong cùng một màn hình. Dấu thời gian bên dưới dùng để duyệt motion; PNG là ảnh tĩnh, HTML/GIF cho thấy chuyển động.</p>
       </div>
     </div>
+    <div class="flow-strip">
+      <span class="hot">Mặc định · A</span><i>→</i><span>Ghi âm · C</span><i>→</i><span>Nghe lại · E</span><i>→</i><span>Gửi bài</span><i>→</i><span>Đang chấm · H</span><i>→</i><span>Kết quả · I</span><i>→</i><span>Nói lại</span><i>↺</i><span class="hot">Mặc định · A</span>
+      <span style="margin-left:auto;border-style:dashed">Ở mọi mốc giữa A→I: pill ↔ Forecast là công tắc 2 chiều</span>
+    </div>
     <div class="frames" id="frames"></div>
-    <div class="mobile-row">
-      <div class="frame">
-        <div class="frame-head"><span class="frame-letter">M</span><div><b>Mobile · đang ghi âm</b><span>&lt; lg: Forecast nằm dưới Recorder; khi thu gọn, mascot stage thay vào cùng vị trí (fade + trượt nhẹ lên, không trượt ngang vì đã sát mép phải).</span></div></div>
-        <div id="mobileFrame"></div>
+    <div class="sec-head" style="margin-top:26px">
+      <span class="sec-num">M</span>
+      <div>
+        <h2>Mobile &amp; kết quả</h2>
+        <p>Dưới <code>lg</code>, Forecast/mascot nằm dưới Recorder. Cùng một state machine, khác hướng chuyển động: fade + trượt dọc 10px thay vì trượt ngang.</p>
       </div>
-      <div class="card">
-        <div class="eyebrow" style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Responsive &amp; reduced motion</div>
-        <div class="spec-row"><b>Desktop</b><span>Hai cột giữ nguyên độ rộng. Forecast là layer tuyệt đối trong cột phải, nên khi trượt đi không làm nhảy layout cột trái/Recorder.</span></div>
-        <div class="spec-row"><b>Mobile</b><span>Forecast ở dưới Recorder (stack). Khi thu gọn, panel mờ dần và chiều cao co lại; mascot stage hiện tại đúng vị trí đó, fade + trượt lên 10px.</span></div>
-        <div class="spec-row"><b>Reduced motion</b><span><code>prefers-reduced-motion: reduce</code> → đổi trạng thái ngay lập tức, không trượt/fade, không pop; chỉ hiện/ẩn.</span></div>
-        <div class="spec-row"><b>Không tương tác khi đang ghi</b><span>Trong lúc <code>recording / preview / analyzing</code>, nút mở lại Forecast bị ẩn; người dùng kết thúc phiên hoặc bấm “Ghi lại” để về mặc định.</span></div>
-      </div>
+    </div>
+    <div class="mobile-grid" id="mobileGrid"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="eyebrow" style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Responsive · bàn phím · reduced motion</div>
+      <div class="spec-row"><b>Desktop</b><span>Hai cột giữ nguyên độ rộng. Forecast và mascot stage là hai layer tuyệt đối trong cột phải nên khi đổi qua lại không làm nhảy layout cột trái/Recorder. Chiều cao cột phải cố định theo panel cao nhất.</span></div>
+      <div class="spec-row"><b>Mobile</b><span>Forecast ở dưới Recorder (stack). Khi thu gọn, panel mờ dần và chiều cao co lại; mascot stage hiện tại đúng vị trí đó, fade + trượt lên 10px. Pill “Luyện Forecast ›” vẫn ở góc trên phải của stage. Khi mở Forecast lại, stage thu lại và Forecast trượt xuống từ trên 10px.</span></div>
+      <div class="spec-row"><b>Bàn phím</b><span>Thanh Forecast và pill là <code>&lt;button&gt;</code>: Enter/Space để đổi. Thu gọn xong, focus chuyển sang <code>summary</code>/pill để không bị mất; mở lại, focus trở về <code>summary</code> của Forecast. Khi mascot stage hiện: <code>aria-expanded="false"</code>; khi Forecast hiện: <code>aria-expanded="true"</code>, <code>aria-controls</code> trỏ tới panel tương ứng. Hai layer ẩn dùng <code>inert</code>/<code>aria-hidden</code> để không tab vào nội dung vô hình.</span></div>
+      <div class="spec-row"><b>Reduced motion</b><span><code>prefers-reduced-motion: reduce</code> → đổi layer ngay lập tức, không trượt/fade, không pop; mascot đứng yên. Mọi trạng thái vẫn đọc được bằng copy trong Recorder.</span></div>
+      <div class="spec-row"><b>Không đổi</b><span>Recorder, API chấm điểm, dữ liệu Forecast, lịch sử, Attempts và ResultPanel giữ nguyên. Forecast toggle chỉ là chuyển layer hiển thị ở cột phải.</span></div>
     </div>
   </section>
 
@@ -251,63 +357,199 @@
     <div class="sec-head">
       <span class="sec-num">02</span>
       <div>
-        <h2>Quy tắc hiển thị &amp; chuyển động</h2>
-        <p>Đây là phần tôi sẽ implement sau khi bạn duyệt. Không thay đổi logic Recorder, API chấm điểm hay dữ liệu Forecast.</p>
+        <h2>Ma trận đầy đủ: trạng thái × hành động</h2>
+        <p>Đọc theo hàng. Cột phải luôn là <b>một trong hai layer</b>: Forecast hoặc mascot stage (trừ khi đã có kết quả). Người dùng được phép đổi layer ở mọi trạng thái Luyện tập; chỉ có việc <b>đổi câu/Part</b> bị khoá khi đang ghi âm, nghe lại hoặc đang chấm.</p>
       </div>
     </div>
-    <table class="trigger-table">
-      <thead><tr><th>Hành động</th><th>Kết quả</th><th>Mascot stage</th></tr></thead>
-      <tbody>
-        <tr><td>Mặc định / mới vào trang</td><td>Forecast mở ở cột phải; prompt card chiếm trọn cột trái; <b>không có mascot</b>.</td><td>Ẩn</td></tr>
-        <tr><td>Bấm micro (bắt đầu ghi âm)</td><td>Forecast tự thu sang phải &amp; mờ dần (320ms); mascot stage hiện sau ~120ms. Recorder chuyển sang trạng thái đang ghi.</td><td><code>listening</code></td></tr>
-        <tr><td>Bấm micro lần nữa / gửi bài</td><td>Giữ nguyên bố cục đã thu; Recorder chuyển sang chờ chấm; mascot đổi trạng thái.</td><td><code>analyzing</code></td></tr>
-        <tr><td>Lỗi micro / lỗi audio</td><td>Vẫn ở bố cục đã thu (nếu lỗi xảy ra trong phiên); Recorder báo lỗi; mascot đổi trạng thái lỗi. Bấm “Ghi lại” / sửa quyền rồi thử lại.</td><td><code>audio_error</code></td></tr>
-        <tr><td>Bấm thanh “Luyện Forecast” khi chưa ghi âm</td><td>Forecast thu gọn y như trên; mascot stage xuất hiện ở trạng thái chờ.</td><td><code>sneaky</code></td></tr>
-        <tr><td>Bấm nút “Luyện Forecast ›” (chỉ khi chưa ghi âm)</td><td>Mascot ẩn; Forecast trượt vào lại từ phải &amp; hiện dần, trở về mặc định.</td><td>Ẩn</td></tr>
-        <tr><td>Chọn câu hỏi khác / reset / quay lại từ kết quả</td><td>Tự trở về mặc định: Forecast mở, không mascot. Khi đang ghi âm, thao tác chọn câu hỏi bị khóa như hiện tại.</td><td>Ẩn</td></tr>
-        <tr><td>Có kết quả chấm</td><td>Trang chuyển sang <code>ResultPanel</code> như hiện tại; mascot victory/determined/grumpy trong panel kết quả giữ nguyên, không đụng tới.</td><td>ResultPanel</td></tr>
-      </tbody>
-    </table>
+    <div class="table-scroll">
+      <table class="trigger-table matrix">
+        <thead>
+          <tr><th>Trạng thái hiện tại</th><th>Cột phải</th><th>Bấm micro / Ghi lại / Gửi bài</th><th>Bấm Forecast ↔ pill</th><th>Đổi câu / Part</th><th>Khi chấm xong</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>A · Idle</b><br>Forecast đang mở</td>
+            <td>Forecast · không mascot</td>
+            <td>Bấm micro → <em>ghi âm</em>; Forecast tự thu, mascot <code>listening</code>.</td>
+            <td>Bấm thanh Forecast → thu, mascot <code>sneaky</code> (B); pill → mở lại (A).</td>
+            <td>Được. Chọn câu → vẫn Forecast mở; đổi Part → về mặc định A.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>B · Idle</b><br>Forecast đang thu</td>
+            <td>Mascot <code>sneaky</code> + pill</td>
+            <td>Bấm micro → <em>ghi âm</em> (vẫn mascot, đổi sang <code>listening</code>).</td>
+            <td>Pill (hoặc mở Forecast rồi bấm thanh) → về A.</td>
+            <td>Mở Forecast rồi chọn được; đổi Part trực tiếp → về mặc định A.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>C · Ghi âm</b><br>Forecast thu</td>
+            <td>Mascot <code>listening</code> + pill</td>
+            <td>Bấm micro đỏ → <em>Nghe lại</em> (preview), vẫn thu Forecast, mascot <code>sneaky</code>.</td>
+            <td>Pill → Forecast mở (D); ghi âm vẫn tiếp tục, đồng hồ không dừng.</td>
+            <td>Khoá (câu hỏi, topic, Part mờ).</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>D · Ghi âm</b><br>Forecast mở <span style="color:var(--brand-deep);font-weight:700">(trường hợp bạn hỏi)</span></td>
+            <td>Forecast + banner <b>“Đang ghi âm — dừng ghi âm để đổi câu hỏi.”</b></td>
+            <td>Bấm micro đỏ → <em>Nghe lại</em> (E); Forecast vẫn mở.</td>
+            <td>Free. Bấm thanh Forecast → thu, về C; ghi âm tiếp tục.</td>
+            <td>Khoá; bấm vào câu/Part không có tác dụng, banner giải thích.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>E · Nghe lại</b> (preview)<br>Forecast mở</td>
+            <td>Forecast · không mascot</td>
+            <td>“Ghi lại” → về Idle, Forecast vẫn mở. “Gửi bài” → <em>Đang chấm</em>, Forecast vẫn mở (H).</td>
+            <td>Bấm thanh Forecast → mascot <code>sneaky</code> + pill (F); pill → mở lại.</td>
+            <td>Khoá; bấm “Ghi lại” để mở khoá.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>F · Nghe lại</b> (preview)<br>Forecast thu</td>
+            <td>Mascot <code>sneaky</code> + pill</td>
+            <td>“Ghi lại” → Idle, giữ mascot. “Gửi bài” → <em>Đang chấm</em>, mascot <code>analyzing</code> (G).</td>
+            <td>Pill → Forecast mở (E).</td>
+            <td>Khoá cho tới khi bấm “Ghi lại”.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>G · Đang chấm</b><br>Forecast thu</td>
+            <td>Mascot <code>analyzing</code> + pill</td>
+            <td>Không có nút micro; Recorder hiện tiến trình + thẻ chấm.</td>
+            <td>Pill → Forecast mở trong lúc chấm (H).</td>
+            <td>Khoá.</td>
+            <td>→ <em>ResultPanel</em> (I)</td>
+          </tr>
+          <tr>
+            <td><b>H · Đang chấm</b><br>Forecast mở</td>
+            <td>Forecast + banner <b>“Đang chấm câu trả lời này — chờ kết quả trước khi đổi câu hỏi.”</b></td>
+            <td>Không có nút micro; Recorder + thẻ tiến trình vẫn chạy.</td>
+            <td>Bấm thanh Forecast → thu, về G (mascot <code>analyzing</code>).</td>
+            <td>Khoá.</td>
+            <td>→ <em>ResultPanel</em> (I)</td>
+          </tr>
+          <tr>
+            <td><b>I · Kết quả</b><br>ResultPanel, cột phải là điểm</td>
+            <td>Panel điểm + mascot kết quả (victory/determined/grumpy) + nút “Nói lại”, “Forecast”</td>
+            <td>Không còn micro. Bấm “Nói lại” → về mặc định A (Forecast mở, không mascot).</td>
+            <td>Bấm nút Forecast trong panel điểm → mở QuestionBank bên phải (J); “← Kết quả” để quay lại.</td>
+            <td>Chọn câu trong QuestionBank → thoát kết quả, về Luyện tập mặc định (Forecast mở) cho câu đó; nếu câu đã có bài chấm → ResultPanel của câu đó.</td>
+            <td>Đã có kết quả</td>
+          </tr>
+          <tr>
+            <td><b>J · Kết quả</b><br>Forecast mở trong ResultPanel</td>
+            <td>QuestionBank + nút “← Kết quả”</td>
+            <td>Không có micro.</td>
+            <td>“← Kết quả” → quay lại panel điểm (I).</td>
+            <td>Chọn câu → về Luyện tập mặc định (Forecast mở) hoặc ResultPanel câu đó.</td>
+            <td>Đã có kết quả</td>
+          </tr>
+          <tr>
+            <td><b>K · Lỗi micro</b><br>(bắt đầu ghi thất bại)</td>
+            <td>Mascot <code>audio_error</code> + pill</td>
+            <td>Bấm micro lại → thử lại; nếu thành công vào Ghi âm/<code>listening</code>, nếu vẫn lỗi giữ <code>audio_error</code>.</td>
+            <td>Pill → Forecast mở; Recorder vẫn hiện lỗi.</td>
+            <td>Được (đang idle). Chọn câu khác sẽ xoá lỗi micro.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>L · Lỗi gửi/chấm</b><br>(mạng, LLM...)</td>
+            <td>Giữ nguyên lựa chọn: mascot <code>determined</code> + pill, hoặc Forecast mở</td>
+            <td>Thẻ lỗi bên trái: “Chấm bài thất bại. Lượt chấm đã được hoàn.” Bấm micro → ghi lại.</td>
+            <td>Free. Đổi layer không làm mất thẻ lỗi.</td>
+            <td>Được (đang idle).</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>Hết 65 giây</b><br>(mọi trạng thái ghi âm)</td>
+            <td>Giữ nguyên Forecast/mascot đang hiện</td>
+            <td>Recorder tự dừng về <b>Nghe lại</b>; <b>không tự gửi</b> (practice đang để handsFree = false).</td>
+            <td>Vẫn đổi layer được.</td>
+            <td>Khoá cho tới khi “Ghi lại”.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>“Ghi lại” từ Nghe lại</b></td>
+            <td>Giữ nguyên layer hiện tại</td>
+            <td>Recorder về Idle, đồng hồ về 00:00. Bấm micro lại mới tự thu Forecast.</td>
+            <td>Vẫn đổi layer được.</td>
+            <td>Mở khoá.</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-    <div class="spec-grid">
+    <div class="spec-grid" style="margin-top:18px">
       <div class="spec-card">
-        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Motion: Forecast thu</h3>
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Một công tắc, hai layer</h3>
+        <ul>
+          <li>Cột phải luôn có đúng một layer: <b>Forecast</b> hoặc <b>mascot stage</b>.</li>
+          <li>Khi Forecast mở: thanh “Luyện Forecast · Part 1” là nút <b>thu gọn</b>.</li>
+          <li>Khi mascot hiện: pill <b>“Luyện Forecast ›”</b> ở góc trên phải để mở lại Forecast. Pill có ở <b>mọi trạng thái</b> Luyện tập (idle, ghi âm, nghe lại, đang chấm, lỗi).</li>
+          <li>Chỉ có kết quả (ResultPanel) là không còn công tắc này; Forecast chuyển thành nút trong panel điểm.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg> Forecast chỉ tự thu khi bắt đầu ghi</h3>
+        <ul>
+          <li><b>Bấm micro</b> (từ idle): Forecast tự thu, mascot <code>listening</code>; nếu lỗi quyền micro → mascot <code>audio_error</code>.</li>
+          <li>Người dùng chủ động mở Forecast trong lúc ghi âm: giữ nó mở khi dừng (Nghe lại), khi Gửi bài, khi Đang chấm — không tự thu lại.</li>
+          <li>“Ghi lại” giữ nguyên layer; lần bấm micro tiếp theo mới tự thu.</li>
+          <li>Đổi câu/Part khi idle và “Nói lại” từ kết quả → về mặc định: Forecast mở, không mascot.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5z"/></svg> Khoá đổi câu / Part</h3>
+        <ul>
+          <li><b>Được phép</b> khi Recorder idle (kể cả đang có lỗi) và trong kết quả.</li>
+          <li><b>Bị khoá</b> khi <code>recording</code>, <code>preview</code>, <code>uploading/analyzing</code>.</li>
+          <li>Forecast vẫn xem và cuộn được trong lúc khoá; chỉ hàng câu, topic và tab Part mờ đi, có banner giải thích.</li>
+          <li>Muốn đổi: dừng ghi để vào Nghe lại rồi bấm “Ghi lại”, hoặc chờ chấm xong.</li>
+          <li>Đây là guard mới; hiện tại hàng câu/Part đang đổi được kể cả khi đang ghi âm.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Motion: Forecast thu / hiện</h3>
         <p><b>320ms</b> · <code>cubic-bezier(.4, 0, .2, 1)</code>.</p>
         <ul>
-          <li><code>transform: translateX(0) → translateX(100% + 14px)</code></li>
-          <li><code>opacity: 1 → 0</code> (260ms)</li>
-          <li>Column phải có <code>overflow: hidden</code> để panel biến mất hẳn, không đè sang cột khác.</li>
-          <li>Panel không thay đổi chiều cao cột phải.</li>
+          <li>Thu: Forecast <code>translateX(0) → translateX(100% + 14px)</code>, opacity 1 → 0 (260ms).</li>
+          <li>Hiện lại: chạy ngược; Forecast nằm trên (z-index 2) nên trượt vào <b>đè lên</b> mascot stage đang mờ dần.</li>
+          <li>Cột phải <code>overflow: hidden</code>; layer không làm đổi chiều cao cột.</li>
+          <li>Mobile: translateY(10px) + opacity thay cho translateX.</li>
         </ul>
       </div>
       <div class="spec-card">
-        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg> Motion: mascot stage hiện</h3>
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5"/></svg> Motion: mascot stage</h3>
         <p><b>300ms</b> · trễ <b>120ms</b> sau khi Forecast bắt đầu rời đi.</p>
         <ul>
-          <li><code>translateX(42px) scale(.98) → none</code></li>
-          <li><code>opacity: 0 → 1</code> (280ms)</li>
-          <li>Đổi trạng thái mascot (listening → analyzing) không làm stage nhảy vị trí; chỉ đổi pose + copy, có thể pop nhẹ 180ms.</li>
-          <li>Khi mở lại Forecast, chạy ngược: stage mờ/trượt ra, Forecast trượt vào.</li>
+          <li><code>translateX(42px) scale(.98) → none</code>; opacity 0 → 1 (280ms).</li>
+          <li>Đổi state (listening → sneaky → analyzing) chỉ đổi pose + copy, không nhảy vị trí; có thể pop nhẹ 180ms.</li>
+          <li>Mascot float 5s giữ nguyên như hiện tại; <code>prefers-reduced-motion</code> tắt cả float/pop/slide.</li>
+          <li>Mở Forecast khi mascot đang hiện: stage mờ/trượt ra, Forecast trượt vào; focus chuyển như mục Responsive.</li>
         </ul>
       </div>
       <div class="spec-card">
-        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Bố cục &amp; trạng thái</h3>
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Không thay đổi gì khác</h3>
         <ul>
-          <li>Prompt card <b>trọn cột trái</b>; bỏ mini-stage 148px bên trong card.</li>
-          <li>Không mascot khi default; không mascot nếu Forecast đang mở.</li>
-          <li>Trong lúc recording/preview/analyzing: Forecast không mở lại được; mascot luôn ở cột phải (desktop) hoặc ngay dưới Recorder (mobile).</li>
-          <li>Trạng thái sau khi thu: <code>listening</code> → <code>analyzing</code> → kết quả ở ResultPanel.</li>
+          <li>Bỏ mascot mini 148px nằm trong prompt card; prompt card vẫn ở cột trái.</li>
+          <li>Recorder (idle/recording/preview/uploading), API chấm điểm, dữ liệu Forecast, lịch sử và Attempts giữ nguyên.</li>
+          <li>ResultPanel giữ nguyên thiết kế và hành vi; chỉ mô tả ở đây để thấy nó thế chỗ màn Luyện tập khi chấm xong.</li>
+          <li>Không backend/API change; toàn bộ là state UI phía client.</li>
         </ul>
       </div>
     </div>
 
-    <div class="note"><b>Điểm khác so với hiện tại:</b> bỏ mascot mini 148px nằm trong prompt card; mặc định không có mascot; cột phải chuyển giữa <b>Forecast</b> và <b>mascot stage</b> bằng thu gọn/hiện dần. Recorder, logic chấm điểm, chọn câu hỏi, lưu lịch sử và luồng kết quả không đổi.</div>
-    <div class="note"><b>Cần bạn xác nhận:</b> (1) bấm <b>thanh “Luyện Forecast”</b> khi chưa ghi âm sẽ thu gọn và cho mascot <code>sneaky</code> hiện ra — đúng như bạn mô tả chứ? (2) Khi đang ghi âm/đang chấm, tạm khóa việc mở lại Forecast để tránh xô lệch layout; chỉ mở lại sau khi “Ghi lại”/về trạng thái mặc định — ổn không?</div>
+    <div class="note"><b>Trả lời trực tiếp câu hỏi của bạn:</b> nếu <b>đang ghi âm</b> mà bấm mở lại Forecast → Forecast hiện ở cột phải, mascot ẩn, ghi âm vẫn tiếp tục (khung D). Dừng ghi → Nghe lại, Forecast vẫn mở (E). Bấm Gửi bài → Đang chấm, Forecast vẫn mở (H). Chấm xong → toàn bộ màn Luyện tập được thay bằng <b>ResultPanel</b> (I): không còn Forecast/mascot stage; panel điểm có “Nói lại” và nút “Forecast”. Bấm “Nói lại” → trở về mặc định (A).</div>
+    <div class="note"><b>Cần bạn xác nhận trước khi code:</b> (1) Chỉ tự thu Forecast ở lần bắt đầu ghi âm; nếu người dùng đã chủ động mở lại Forecast thì giữ nó mở qua Nghe lại / Gửi bài / Đang chấm — đúng ý bạn chứ? (2) Khi đang ghi âm / nghe lại / đang chấm: khoá chọn câu và đổi Part, nhưng vẫn xem được Forecast (banner giải thích) — ổn không? (3) Gửi/chấm lỗi: giữ nguyên lựa chọn cột phải, hiện thẻ lỗi, lượt chấm được hoàn — ổn không? (4) Kết quả (ResultPanel) giữ nguyên như hiện tại, chỉ thay đổi màn Luyện tập phía trước — ổn không?</div>
   </section>
 
   <div class="footer">
-    <div><b>EnglaVox</b> · UI proposal v1 · mở file HTML để xem animation thật</div>
-    <div>Default: no mascot · Forecast ↔ mascot stage</div>
+    <div><b>EnglaVox</b> · UI proposal v2 · mở file HTML để xem animation thật</div>
+    <div>v2 · 12 khung desktop + 4 mobile + ma trận 14 trạng thái</div>
   </div>
 </div>
 
@@ -321,6 +563,10 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const micSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>';
   const alertSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></svg>';
+  const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>';
+  const playSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg>';
+  const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const listSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>';
 
   function mascotHtml(state, size){
     const p = POSES[state] || POSES.sneaky;
@@ -334,26 +580,65 @@
     }
     return '<div class="wave'+(live?' live':'')+'" aria-hidden="true">'+bars+'</div>';
   }
-  function recorderHtml(mic, timer, recError){
-    if (mic === "recording") {
-      return '<button type="button" class="mic-btn recording" aria-label="Dừng ghi âm">'+micSvg+'</button>'+
-        '<div class="rec-copy"><b>Đang ghi âm…</b><span><span class="rec-time">'+(timer||"00:00")+'</span> / 65s · bấm micro để dừng và nghe lại</span>'+waveHtml(true)+'</div>';
+  function audioMock(timer){
+    let bars = "";
+    for (let i=0; i<46; i++) {
+      const h = 5 + Math.round(12 * Math.abs(Math.sin(i * 0.67)));
+      bars += '<i style="height:'+h+'px"></i>';
     }
-    if (mic === "analyzing") {
-      return '<button type="button" class="mic-btn uploading" aria-label="Đang tải lên" disabled>'+micSvg+'</button>'+
-        '<div class="rec-copy"><b>Đang tải lên và chuẩn bị chấm…</b><span>AI đang nghe lại câu trả lời của bạn</span><div class="progress"><i></i></div></div>';
-    }
-    return '<button type="button" class="mic-btn" aria-label="Bắt đầu ghi âm">'+micSvg+'</button>'+
-      '<div class="rec-copy"><b>Nhấn micro để ghi âm</b><span>Tối đa 65s · tối thiểu 3s</span>'+waveHtml(false)+
-      (recError ? '<div class="rec-error">'+alertSvg+'<span>Không thể truy cập micro. Vui lòng cấp quyền micro và thử lại.</span></div>' : '')+
-      '</div>';
+    return '<div class="audio-mock"><span class="play-dot" aria-hidden="true">'+playSvg+'</span><span class="audio-wave" aria-hidden="true">'+bars+'</span><span class="audio-time">'+esc(timer)+'</span></div>';
   }
-  function stageHtml(state, tag, cap, pill){
-    return '<button type="button" class="pill" aria-label="Mở Luyện Forecast">Luyện Forecast ›</button>'+
-      '<span class="stage-halo" aria-hidden="true"></span>'+
-      mascotHtml(state, 196)+
-      '<div class="stage-tag"><span class="dot"></span><span>'+esc(tag)+'</span></div>'+
-      '<div class="stage-cap">'+esc(cap)+'</div>';
+  function micCircle(mic){
+    if (mic === "recording") {
+      return '<button type="button" class="mic-btn recording" aria-label="Dừng ghi âm">'+micSvg+'</button>';
+    }
+    if (mic === "uploading") {
+      return '<button type="button" class="mic-btn uploading" aria-label="Đang tải lên" disabled>'+micSvg+'</button>';
+    }
+    if (mic === "preview") {
+      return '<span class="mic-btn done" aria-hidden="true">'+checkSvg+'</span>';
+    }
+    return '<button type="button" class="mic-btn" aria-label="Bắt đầu ghi âm">'+micSvg+'</button>';
+  }
+  function recorderHtml(mic, timer, recError){
+    const circle = micCircle(mic);
+    let copy = "";
+    if (mic === "recording") {
+      copy = '<div class="rec-copy"><b>Đang ghi âm…</b><span><span class="rec-time">'+esc(timer || "00:00")+'</span> / 65s · bấm micro để dừng và nghe lại</span>'+waveHtml(true)+'</div>';
+    } else if (mic === "preview") {
+      copy = '<div class="rec-copy"><b>Nghe lại trước khi gửi</b>'+audioMock((timer || "00:07")+" / 65s")+'<span>'+(timer || "00:07")+' · tối thiểu 3s</span></div>';
+    } else if (mic === "uploading") {
+      copy = '<div class="rec-copy"><b>Đang tải lên và chuẩn bị chấm…</b><span>AI đang nghe lại câu trả lời của bạn</span><div class="progress"><i></i></div></div>';
+    } else {
+      copy = '<div class="rec-copy"><b>Nhấn micro để ghi âm</b><span>Tối đa 65s · tối thiểu 3s</span>'+waveHtml(false)+
+        (recError ? '<div class="rec-error">'+alertSvg+'<span>Không thể truy cập micro. Vui lòng cấp quyền micro và thử lại.</span></div>' : '')+'</div>';
+    }
+    const actions = mic === "preview"
+      ? '<div class="rec-actions"><button type="button" class="btn btn-soft" data-action="rerecord">Ghi lại</button><button type="button" class="btn btn-primary" data-action="submit">Gửi bài</button></div>'
+      : "";
+    return '<div class="rec-row">'+circle+copy+'</div>'+actions;
+  }
+  function waitingHtml(){
+    return '<div class="card waiting">'+
+      '<div class="wait-top"><span class="wait-orb" aria-hidden="true"><i></i><i></i><i></i></span><div><b>Đang chấm bài…</b><span>AI đang nghe lại và chấm 4 tiêu chí IELTS</span></div></div>'+
+      '<div class="wait-steps">'+
+        '<div class="wait-step done"><span class="num">✓</span>Nhận audio</div>'+
+        '<div class="wait-step now"><span class="num">2</span>Xử lý âm thanh</div>'+
+        '<div class="wait-step"><span class="num">3</span>Chấm bằng AI</div>'+
+      '</div>'+
+      '<div class="wait-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>'+
+    '</div>';
+  }
+  function errorCardHtml(kind){
+    const grade = kind === "grade";
+    return '<div class="card error-card"><div class="error-row">'+alertSvg+
+      '<div><b>'+(grade ? "Chấm bài thất bại" : "Gửi bài thất bại")+'</b><span>'+
+      (grade ? "Lượt chấm đã được hoàn. Bạn có thể ghi lại và gửi lại câu trả lời." : "Không thể gửi câu trả lời. Kiểm tra kết nối rồi thử lại.")+
+      '</span></div></div></div>';
+  }
+  function partTabsHtml(locked){
+    return '<div class="part-tabs'+(locked ? " locked" : "")+'">'+
+      '<span class="on">Part 1</span><span>Part 2</span><span>Part 3</span></div>';
   }
   function promptHtml(){
     return '<div class="card prompt">'+
@@ -362,46 +647,109 @@
       '<button type="button" class="ghost-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg> Nghe câu hỏi</button>'+
     '</div>';
   }
-  const forecastHtml = '<div class="forecast">'+
-    '<button type="button" class="forecast-head" aria-label="Thu gọn Luyện Forecast">'+
+  const FC_TOPICS_HTML = '<div class="fc-topics">'+
+    '<span class="fc-topic on"><span class="tick">✓</span>Work &amp; Studies<span class="pin">★</span></span>'+
+    '<span class="fc-topic">Hometown<span class="pin">★</span></span>'+
+    '<span class="fc-topic">Friends<span class="pin">★</span></span>'+
+    '<span class="fc-topic">Home &amp; ...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Daily rou...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Music<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Reading<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Weather ...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Food &amp; c...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Sport &amp; ...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Technolo...<span class="pin">☆</span></span>'+
+  '</div>';
+  const FC_QS_HTML = '<div class="small"><b>Work &amp; Studies</b><span>Câu 1/4</span></div>'+
+    '<div class="fc-q on"><span class="qn">1.</span><span>What do you enjoy most about study or work?</span></div>'+
+    '<div class="fc-q"><span class="qn">2.</span><span>What do you dislike most about study or work?</span></div>'+
+    '<div class="fc-q"><span class="qn">3.</span><span>Do you work or are you a student?</span></div>'+
+    '<div class="fc-q"><span class="qn">4.</span><span>What kind of job would you like to have in the future?</span></div>';
+  function forecastContent(locked, lockText){
+    return '<button type="button" class="forecast-head" aria-label="Thu gọn Luyện Forecast" aria-expanded="true">'+
       '<b>Luyện Forecast · Part 1</b><span class="meta">64 câu · 16 chủ đề</span><span class="chev" aria-hidden="true">›</span>'+
     '</button>'+
-    '<div class="fc-body">'+
-      '<div class="fc-topics">'+
-        '<span class="fc-topic on"><span class="tick">✓</span>Work &amp; Studies<span class="pin">★</span></span>'+
-        '<span class="fc-topic">Hometown<span class="pin">★</span></span>'+
-        '<span class="fc-topic">Friends<span class="pin">★</span></span>'+
-        '<span class="fc-topic">Home &amp; ...<span class="pin">☆</span></span>'+
-        '<span class="fc-topic">Daily rou...<span class="pin">☆</span></span>'+
-        '<span class="fc-topic">Music<span class="pin">☆</span></span>'+
-        '<span class="fc-topic">Reading<span class="pin">☆</span></span>'+
-        '<span class="fc-topic">Weather ...<span class="pin">☆</span></span>'+
-        '<span class="fc-topic">Food &amp; c...<span class="pin">☆</span></span>'+
-        '<span class="fc-topic">Sport &amp; ...<span class="pin">☆</span></span>'+
-        '<span class="fc-topic">Technolo...<span class="pin">☆</span></span>'+
-      '</div>'+
-      '<div class="fc-qs">'+
-        '<div class="small"><b>Work &amp; Studies</b><span>Câu 1/4</span></div>'+
-        '<div class="fc-q on"><span class="qn">1.</span><span>What do you enjoy most about study or work?</span></div>'+
-        '<div class="fc-q"><span class="qn">2.</span><span>What do you dislike most about study or work?</span></div>'+
-        '<div class="fc-q"><span class="qn">3.</span><span>Do you work or are you a student?</span></div>'+
-        '<div class="fc-q"><span class="qn">4.</span><span>What kind of job would you like to have in the future?</span></div>'+
-      '</div>'+
-    '</div>'+
-  '</div>';
-
+    (locked ? '<div class="fc-lock">'+lockSvg+'<span>'+esc(lockText)+'</span></div>' : '')+
+    '<div class="fc-body'+(locked ? " locked" : "")+'">'+FC_TOPICS_HTML+'<div class="fc-qs">'+FC_QS_HTML+'</div></div>';
+  }
+  function infoFor(s){
+    if (s.error === "mic") return {state:"audio_error", tag:"Chưa nghe được bạn", cap:"Kiểm tra quyền micro hoặc kết nối rồi thử lại"};
+    if (s.error === "grade" || s.error === "submit") return {state:"determined", tag:"Có lỗi khi chấm bài", cap:"Thử lại — lượt chấm đã được hoàn"};
+    if (s.mic === "recording") return {state:"listening", tag:"Listening · mic đang bật", cap:"Nhấn micro để dừng khi nói xong"};
+    if (s.mic === "uploading") return {state:"analyzing", tag:"Đang phân tích câu trả lời…", cap:"AI đang nghe lại và chấm điểm"};
+    if (s.mic === "preview") return {state:"sneaky", tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nghe lại rồi bấm Gửi bài"};
+    return {state:"sneaky", tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nhấn micro để bắt đầu"};
+  }
+  function stageHtml(info){
+    return '<button type="button" class="pill" aria-label="Mở Luyện Forecast">Luyện Forecast ›</button>'+
+      '<span class="stage-halo" aria-hidden="true"></span>'+
+      mascotHtml(info.state, 196)+
+      '<div class="stage-tag"><span class="dot"></span><span>'+esc(info.tag)+'</span></div>'+
+      '<div class="stage-cap">'+esc(info.cap)+'</div>';
+  }
+  function lockTextFor(mic){
+    if (mic === "recording") return "Đang ghi âm — dừng ghi âm để đổi câu hỏi.";
+    if (mic === "preview") return "Câu trả lời đang chờ gửi — bấm Ghi lại nếu muốn đổi câu hỏi.";
+    if (mic === "uploading") return "Đang chấm câu trả lời này — chờ kết quả trước khi đổi câu hỏi.";
+    return "";
+  }
   function screenHtml(o){
     const view = o.view || "forecast";
     const mic = o.mic || "idle";
-    const state = o.mascot || "sneaky";
-    const tag = o.tag || (state === "listening" ? "Listening · mic đang bật" : state === "analyzing" ? "Đang phân tích câu trả lời…" : state === "audio_error" ? "Chưa nghe được bạn" : "Sẵn sàng khi bạn sẵn sàng");
-    const cap = o.cap || (state === "listening" ? "Nhấn micro để dừng khi nói xong" : state === "analyzing" ? "AI đang nghe lại và chấm điểm" : state === "audio_error" ? "Kiểm tra quyền micro hoặc kết nối rồi thử lại" : "Nhấn micro để bắt đầu");
-    const classes = ["pscreen", "view-"+view, o.pill ? "show-pill" : "", o.mobile ? "mobile" : ""].filter(Boolean).join(" ");
+    const error = o.error || null;
+    const locked = mic !== "idle";
+    const classes = ["pscreen","view-"+view, view === "mascot" ? "show-pill" : "", o.mobile ? "mobile" : ""].filter(Boolean).join(" ");
+    const timer = o.timer || (mic === "recording" || mic === "preview" ? "00:07" : "00:00");
+    const extra = (error === "grade" || error === "submit" ? errorCardHtml(error) : "") + (mic === "uploading" ? waitingHtml() : "");
     return '<div class="'+classes+'">'+
-      '<div class="ps-top"><h2>Luyện nói</h2><div class="part-tabs"><span class="on">Part 1</span><span>Part 2</span><span>Part 3</span></div></div>'+
+      '<div class="ps-top"><h2>Luyện nói</h2>'+partTabsHtml(locked)+'</div>'+
       '<div class="pgrid">'+
-        '<div class="pleft">'+promptHtml()+'<div class="card recorder">'+recorderHtml(mic, o.timer || "00:00", !!o.recError)+'</div></div>'+
-        '<div class="pright">'+forecastHtml+'<div class="mascot-stage">'+stageHtml(state, tag, cap)+'</div></div>'+
+        '<div class="pleft">'+promptHtml()+
+          '<div class="card recorder">'+recorderHtml(mic, timer, error === "mic")+'</div>'+
+          '<div class="left-extra">'+extra+'</div>'+
+        '</div>'+
+        '<div class="pright">'+
+          '<div class="forecast">'+forecastContent(locked, lockTextFor(mic))+'</div>'+
+          '<div class="mascot-stage">'+stageHtml(infoFor({mic, error}))+'</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }
+  function resultLeftHtml(){
+    return '<div class="card">'+
+      '<div class="ritem-head"><span class="chip">Part 1</span><span class="topic">What do you enjoy most about study or work?</span><span class="r-live">Lần gần nhất</span></div>'+
+      audioMock("0:00 / 0:07")+
+      '<div class="r-transcript-label">Bản ghi lời nói</div>'+
+      '<div class="r-transcript">I <span class="p">enjoy</span> <span class="g">to study</span> with my <span class="v">mates</span> because I can learn many <span class="g">thing</span> from them. I also like <span class="v">discuss</span> with friends after class.</div>'+
+    '</div>'+
+    '<div class="card r-sample"><b>Câu trả lời mẫu</b><p>I really enjoy studying with my classmates. We discuss new ideas after class, and that makes even difficult subjects easier to understand.</p></div>';
+  }
+  function resultGradeCard(){
+    return '<div class="card rgrade">'+
+      '<div class="rgrade-top"><div><div class="rsmall">Overall score</div><div class="rscore">6.5<small>±0.5</small></div></div>'+
+        '<button type="button" class="r-fc-btn" data-action="result-forecast">'+listSvg+' Forecast</button></div>'+
+      '<div class="rcrit"><span>Fluency<b>6.5</b></span><span>Lexical<b>6.5</b></span><span>Grammar<b>6.0</b></span><span>Pronunciation<b>7.0</b></span></div>'+
+      '<div class="rresult-box">'+mascotHtml("determined", 78)+
+        '<div class="rresult-copy"><b>Bạn đã hoàn thành câu trả lời này</b><p>Nghe lại, xem gợi ý sửa rồi thử nói tốt hơn.</p>'+
+        '<button type="button" class="btn btn-primary" data-action="again">Nói lại</button></div></div>'+
+      '<div class="result-note">Mô phỏng rút gọn <b>ResultPanel</b> hiện có (tab Nhận xét/Sửa, transcript tương tác, điểm 4 tiêu chí, mascot kết quả). Không có Forecast/mascot stage của màn Luyện tập; Forecast là nút trong panel điểm.</div>'+
+    '</div>';
+  }
+  function resultForecastCard(){
+    return '<div class="card rfc-card">'+
+      '<div class="rfc-top"><button type="button" class="btn btn-soft" data-action="result-back">← Kết quả</button><span class="rfc-title">Luyện Forecast · Part 1</span></div>'+
+      '<div class="rfc-topics"><span class="on">✓ Work &amp; Studies ★</span><span>Hometown ★</span><span>Friends ★</span><span>Home &amp; garden</span><span>Daily routine</span><span>Music</span></div>'+
+      '<div class="fc-qs" style="padding:0">'+FC_QS_HTML+'</div>'+
+      '<div class="result-note">Đây là <b>QuestionBank</b> hiện có được ResultPanel hiển thị ở cột phải khi bấm Forecast. “← Kết quả” quay lại panel điểm. Chọn câu khác → thoát kết quả về Luyện tập mặc định (Forecast mở) cho câu đó; nếu câu đã có bài chấm → ResultPanel của câu đó hiện ngay.</div>'+
+    '</div>';
+  }
+  function resultHtml(o){
+    const classes = ["pscreen","resultview", o.mobile ? "mobile" : ""].filter(Boolean).join(" ");
+    return '<div class="'+classes+'">'+
+      '<div class="ps-top"><h2>Luyện nói</h2>'+partTabsHtml(false)+'</div>'+
+      '<div class="pgrid">'+
+        '<div class="pleft rleft">'+resultLeftHtml()+'</div>'+
+        '<div class="rcol">'+(o.resultForecast ? resultForecastCard() : resultGradeCard())+'</div>'+
       '</div>'+
     '</div>';
   }
@@ -413,136 +761,273 @@
   /* ---------- Live demo ---------- */
   const demoScreen = document.getElementById("demoScreen");
   const demoStateEl = document.getElementById("demoState");
-  const DEMO_DEFAULT = {view:"forecast", mic:"idle", mascot:"sneaky", tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nhấn micro để bắt đầu", pill:false, timer:"00:00", elapsed:0};
-  let demoState = Object.assign({}, DEMO_DEFAULT);
+  let demoState = null;
   let demoTimer = null;
+  let gradeTimer = null;
 
-  function demoApply(){
-    const root = demoScreen.querySelector(".pscreen");
-    root.classList.remove("view-forecast","view-mascot","view-mid");
-    root.classList.add("view-"+demoState.view);
-    root.classList.toggle("show-pill", !!demoState.pill);
-    root.querySelector(".recorder").innerHTML = recorderHtml(demoState.mic, demoState.timer);
-    root.querySelector(".mascot-stage").innerHTML = stageHtml(demoState.mascot, demoState.tag, demoState.cap);
-    let label = "Mặc định: Forecast mở · không mascot";
-    if (demoState.view === "mascot" && demoState.mic === "recording") label = "Đang ghi âm · mascot listening";
-    else if (demoState.view === "mascot" && demoState.mic === "analyzing") label = "Đang chấm · mascot analyzing";
-    else if (demoState.view === "mascot" && demoState.mic === "idle") label = "Forecast đã thu gọn · mascot sneaky";
-    demoStateEl.textContent = label;
+  function defaultState(){
+    return {mode:"practice", mic:"idle", view:"forecast", error:null, timer:"00:00", elapsed:0, resultForecast:false};
   }
-  function stopTimer(){ if (demoTimer) { clearInterval(demoTimer); demoTimer = null; } }
-  function startTimer(){
-    stopTimer();
+  function clearTimers(){
+    if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+    if (gradeTimer) { clearTimeout(gradeTimer); gradeTimer = null; }
+  }
+  function startRecTimer(){
+    if (demoTimer) clearInterval(demoTimer);
     demoTimer = setInterval(() => {
-      if (demoState.mic !== "recording") return;
+      if (demoState.mode !== "practice" || demoState.mic !== "recording") return;
       demoState.elapsed += 1;
       const mm = String(Math.floor(demoState.elapsed/60)).padStart(2,"0");
       const ss = String(demoState.elapsed%60).padStart(2,"0");
       demoState.timer = mm+":"+ss;
       const el = demoScreen.querySelector(".rec-time");
       if (el) el.textContent = demoState.timer;
+      if (demoState.elapsed >= 65) {
+        if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+        demoState.mic = "preview";
+        demoApply();
+      }
     }, 1000);
   }
+  function startGradeTimer(){
+    if (gradeTimer) clearTimeout(gradeTimer);
+    gradeTimer = setTimeout(() => {
+      if (demoState.mode !== "practice" || demoState.mic !== "uploading") return;
+      demoState.mode = "result";
+      demoState.resultForecast = false;
+      demoApply();
+    }, 2400);
+  }
+  function demoLabel(s){
+    if (s.mode === "result") return "Kết quả chấm · ResultPanel" + (s.resultForecast ? " · Forecast đang mở" : " · panel điểm");
+    if (s.error === "mic") return "Lỗi micro · Forecast tự thu · mascot audio_error";
+    const names = {idle:"Chưa ghi âm", recording:"Đang ghi âm", preview:"Nghe lại", uploading:"Đang chấm"};
+    const right = s.view === "forecast" ? "Forecast mở · không mascot" : "Forecast thu · mascot " + infoFor(s).state;
+    const err = (s.error === "grade" || s.error === "submit") ? " · lỗi chấm" : "";
+    if (s.mic === "idle" && s.view === "forecast" && !s.error) return "Mặc định: Forecast mở · không mascot";
+    return names[s.mic] + " · " + right + err;
+  }
+  function demoApply(){
+    if (demoState.mode === "result") {
+      demoStateEl.textContent = demoLabel(demoState);
+      demoScreen.innerHTML = resultHtml({resultForecast: demoState.resultForecast});
+      return;
+    }
+    const root = demoScreen.querySelector(".pscreen");
+    if (!root || root.classList.contains("resultview")) {
+      demoScreen.innerHTML = screenHtml({view: demoState.view, mic: demoState.mic, error: demoState.error, timer: demoState.timer});
+    } else {
+      root.classList.toggle("view-forecast", demoState.view === "forecast");
+      root.classList.toggle("view-mascot", demoState.view === "mascot");
+      root.classList.toggle("show-pill", demoState.view === "mascot");
+      const locked = demoState.mic !== "idle";
+      const tabs = root.querySelector(".part-tabs");
+      if (tabs) tabs.classList.toggle("locked", locked);
+      const forecast = root.querySelector(".forecast");
+      if (forecast) forecast.innerHTML = forecastContent(locked, lockTextFor(demoState.mic));
+      const stage = root.querySelector(".mascot-stage");
+      if (stage) stage.innerHTML = stageHtml(infoFor(demoState));
+      const recorder = root.querySelector(".recorder");
+      if (recorder) recorder.innerHTML = recorderHtml(demoState.mic, demoState.timer, demoState.error === "mic");
+      const extra = root.querySelector(".left-extra");
+      if (extra) extra.innerHTML = (demoState.error === "grade" || demoState.error === "submit" ? errorCardHtml(demoState.error) : "") + (demoState.mic === "uploading" ? waitingHtml() : "");
+    }
+    demoStateEl.textContent = demoLabel(demoState);
+  }
   function resetDemo(){
-    stopTimer();
-    demoState = Object.assign({}, DEMO_DEFAULT);
+    clearTimers();
+    demoState = defaultState();
     demoApply();
   }
 
-  demoScreen.innerHTML = screenHtml({view:"forecast", mic:"idle", mascot:"sneaky", tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nhấn micro để bắt đầu", pill:false, timer:"00:00"});
-
   demoScreen.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
+    const action = btn.dataset.action;
+    if (action === "rerecord") {
+      clearTimers();
+      demoState = Object.assign({}, demoState, {mic:"idle", error:null, timer:"00:00", elapsed:0});
+      demoApply();
+      return;
+    }
+    if (action === "submit") {
+      if (demoState.mode !== "practice" || demoState.mic !== "preview") return;
+      if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+      demoState = Object.assign({}, demoState, {mic:"uploading", error:null});
+      demoApply();
+      startGradeTimer();
+      return;
+    }
+    if (action === "again") { resetDemo(); return; }
+    if (action === "result-forecast") {
+      if (demoState.mode !== "result") return;
+      demoState.resultForecast = true;
+      demoApply();
+      return;
+    }
+    if (action === "result-back") {
+      if (demoState.mode !== "result") return;
+      demoState.resultForecast = false;
+      demoApply();
+      return;
+    }
     if (btn.classList.contains("mic-btn")) {
-      if (demoState.mic === "analyzing") return;
+      if (demoState.mode !== "practice" || demoState.mic === "uploading") return;
       if (demoState.mic === "idle") {
-        stopTimer();
-        demoState = Object.assign({}, demoState, {view:"mascot", mic:"recording", mascot:"listening", pill:false, tag:"Listening · mic đang bật", cap:"Nhấn micro để dừng khi nói xong", elapsed:0, timer:"00:00"});
+        clearTimers();
+        demoState.error = null;
+        demoState.mic = "recording";
+        demoState.view = "mascot";
+        demoState.elapsed = 0;
+        demoState.timer = "00:00";
         demoApply();
-        startTimer();
+        startRecTimer();
       } else if (demoState.mic === "recording") {
-        stopTimer();
-        demoState = Object.assign({}, demoState, {mic:"analyzing", mascot:"analyzing", pill:false, tag:"Đang phân tích câu trả lời…", cap:"AI đang nghe lại và chấm điểm"});
+        if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+        demoState.mic = "preview";
         demoApply();
       }
       return;
     }
-    if (btn.closest(".forecast-head")) {
-      if (demoState.mic !== "idle") return;
-      if (demoState.view === "forecast") {
-        demoState = Object.assign({}, demoState, {view:"mascot", mascot:"sneaky", pill:true, tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nhấn micro để bắt đầu"});
-        demoApply();
-      } else {
-        demoState = Object.assign({}, demoState, {view:"forecast", mascot:"sneaky", pill:false});
-        demoApply();
-      }
-      return;
-    }
-    if (btn.classList.contains("pill")) {
-      if (demoState.mic !== "idle") return;
-      demoState = Object.assign({}, demoState, {view:"forecast", mascot:"sneaky", pill:false});
+    if (btn.classList.contains("pill") || btn.closest(".forecast-head")) {
+      if (demoState.mode !== "practice") return;
+      demoState.view = demoState.view === "forecast" ? "mascot" : "forecast";
       demoApply();
     }
   });
   document.getElementById("resetDemo").addEventListener("click", resetDemo);
-  demoApply();
+  document.getElementById("simMicError").addEventListener("click", () => {
+    resetDemo();
+    demoState.view = "mascot";
+    demoState.error = "mic";
+    demoApply();
+  });
+  document.getElementById("simGradeError").addEventListener("click", () => {
+    resetDemo();
+    demoState.view = "mascot";
+    demoState.error = "grade";
+    demoApply();
+  });
 
   /* ---------- Storyboard frames ---------- */
   const frames = [
     {
       letter:"A",
       title:"Mặc định — không mascot",
-      desc:"Chưa ghi âm: cột phải là Luyện Forecast. Prompt card chiếm trọn cột trái; không còn mini-stage 148px nằm chung với câu hỏi.",
-      opts:{view:"forecast", mic:"idle", mascot:"sneaky", pill:false}
+      desc:"Vào trang / sau “Nói lại” / sau khi chọn câu hoặc đổi Part khi idle: cột phải là Luyện Forecast; prompt card chiếm trọn cột trái; KHÔNG mascot.",
+      opts:{view:"forecast", mic:"idle"}
     },
     {
       letter:"B",
-      title:"Đang chuyển — Forecast thu sang phải & mờ dần",
-      desc:"0–260ms: Forecast trượt sang phải, opacity giảm; sau khoảng 120ms mascot stage bắt đầu hiện ở cùng cột. Cột trái không đổi vị trí.",
-      opts:{view:"mid", mic:"recording", mascot:"listening", pill:false, timer:"00:07"}
+      title:"Idle — bấm thanh Forecast: Forecast thu, mascot Sneaky",
+      desc:"Forecast trượt sang phải & mờ dần (320ms); mascot sneaky hiện ở cùng cột; pill “Luyện Forecast ›” ở góc trên phải để mở lại. Bấm pill → về A. Ghi âm chưa bắt đầu.",
+      opts:{view:"mascot", mic:"idle"}
     },
     {
       letter:"C",
-      title:"Đang ghi âm — mascot Listening",
-      desc:"Bấm micro: Forecast tự thu gọn, mascot stage hiện thay vào chỗ đó; Recorder chuyển sang đang ghi (waveform động, đồng hồ chạy).",
-      opts:{view:"mascot", mic:"recording", mascot:"listening", pill:false, timer:"00:07"}
+      title:"Ghi âm — bấm micro: Forecast TỰ thu, mascot Listening",
+      desc:"Recorder chuyển sang đang ghi (nút đỏ, waveform động, đồng hồ). Forecast tự thu, mascot listening hiện thay; pill vẫn có để mở lại Forecast. Nếu Forecast đang thu sẵn thì giữ nguyên layer.",
+      opts:{view:"mascot", mic:"recording", timer:"00:07"}
     },
     {
       letter:"D",
-      title:"Chờ chấm điểm — mascot Analyzing",
-      desc:"Sau khi dừng/gửi bài: giữ nguyên bố cục đã thu; Recorder chuyển sang trạng thái tải lên; mascot đổi sang analyzing. Forecast vẫn ẩn.",
-      opts:{view:"mascot", mic:"analyzing", mascot:"analyzing", pill:false, timer:"00:07"}
+      title:"Đang ghi âm + mở lại Forecast — ghi âm vẫn tiếp tục (đúng trường hợp bạn hỏi)",
+      desc:"Bấm pill “Luyện Forecast ›” khi đang ghi âm: Forecast trượt vào, mascot ẩn, đồng hồ và waveform vẫn chạy. Hàng câu/topic và tab Part bị khoá (mờ) kèm banner “Đang ghi âm — dừng ghi âm để đổi câu hỏi.” Bấm thanh Forecast lần nữa → về C.",
+      opts:{view:"forecast", mic:"recording", timer:"00:07"}
     },
     {
       letter:"E",
-      title:"Click thanh Forecast khi chưa ghi âm — Forecast đang thu",
-      desc:"0–260ms: Forecast trượt sang phải & mờ dần; Recorder vẫn idle; sau ~120ms mascot stage bắt đầu hiện ở cùng cột.",
-      opts:{view:"mid", mic:"idle", mascot:"sneaky", pill:false, tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nhấn micro để bắt đầu"}
+      title:"Nghe lại (preview) — Forecast vẫn mở",
+      desc:"Bấm micro đỏ hoặc hết 65s: Recorder chuyển sang Nghe lại với audio + “Ghi lại” / “Gửi bài”; không tự gửi. Cột phải giữ nguyên lựa chọn trước đó — ở đây Forecast đang mở, không mascot.",
+      opts:{view:"forecast", mic:"preview", timer:"00:07"}
     },
     {
       letter:"F",
-      title:"Click thanh Forecast khi chưa ghi âm — mascot idle",
-      desc:"Forecast thu sang phải rồi biến mất; mascot sneaky hiện thay vào. Nút “Luyện Forecast ›” ở góc trên phải để mở lại Forecast (chỉ khi idle).",
-      opts:{view:"mascot", mic:"idle", mascot:"sneaky", pill:true, tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nhấn micro để bắt đầu"}
+      title:"Nghe lại + Forecast thu — mascot Sneaky",
+      desc:"Nếu Forecast đang thu (hoặc bấm thu ngay lúc preview): mascot sneaky hiện, pill vẫn mở lại được. “Ghi lại” → Idle, giữ layer; “Gửi bài” → Đang chấm, mascot analyzing (G).",
+      opts:{view:"mascot", mic:"preview", timer:"00:07"}
     },
     {
       letter:"G",
+      title:"Đang chấm + Forecast thu — mascot Analyzing",
+      desc:"Gửi bài khi Forecast đang thu: Recorder chuyển Đang chấm, thẻ tiến trình hiện bên trái; mascot analyzing bên phải; pill vẫn mở được Forecast. Không còn nút micro.",
+      opts:{view:"mascot", mic:"uploading", timer:"00:07"}
+    },
+    {
+      letter:"H",
+      title:"Đang chấm + Forecast mở — Forecast vẫn mở",
+      desc:"Đúng luồng D → E → H: người dùng mở Forecast khi đang ghi và giữ nó mở qua lúc gửi. Recorder + thẻ tiến trình vẫn chạy; cột phải vẫn là Forecast, không mascot; đổi câu/Part bị khoá kèm banner. Bấm thanh Forecast → G. Chấm xong → I bất kể layer đang là gì.",
+      opts:{view:"forecast", mic:"uploading", timer:"00:07"}
+    },
+    {
+      letter:"I",
+      title:"Chấm xong — ResultPanel thế chỗ toàn bộ màn Luyện tập",
+      desc:"Kết quả hiện: prompt, Recorder, Forecast/mascot stage đều biến mất. Panel điểm có mascot kết quả, nút “Nói lại” và “Forecast”. Bấm “Nói lại” → về mặc định A (Forecast mở, không mascot).",
+      result:false
+    },
+    {
+      letter:"J",
+      title:"Trong kết quả — bấm Forecast",
+      desc:"ResultPanel chuyển cột phải sang QuestionBank hiện có, nút “← Kết quả” quay lại panel điểm. Chọn câu khác → về Luyện tập mặc định (Forecast mở) cho câu đó; nếu câu đã có bài chấm → ResultPanel câu đó hiện ngay.",
+      result:true
+    },
+    {
+      letter:"K",
       title:"Lỗi micro — mascot Audio error",
-      desc:"Nếu quyền micro bị từ chối hoặc lỗi audio: giữ bố cục đã thu, Recorder báo lỗi, mascot đổi sang audio_error; bấm “Ghi lại”/sửa quyền để thử lại.",
-      opts:{view:"mascot", mic:"idle", mascot:"audio_error", pill:false, tag:"Chưa nghe được bạn", cap:"Kiểm tra quyền micro hoặc kết nối rồi thử lại", recError:true}
+      desc:"Quyền micro bị từ chối hoặc lỗi audio khi bắt đầu ghi: Forecast tự thu, Recorder báo lỗi, mascot audio_error + pill. Bấm micro lại để thử; Forecast vẫn mở được, Recorder giữ thông báo lỗi tới lần thử tiếp theo.",
+      opts:{view:"mascot", mic:"idle", error:"mic"}
+    },
+    {
+      letter:"L",
+      title:"Gửi / chấm thất bại — giữ nguyên lựa chọn cột phải",
+      desc:"Thẻ lỗi bên trái, lượt chấm được hoàn. Nếu mascot đang hiện → determined (“Thử lại”); nếu Forecast đang mở → vẫn mở. Lỗi không tự đổi layer; bấm micro để ghi lại.",
+      opts:{view:"mascot", mic:"idle", error:"grade"}
     }
   ];
   const framesEl = document.getElementById("frames");
   framesEl.innerHTML = frames.map(f => (
     '<div class="frame">'+
       '<div class="frame-head"><span class="frame-letter">'+f.letter+'</span><div><b>'+f.title+'</b><span>'+f.desc+'</span></div></div>'+
-      screenHtml(f.opts)+
+      (f.result !== undefined ? resultHtml({resultForecast:f.result}) : screenHtml(f.opts))+
     '</div>'
   )).join("");
 
-  const mobileEl = document.getElementById("mobileFrame");
-  mobileEl.innerHTML = screenHtml({view:"mascot", mic:"recording", mascot:"listening", pill:false, timer:"00:07", mobile:true});
+  const mobileCases = [
+    {
+      letter:"Md1",
+      title:"Mobile · mặc định",
+      desc:"Recorder ở trên, Forecast ở dưới; không mascot. Đây là trạng thái sau “Nói lại” và sau khi đổi câu/Part khi idle.",
+      opts:{view:"forecast", mic:"idle", mobile:true}
+    },
+    {
+      letter:"Md2",
+      title:"Mobile · đang ghi âm + mở Forecast",
+      desc:"Forecast nằm dưới Recorder, có banner khoá chọn câu; ghi âm vẫn chạy. Mở/đóng Forecast trên mobile dùng fade + trượt dọc 10px.",
+      opts:{view:"forecast", mic:"recording", timer:"00:07", mobile:true}
+    },
+    {
+      letter:"Md3",
+      title:"Mobile · nghe lại + Forecast thu",
+      desc:"Mascot stage + pill hiện ngay dưới Recorder, thay vị trí Forecast. “Ghi lại” / “Gửi bài” vẫn trong Recorder phía trên.",
+      opts:{view:"mascot", mic:"preview", timer:"00:07", mobile:true}
+    },
+    {
+      letter:"Md4",
+      title:"Mobile · chấm xong",
+      desc:"ResultPanel xếp dọc: transcript → panel điểm. Không còn công tắc Forecast/mascot của màn Luyện tập.",
+      result:false,
+      mobile:true
+    }
+  ];
+  const mobileGrid = document.getElementById("mobileGrid");
+  mobileGrid.innerHTML = mobileCases.map(f => (
+    '<div class="frame">'+
+      '<div class="frame-head"><span class="frame-letter">'+f.letter+'</span><div><b>'+f.title+'</b><span>'+f.desc+'</span></div></div>'+
+      (f.result !== undefined ? resultHtml({resultForecast:f.result, mobile:true}) : screenHtml(f.opts))+
+    '</div>'
+  )).join("");
+
+  resetDemo();
 })();
 </script>
 </body>
