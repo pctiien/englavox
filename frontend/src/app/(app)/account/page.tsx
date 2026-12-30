@@ -105,7 +105,6 @@ export default function AccountPage() {
               <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-extrabold text-brand-deep">
                 {upcoming.length} gói đang chờ
               </span>
-              <EnglaVoxMascot state="sneaky" size={70} motion="float" className="-my-4 shrink-0" />
             </div>
           </div>
           <div className="relative space-y-2.5 pl-6">
