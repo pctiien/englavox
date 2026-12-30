@@ -5,7 +5,6 @@ import Link from "next/link";
 import { PageTitle } from "@/components/ui";
 import { CloseIcon, PauseIcon, PlayIcon } from "@/components/Icons";
 import { PronunciationModal } from "@/components/PronunciationModal";
-import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 import {
   addEntry,
   createNotebook,
@@ -88,8 +87,6 @@ function MenuIcon() {
 export default function VocabPage() {
   const [notebooks, setNotebooks] = useState<VocabNotebook[]>([]);
   const [entries, setEntries] = useState<VocabEntry[]>([]);
-  const [reviewing, setReviewing] = useState(false);
-  const [reviewIdx, setReviewIdx] = useState(0);
   const [showAdd, setShowAdd] = useState(false);
   const [newPhrase, setNewPhrase] = useState("");
   const [newMeaning, setNewMeaning] = useState("");
@@ -155,33 +152,6 @@ export default function VocabPage() {
     return m;
   }, [notebooks, entries]);
 
-  // "Ôn tập hôm nay" picks up to 5 entries (latest or un-reviewed; simple: latest 5).
-  const reviewItems = useMemo(
-    () => [...entries].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5),
-    [entries]
-  );
-
-  const startReview = () => {
-    if (!reviewItems.length) return;
-    setReviewIdx(0);
-    setReviewing(true);
-    toggleSpeak("review-0-" + reviewItems[0].id, reviewItems[0].phrase);
-  };
-
-  const nextReview = () => {
-    if (!reviewItems.length) return;
-    const next = (reviewIdx + 1) % reviewItems.length;
-    setReviewIdx(next);
-    toggleSpeak("review-" + next + "-" + reviewItems[next].id, reviewItems[next].phrase);
-  };
-
-  const shuffleReview = () => {
-    if (!reviewItems.length) return;
-    const next = Math.floor(Math.random() * reviewItems.length);
-    setReviewIdx(next);
-    toggleSpeak("review-" + next + "-" + reviewItems[next].id, reviewItems[next].phrase);
-  };
-
   const createNewNotebook = () => {
     const name = newNotebook.trim();
     if (!name) return;
@@ -238,101 +208,6 @@ export default function VocabPage() {
         >
           + Thêm từ
         </button>
-      </div>
-
-      {/* ===== Ôn tập hôm nay ===== */}
-      <div className="mb-5 rounded-card border border-line bg-surface p-5">
-        {reviewing && reviewItems[reviewIdx] ? (
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => toggleSpeak("review-" + reviewIdx + "-" + reviewItems[reviewIdx].id, reviewItems[reviewIdx].phrase)}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-brand/30 bg-brand-soft text-brand-deep"
-              aria-label={speaking.key === "review-" + reviewIdx + "-" + reviewItems[reviewIdx].id && speaking.playing ? "Tạm dừng" : "Nghe lại"}
-            >
-              {speaking.key === "review-" + reviewIdx + "-" + reviewItems[reviewIdx].id && speaking.playing ? (
-                <PauseIcon size={15} />
-              ) : (
-                <PlayIcon size={16} />
-              )}
-            </button>
-            <div className="min-w-0 flex-1">
-              <b className="block text-[18px] font-extrabold text-ink">
-                {reviewItems[reviewIdx].phrase}
-              </b>
-              <span className="block text-[13px] text-muted">
-                {reviewItems[reviewIdx].meaning ?? "Chưa có nghĩa"}
-              </span>
-            </div>
-            <span className="rounded-full bg-surface-3 px-2.5 py-1 text-[11.5px] font-bold text-muted">
-              {reviewIdx + 1}/{reviewItems.length}
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={nextReview}
-                className="rounded-xl bg-brand px-4 py-2 text-[13px] font-bold text-white"
-              >
-                Tiếp tục
-              </button>
-              <button
-                type="button"
-                onClick={() => setReviewing(false)}
-                className="rounded-xl border border-line bg-surface px-4 py-2 text-[13px] font-bold text-ink"
-              >
-                Dừng
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={shuffleReview}
-              className="text-[12.5px] font-semibold text-muted hover:text-ink"
-            >
-              Đổi từ
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-4">
-            <EnglaVoxMascot
-              state="vocab_review"
-              size={88}
-              motion="float"
-              className="hidden shrink-0 sm:block"
-            />
-            <div className="min-w-0 flex-1">
-              <h3 className="text-[16px] font-extrabold text-ink">
-                Hôm nay ôn {reviewItems.length} từ
-              </h3>
-              <p className="mt-1 text-[12.5px] text-muted">
-                {reviewItems.length
-                  ? reviewItems.map((e) => e.phrase).join(" · ")
-                  : "Chưa có cụm nào — lưu cụm hay từ phần Câu mẫu trong kết quả chấm."}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={startReview}
-              disabled={!reviewItems.length}
-              className="rounded-xl bg-brand px-5 py-2.5 text-[14px] font-extrabold text-white disabled:opacity-50"
-            >
-              Ôn luôn
-            </button>
-            <button
-              type="button"
-              onClick={shuffleReview}
-              disabled={!reviewItems.length}
-              className="rounded-xl px-3 py-2.5 text-[13px] font-bold text-muted hover:text-ink disabled:opacity-50"
-            >
-              Đổi từ
-            </button>
-            <Link
-              href="/flashcard"
-              className="rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface-3"
-            >
-              Flashcard →
-            </Link>
-          </div>
-        )}
       </div>
 
       {/* ===== Notebooks sections ===== */}

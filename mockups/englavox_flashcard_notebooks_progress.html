@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglaVox — Flashcard: chọn sổ từ vựng &amp; tiến độ</title>
+<style>
+  :root{
+    --brand:#10B981; --brand-deep:#059669; --brand-soft:#ECFDF5; --mint:#6EE7B7;
+    --amber:#F97316; --amber-soft:#FFF7ED; --amber-deep:#C2410C;
+    --danger:#F43F5E; --danger-soft:#FFF1F2;
+    --page:#F8FAFC; --surface:#FFFFFF; --line:#E2E8F0; --surface-2:#F8FAFC; --surface-3:#F1F5F9;
+    --ink:#0F172A; --muted:#64748B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1300px;margin:0 auto;padding:28px 28px 80px}
+  .mockbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .mockbar .left{display:flex;align-items:center;gap:10px}
+  .mock-tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-deep);background:var(--brand-soft);border:1px solid #A7F3D0;padding:5px 10px;border-radius:999px}
+  .mock-title{font-size:13px;font-weight:700;color:var(--muted)}
+  .mockbar .right{font-size:12px;color:var(--muted)}
+  .cover{position:relative;overflow:hidden;border-radius:28px;padding:36px 40px 32px;color:#fff;background:radial-gradient(900px 460px at 90% -20%,rgba(110,231,183,.28),transparent 60%),linear-gradient(135deg,#053B2C 0%,#065F46 42%,#059669 78%,#10B981 110%);box-shadow:0 26px 54px -28px rgba(5,150,105,.55)}
+  .cover h1{margin:0;font-size:33px;line-height:1.18;letter-spacing:-.025em;font-weight:800;max-width:860px}
+  .cover h1 em{font-style:normal;color:var(--mint)}
+  .cover p{max-width:800px;margin:10px 0 0;font-size:14px;color:rgba(255,255,255,.82)}
+  .cover-pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+  .cover-pills span{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;color:#fff}
+  .cover-pills b{color:var(--mint)}
+  .png-note{margin-top:12px;font-size:11.5px;color:rgba(255,255,255,.65)}
+  section{margin-top:30px}
+  .sec-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px}
+  .sec-num{flex:none;width:32px;height:32px;border-radius:10px;background:var(--brand-soft);border:1px solid #A7F3D0;color:var(--brand-deep);font-size:12px;font-weight:800;display:grid;place-items:center}
+  .sec-head h2{font-size:22px;line-height:1.25;letter-spacing:-.02em;margin:0;font-weight:800}
+  .sec-head p{margin:3px 0 0;color:var(--muted);font-size:13px;max-width:900px}
+  .note{border-left:3px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;padding:11px 14px;font-size:12.5px;color:#065F46;margin-top:12px}
+  .note b{font-weight:800}
+  .amber-note{border-left-color:var(--amber);background:var(--amber-soft);color:#9A3412}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+  .eyebrow{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .hint{font-size:11.5px;color:var(--muted);line-height:1.55;margin:10px 0 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:11px;font-size:12.5px;font-weight:700;padding:9px 14px;font-family:inherit;cursor:pointer;text-decoration:none}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 10px 20px -12px rgba(5,150,105,.65)}
+  .btn-soft{background:#fff;border-color:var(--line);color:#334155}
+  .btn-warm{background:var(--amber-soft);border-color:#FED7AA;color:var(--amber-deep)}
+  .btn-sm{padding:7px 11px;font-size:11.5px;border-radius:10px}
+  .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #A7F3D0;border-radius:999px;background:var(--brand-soft);padding:4px 10px;font-size:10.5px;font-weight:800;color:var(--brand-deep)}
+  .chip-slate{background:var(--surface-3);border-color:var(--line);color:var(--muted)}
+  .chip-warm{background:var(--amber-soft);border-color:#FED7AA;color:var(--amber-deep)}
+  .icon{width:14px;height:14px;flex:none}
+
+  /* ---------- Page ---------- */
+  .app{background:var(--page)}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .page-head h1{margin:0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+  .page-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+  .head-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  .add-helper{font-size:11px;font-weight:600;color:var(--muted);line-height:1.35;text-align:right}
+  .add-helper b{display:block;color:#334155;font-weight:800}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:all .18s ease;background:#0F172A;color:#fff;border-radius:12px;padding:11px 16px;font-size:12.5px;font-weight:600;box-shadow:0 14px 34px rgba(15,23,42,.28);z-index:20}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .topgrid{display:grid;grid-template-columns:1.07fr .93fr;gap:16px;margin-top:16px;align-items:stretch}
+  .main-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px;align-items:start}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .card-head h2{margin:3px 0 0;font-size:18px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+
+  /* selector */
+  .select-card{display:flex;flex-direction:column}
+  .select-right{text-align:right;flex:none}
+  .summary{display:block;font-size:12px;font-weight:800;color:var(--brand-deep);white-space:nowrap}
+  .link-btn{margin-top:3px;border:0;background:transparent;padding:0;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--brand-deep);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .nb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .nb{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 10px;font-family:inherit;font-size:12px;font-weight:700;color:#334155;text-align:left;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+  .nb:hover{background:var(--surface-3)}
+  .nb .check{width:18px;height:18px;flex:none;border-radius:6px;border:1.5px solid #CBD5E1;background:#fff;display:grid;place-items:center;color:transparent;font-size:11px;font-weight:900}
+  .nb .nb-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nb .nb-count{margin-left:auto;flex:none;font-size:10.5px;font-weight:600;color:var(--muted)}
+  .nb.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep)}
+  .nb.on .check{background:var(--brand);border-color:var(--brand);color:#fff}
+  .nb.on .nb-count{color:var(--brand-deep)}
+  .select-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:12px;font-size:10.5px;color:var(--muted);line-height:1.5}
+  .select-foot b{font-weight:700;color:#475569}
+
+  /* progress */
+  .progress-card{display:flex;flex-direction:column}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .stat{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:10px 11px;min-width:0}
+  .stat .lbl{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .stat b{display:flex;align-items:baseline;gap:4px;margin-top:3px;font-size:23px;line-height:1;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .stat b small{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .stat b .flame{color:var(--amber);width:18px;height:18px;align-self:center;margin-right:1px}
+  .chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:8px;height:126px;margin-top:14px;padding:0 2px;border-bottom:1px solid var(--line)}
+  .day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
+  .day .val{height:13px;font-size:10px;font-weight:800;color:#475569;font-variant-numeric:tabular-nums}
+  .day .bar{width:32px;max-width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#A7F3D0,#6EE7B7);transition:height .2s ease}
+  .day.today .bar{background:linear-gradient(180deg,var(--brand),var(--brand-deep));box-shadow:0 6px 14px -8px rgba(5,150,105,.7)}
+  .day .bar.zero{height:4px;background:var(--surface-3);border-radius:3px;box-shadow:none}
+  .day .dow{margin-top:4px;font-size:10.5px;font-weight:700;color:var(--muted)}
+  .day.today .dow{color:var(--brand-deep);font-weight:800}
+  .chart-foot{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:var(--muted)}
+  .legend{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .legend i{display:block;width:9px;height:9px;border-radius:3px;background:linear-gradient(180deg,var(--brand),var(--brand-deep))}
+
+  /* flashcard */
+  .fc-card{position:relative;overflow:hidden}
+  .fc-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+  .fc-body{display:block;margin-top:14px;position:relative;min-height:250px}
+  .fc-copy{position:relative;z-index:1;max-width:72%}
+  .word{font-size:32px;line-height:1.12;font-weight:800;letter-spacing:-.025em;color:var(--ink);overflow-wrap:anywhere}
+  .ipa{margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:700;color:var(--brand-deep);overflow-wrap:anywhere}
+  .meaning{margin-top:15px;font-size:14px;font-weight:700;color:var(--ink)}
+  .context{margin-top:7px;font-size:12px;line-height:1.55;color:var(--muted)}
+  .source{margin-top:11px}
+  .src-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);padding:4px 9px;font-size:10px;font-weight:700;color:var(--muted)}
+  .inline-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .fc-mascot{position:absolute;right:0;top:2px;z-index:0;width:132px;pointer-events:none}
+  .fc-mascot-wrap{position:absolute;right:-2px;top:0;width:132px;pointer-events:none}
+  .fc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+  .fc-actions .helper{font-size:10.5px;line-height:1.45;color:var(--muted);max-width:340px}
+  .fc-empty{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 10px 8px}
+  .fc-empty h3{margin:4px 0 0;font-size:16px;font-weight:800;color:var(--ink)}
+  .fc-empty p{margin:5px 0 0;max-width:330px;font-size:12px;line-height:1.65;color:var(--muted)}
+  .fc-empty .btn{margin-top:13px}
+  .fc-empty .mascot{width:132px}
+  [hidden]{display:none!important}
+
+  /* grammar */
+  .grammar-card{padding:18px}
+  .grammar-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .grammar-head span:last-child{font-size:11px;font-weight:700;color:var(--muted)}
+  .gq{margin-top:15px;font-size:12.5px;color:var(--muted)}
+  .gs{margin:7px 0 0;font-size:16px;line-height:1.6;font-weight:700;color:var(--ink)}
+  .gs mark{padding:1px 4px;border-radius:5px;background:var(--brand-soft);color:var(--brand-deep)}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+  .opt{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:8px 11px;font-size:12px;font-weight:600;color:#334155}
+  .opt.correct{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep);font-weight:800}
+  .opt.wrong{border-color:#FDA4AF;background:var(--danger-soft);color:var(--danger);text-decoration:line-through}
+  .explain{margin-top:14px;border-left:3px solid var(--brand);border-radius:0 10px 10px 0;background:var(--brand-soft);padding:10px 12px;font-size:12px;line-height:1.55;color:var(--brand-deep)}
+  .gc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+  .gc-foot span{font-size:11.5px;font-weight:600;color:var(--muted)}
+
+  /* mockup mascot sprite */
+  .mascot{display:block;width:132px;aspect-ratio:266/252;background-repeat:no-repeat;background-size:505.263% 300%;background-position:calc(3.71% + var(--c) * 23.4926%) calc((var(--r) + 1) * 50%)}
+  .mascot.s1{background-image:url('../frontend/public/brand/mascot-sheet-1.png');background-position-y:calc(48.71% + var(--r) * 48.41%)}
+  .mascot.s2{background-image:url('../frontend/public/brand/mascot-sheet-2.png');background-position-y:calc(46.13% + var(--r) * 50.4%)}
+  .mascot-float{animation:floatY 5s ease-in-out infinite}
+
+  /* specs */
+  .spec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+  .spec-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px 17px}
+  .spec-card h3{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:13px;font-weight:800}
+  .spec-card p, .spec-card li{font-size:12px;color:var(--muted);line-height:1.65}
+  .spec-card p{margin:0}
+  .spec-card ul{margin:6px 0 0;padding-left:17px}
+  .spec-card li{margin:3px 0}
+  .ictx{width:17px;height:17px;color:var(--brand-deep);flex:none}
+  .trigger-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .trigger-table th{text-align:left;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);padding:10px 12px;font-weight:800}
+  .trigger-table td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top;color:#475569;line-height:1.6}
+  .trigger-table td:first-child{font-weight:700;color:var(--ink);width:28%}
+  .trigger-table code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--surface-3);border-radius:5px;padding:2px 5px;color:#334155}
+  .footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:center;color:var(--muted);font-size:11.5px}
+  .footer b{color:var(--brand-deep)}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @media (max-width:1080px){.spec-grid{grid-template-columns:1fr}.topgrid,.main-grid{grid-template-columns:1fr}.fc-copy{max-width:78%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mockbar">
+    <div class="left"><span class="mock-tag">UI Proposal · v1</span><span class="mock-title">EnglaVox — Flashcard: chọn sổ từ vựng &amp; tiến độ ôn tập</span></div>
+    <div class="right">Đề xuất · chưa code · 31/12/2026</div>
+  </div>
+
+  <header class="cover">
+    <h1>Flashcard — chọn sổ, <em>theo dõi tiến độ,</em><br>thêm từ ở Sổ từ vựng.</h1>
+    <p>Flashcard lấy toàn bộ từ vựng từ các sổ được chọn. Người dùng có thể chọn một hoặc nhiều sổ để luyện; tracker ghi lại số từ đã luyện qua từng ngày. Muốn thêm từ mới, bấm “Thêm từ mới” để quay lại trang Sổ từ vựng.</p>
+    <div class="cover-pills">
+      <span><b>Mặc định</b> tất cả sổ có từ</span>
+      <span><b>Chọn nhiều sổ</b> · 2/4 sổ</span>
+      <span><b>Tracker</b> hôm nay · 7 ngày · chuỗi</span>
+      <span><b>Thêm từ</b> → /vocab</span>
+    </div>
+    <div class="png-note">Ảnh PNG minh họa trạng thái đang chọn 2/4 sổ · mở file HTML để bấm thử chọn/bỏ chọn (mặc định HTML: tất cả sổ có từ được chọn).</div>
+  </header>
+
+  <section>
+    <div class="app">
+      <div class="page-head">
+        <div>
+          <h1>Flashcard</h1>
+          <p>Ôn nhanh từ đã lưu và ngữ pháp trọng tâm — mỗi ngày một ít.</p>
+        </div>
+        <div class="head-actions">
+          <span class="add-helper"><b>Thêm từ mới tại Sổ từ vựng</b>Không thêm từ trực tiếp ở Flashcard</span>
+          <button class="btn btn-primary" id="addVocabBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Thêm từ mới
+          </button>
+        </div>
+      </div>
+
+      <div class="topgrid">
+        <div class="card select-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Bộ thẻ đang luyện</div>
+              <h2>Chọn sổ từ vựng</h2>
+            </div>
+            <div class="select-right">
+              <span class="summary" id="summary">Đang luyện 4/4 sổ · 30 từ</span>
+              <button class="link-btn" id="toggleAll" type="button">Chọn tất cả</button>
+            </div>
+          </div>
+          <div class="nb-grid" id="nbGrid">
+            <button type="button" class="nb on" data-id="work" aria-pressed="true">
+              <span class="check" aria-hidden="true">✓</span><span class="nb-name">Work &amp; Studies</span><span class="nb-count">12 từ</span>
+            </button>
+            <button type="button" class="nb on" data-id="saved" aria-pressed="true">
+              <span class="check" aria-hidden="true">✓</span><span class="nb-name">Đã lưu</span><span class="nb-count">8 từ</span>
+            </button>
+            <button type="button" class="nb" data-id="travel" aria-pressed="false">
+              <span class="check" aria-hidden="true">✓</span><span class="nb-name">Travel &amp; Places</span><span class="nb-count">6 từ</span>
+            </button>
+            <button type="button" class="nb" data-id="phrasal" aria-pressed="false">
+              <span class="check" aria-hidden="true">✓</span><span class="nb-name">Phrasal verbs</span><span class="nb-count">4 từ</span>
+            </button>
+          </div>
+          <div class="select-foot">
+            <span><b>Chọn một hoặc nhiều sổ.</b> Bộ thẻ và số từ cập nhật ngay.</span>
+            <span>Lựa chọn được ghi nhớ cho lần sau.</span>
+          </div>
+        </div>
+
+        <div class="card progress-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Tiến độ</div>
+              <h2>Flashcard</h2>
+            </div>
+            <span class="chip chip-slate">Tất cả sổ</span>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="lbl">Hôm nay</div>
+              <b>8 <small>từ</small></b>
+            </div>
+            <div class="stat">
+              <div class="lbl">7 ngày qua</div>
+              <b>35 <small>từ</small></b>
+            </div>
+            <div class="stat">
+              <div class="lbl">Chuỗi ngày</div>
+              <b><svg class="flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> 4 <small>ngày</small></b>
+            </div>
+          </div>
+          <div class="chart" aria-label="Số từ đã luyện 7 ngày gần nhất">
+            <div class="day"><span class="val"></span><span class="bar zero"></span><span class="dow">T2</span></div>
+            <div class="day"><span class="val">5</span><span class="bar" style="height:44px"></span><span class="dow">T3</span></div>
+            <div class="day"><span class="val"></span><span class="bar zero"></span><span class="dow">T4</span></div>
+            <div class="day"><span class="val">6</span><span class="bar" style="height:53px"></span><span class="dow">T5</span></div>
+            <div class="day"><span class="val">7</span><span class="bar" style="height:62px"></span><span class="dow">T6</span></div>
+            <div class="day"><span class="val">9</span><span class="bar" style="height:80px"></span><span class="dow">T7</span></div>
+            <div class="day today"><span class="val">8</span><span class="bar" style="height:71px"></span><span class="dow">CN</span></div>
+          </div>
+          <div class="chart-foot">
+            <span>Số từ khác nhau đã ôn mỗi ngày · tính cả “Đã thuộc” và “Ôn lại sau”.</span>
+            <span class="legend"><i></i> Hôm nay</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="card fc-card">
+          <div class="fc-head">
+            <span class="chip">Flashcard</span>
+            <span class="chip chip-slate" id="fcScope">4 sổ · 30 từ</span>
+            <span class="chip chip-warm">Đến hạn hôm nay</span>
+          </div>
+          <div class="fc-body" id="fcBody">
+            <div class="fc-mascot-wrap"><span class="mascot s2 mascot-float" style="--c:4;--r:0" aria-hidden="true"></span></div>
+            <div class="fc-copy">
+              <div class="word">take my mind off</div>
+              <div class="ipa">/teɪk maɪ maɪnd ɒf/</div>
+              <div class="meaning">giúp quên đi nỗi lo</div>
+              <div class="context">Ngữ cảnh: I listen to music to take my mind off work.</div>
+              <div class="source"><span class="src-chip">Từ sổ: Work &amp; Studies</span></div>
+              <div class="inline-actions">
+                <button class="btn btn-soft btn-sm" type="button">
+                  <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg>
+                  Nghe phát âm
+                </button>
+                <button class="btn btn-soft btn-sm" type="button">Mở trong Sổ từ vựng</button>
+              </div>
+            </div>
+          </div>
+          <div class="fc-actions" id="fcActions">
+            <button class="btn btn-primary" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              Đã thuộc
+            </button>
+            <button class="btn btn-warm" type="button">Ôn lại sau</button>
+            <span class="helper">“Đã thuộc” hẹn ôn lại sau 3–7 ngày · “Ôn lại sau” hẹn ngày mai.</span>
+          </div>
+          <div class="fc-empty" id="fcEmpty" hidden>
+            <span class="mascot s2 mascot-float" style="--c:4;--r:0" aria-hidden="true"></span>
+            <h3>Chọn ít nhất một sổ để bắt đầu</h3>
+            <p>Flashcard chỉ lấy từ trong các sổ được chọn. Bật một sổ ở trên, hoặc chọn tất cả.</p>
+            <button class="btn btn-soft btn-sm" type="button" id="selectAllEmpty">Chọn tất cả sổ</button>
+          </div>
+        </div>
+
+        <div class="card grammar-card">
+          <div class="grammar-head">
+            <span class="chip chip-slate">Grammar · Trắc nghiệm</span>
+            <span>1/8</span>
+          </div>
+          <div class="gq">Chọn dạng đúng của động từ:</div>
+          <p class="gs">If I <mark>had</mark> more free time, I would practise speaking every day.</p>
+          <div class="opts">
+            <span class="opt correct">✓ had</span>
+            <span class="opt">have</span>
+            <span class="opt">will have</span>
+            <span class="opt wrong">has</span>
+          </div>
+          <div class="explain"><b>Chính xác!</b> Câu điều kiện loại 2 dùng quá khứ đơn trong mệnh đề “if”.</div>
+          <div class="gc-foot">
+            <button class="btn btn-primary btn-sm" type="button">Câu tiếp theo</button>
+            <span>Làm lại câu này</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="note"><b>Sổ từ vựng:</b> box “Hôm nay ôn … từ” đã được bỏ; Sổ từ vựng chỉ còn quản lý sổ/từ (thêm, sửa, xoá). Flashcard là nơi ôn tập. Muốn thêm từ mới, nút “Thêm từ mới” ở đầu trang sẽ đưa về Sổ từ vựng để thêm — không có form thêm từ trực tiếp trong Flashcard.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <div>
+        <h2>Hành vi đề xuất</h2>
+        <p>Phần này tôi sẽ implement sau khi bạn duyệt. Không đổi grammar quiz, SRS hiện có hay backend; chỉ mở rộng phạm vi từ vựng theo sổ và thêm tracker localStorage.</p>
+      </div>
+    </div>
+    <table class="trigger-table">
+      <thead><tr><th>Hành động</th><th>Kết quả</th></tr></thead>
+      <tbody>
+        <tr><td>Mở Flashcard lần đầu</td><td>Mặc định chọn <b>tất cả sổ có từ</b>. Bộ thẻ gồm tất cả entries thuộc các sổ đó; lựa chọn được lưu lại cho lần sau.</td></tr>
+        <tr><td>Chọn / bỏ chọn nhiều sổ</td><td>Bộ thẻ, số từ và chip “x sổ · y từ” cập nhật ngay. Sổ không chọn bị loại khỏi queue hiện tại; nếu sổ có từ đến hạn thì chúng vào queue.</td></tr>
+        <tr><td>Đánh dấu “Đã thuộc” / “Ôn lại sau”</td><td>Giữ nguyên SRS hiện có (3–7 ngày / ngày mai). Đồng thời ghi nhận 1 từ đã luyện vào tracker của ngày hôm nay.</td></tr>
+        <tr><td>Tracker “Hôm nay / 7 ngày qua / Chuỗi ngày”</td><td>Đếm số <b>từ khác nhau</b> đã đánh dấu trong ngày; biểu đồ 7 ngày gần nhất. Chuỗi ngày tăng khi mỗi ngày có ít nhất 1 từ được luyện. Tracker đang tính <b>tất cả sổ</b>, không phụ thuộc bộ lọc đang chọn.</td></tr>
+        <tr><td>Bấm “Thêm từ mới”</td><td>Điều hướng về <code>/vocab</code> (Sổ từ vựng). Người dùng thêm từ ở đó; quay lại Flashcard thì danh sách/số từ được tải lại, lựa chọn sổ cũ vẫn được giữ.</td></tr>
+        <tr><td>Sổ/từ thay đổi trong lúc ở Sổ từ vựng</td><td>Flashcard đọc lại localStorage khi quay lại; từ mới trong sổ đang chọn sẽ vào queue (nếu đến hạn). Không cần backend.</td></tr>
+        <tr><td>Chưa có sổ / chưa chọn sổ nào</td><td>Ẩn thẻ từ; hiện empty state “Chọn ít nhất một sổ…” (hoặc “Chưa có từ nào — thêm từ ở Sổ từ vựng”); tracker vẫn 0.</td></tr>
+        <tr><td>Grammar quiz</td><td>Giữ nguyên, không phụ thuộc lựa chọn sổ; nằm cột phải như hiện tại.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="spec-grid">
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Chọn nhiều sổ</h3>
+        <ul>
+          <li>Nguồn dữ liệu: tất cả entries thuộc các sổ đang chọn. Sổ rỗng bị mờ/không chọn được.</li>
+          <li>Mặc định lần đầu: tất cả sổ có từ được bật.</li>
+          <li>Nút “Chọn tất cả” / “Bỏ chọn tất cả” ở góc phải.</li>
+          <li>Lưu lựa chọn vào localStorage để lần sau mở vẫn đúng; không đổi dữ liệu sổ.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Tracker tiến độ</h3>
+        <ul>
+          <li>Lưu lịch sử theo ngày (localStorage): mỗi từ được đánh dấu <b>Đã thuộc</b> hoặc <b>Ôn lại sau</b> tính 1 lần cho ngày đó; lặp lại cùng từ trong ngày không tính thêm.</li>
+          <li>Hiển thị: Hôm nay · 7 ngày qua · Chuỗi ngày + biểu đồ 7 ngày.</li>
+          <li>“Chuỗi ngày” là số ngày liên tiếp tính từ hôm nay có ít nhất 1 từ được luyện.</li>
+          <li>Tracker tổng hợp <b>tất cả sổ</b> (không thay đổi khi chọn/bỏ sổ ở bộ lọc).</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Thêm từ mới</h3>
+        <p>Nút <b>Thêm từ mới</b> ở đầu trang và nút <b>Mở trong Sổ từ vựng</b> đều điều hướng về <code>/vocab</code>. Flashcard không có form thêm/sửa/xoá từ.</p>
+        <ul>
+          <li>Ở Sổ từ vựng: tạo sổ, thêm/sửa/xoá từ như hiện tại.</li>
+          <li>Quay lại Flashcard: reload entries; sổ vừa thêm từ (nếu đang chọn) sẽ có từ mới trong queue đến hạn.</li>
+          <li>Box “Hôm nay ôn … từ” ở Sổ từ vựng đã được bỏ.</li>
+          <li>Mobile: 2 card trên xếp dọc; sổ từ vựng dạng chip wrap; chart giữ 7 cột.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note amber-note"><b>Cần bạn xác nhận:</b> (1) Mặc định lần đầu tất cả sổ có từ được chọn — ổn chứ? (2) Tracker tính trên tất cả sổ (không lọc theo bộ lọc đang chọn) — ổn chứ? (3) “Số từ đã luyện” tính từ khác nhau mỗi ngày, gồm cả “Đã thuộc” và “Ôn lại sau” — đúng ý bạn chứ? Nếu muốn tracker lọc theo sổ đang chọn hoặc chỉ tính “Đã thuộc”, tôi chỉnh trước khi code.</div>
+  </section>
+
+  <div class="footer">
+    <div><b>EnglaVox</b> · UI proposal v1 · chờ duyệt trước khi code</div>
+    <div>Flashcard: chọn nhiều sổ · tracker 7 ngày · thêm từ ở Sổ từ vựng</div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+(function(){
+  const NOTEBOOKS = [
+    {id:"work", count:12},
+    {id:"saved", count:8},
+    {id:"travel", count:6},
+    {id:"phrasal", count:4}
+  ];
+  const params = new URLSearchParams(location.search);
+  let selected = new Set(params.has("mixed") ? ["work","saved"] : NOTEBOOKS.map(n=>n.id));
+  const buttons = Array.from(document.querySelectorAll(".nb"));
+  const summary = document.getElementById("summary");
+  const toggleAll = document.getElementById("toggleAll");
+  const fcScope = document.getElementById("fcScope");
+  const fcBody = document.getElementById("fcBody");
+  const fcActions = document.getElementById("fcActions");
+  const fcEmpty = document.getElementById("fcEmpty");
+  const toast = document.getElementById("toast");
+  let toastTimer;
+
+  function render(){
+    buttons.forEach(b => {
+      const on = selected.has(b.dataset.id);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const active = NOTEBOOKS.filter(n => selected.has(n.id));
+    const words = active.reduce((s,n)=>s+n.count,0);
+    const n = active.length;
+    summary.textContent = n ? `Đang luyện ${n}/${NOTEBOOKS.length} sổ · ${words} từ` : "Chưa chọn sổ nào";
+    fcScope.textContent = `${n} sổ · ${words} từ`;
+    toggleAll.textContent = n === NOTEBOOKS.length ? "Bỏ chọn tất cả" : "Chọn tất cả";
+    fcBody.hidden = n === 0;
+    fcActions.hidden = n === 0;
+    fcEmpty.hidden = n !== 0;
+  }
+
+  buttons.forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.id;
+    if (selected.has(id)) selected.delete(id); else selected.add(id);
+    render();
+  }));
+  toggleAll.addEventListener("click", () => {
+    selected = selected.size === NOTEBOOKS.length ? new Set() : new Set(NOTEBOOKS.map(n=>n.id));
+    render();
+  });
+  document.getElementById("selectAllEmpty").addEventListener("click", () => {
+    selected = new Set(NOTEBOOKS.map(n=>n.id));
+    render();
+  });
+  document.getElementById("addVocabBtn").addEventListener("click", () => {
+    toast.textContent = "→ Mở trang Sổ từ vựng (/vocab) để thêm từ mới";
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
