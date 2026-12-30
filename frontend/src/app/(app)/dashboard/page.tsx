@@ -211,21 +211,21 @@ export default function DashboardPage() {
         <div className="min-w-0">
           <h2 className="text-lg font-extrabold mb-3">Tiến độ 20 tuần</h2>
           <Card className="p-4">
-            <div className="grid grid-rows-7 grid-flow-col gap-[3px] w-fit mx-auto">
+            <div className="grid grid-rows-7 grid-flow-col auto-cols-fr gap-[3px] sm:gap-1 w-full">
               {cells.map((c) => (
                 <span
                   key={c.key}
                   title={`${c.date.toLocaleDateString("vi-VN")}: ${c.count} bài`}
-                  className={`w-2.5 h-2.5 rounded-sm block ${heatClass(c.count)}`}
+                  className={`w-full aspect-square rounded-[4px] block ${heatClass(c.count)}`}
                 />
               ))}
             </div>
             <div className="flex items-center justify-end gap-1 mt-3 text-xs text-muted">
               Ít
-              <i className="w-2.5 h-2.5 rounded-sm bg-surface-3 block" />
-              <i className="w-2.5 h-2.5 rounded-sm bg-brand-soft block" />
-              <i className="w-2.5 h-2.5 rounded-sm bg-brand/50 block" />
-              <i className="w-2.5 h-2.5 rounded-sm bg-brand block" />
+              <i className="w-3 h-3 rounded-[4px] bg-surface-3 block" />
+              <i className="w-3 h-3 rounded-[4px] bg-brand-soft block" />
+              <i className="w-3 h-3 rounded-[4px] bg-brand/50 block" />
+              <i className="w-3 h-3 rounded-[4px] bg-brand block" />
               Nhiều
             </div>
           </Card>
