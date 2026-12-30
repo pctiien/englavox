@@ -7,9 +7,9 @@ package com.ielts.speaking.entity;
  * screen; orders referencing them that were already paid stay fulfilled.
  */
 public enum SubscriptionPackage {
-    PRO_WEEKLY(1_000L, PlanType.PRO_WEEKLY, 7),
-    PRO_MONTHLY(2_000L, PlanType.PRO_MONTHLY, 30),
-    PRO_YEARLY(3_000L, PlanType.PRO_YEARLY, 365);
+    PRO_WEEKLY(39_000L, PlanType.PRO_WEEKLY, 7),
+    PRO_MONTHLY(89_000L, PlanType.PRO_MONTHLY, 30),
+    PRO_YEARLY(399_000L, PlanType.PRO_YEARLY, 365);
 
     private final long priceVnd;
     private final PlanType planType;

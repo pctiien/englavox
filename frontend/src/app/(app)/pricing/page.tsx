@@ -66,7 +66,7 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
   const saved = pkg.price_vnd - pkg.final_price_vnd;
   return (
     <div
-      className={`relative flex flex-col overflow-hidden rounded-[20px] border bg-surface p-6 transition-all duration-200 ${
+      className={`relative flex flex-col rounded-[20px] border bg-surface p-6 transition-all duration-200 ${
         highlighted
           ? "-translate-y-1 border-[#16A34A] bg-gradient-to-b from-[#E6F8EC] via-[#F7FDF9] to-surface"
           : meta.hot
@@ -77,15 +77,16 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
     >
       {highlighted && (
         <>
-          {/* Animated sheen sweeping across the selected card */}
-          <span
-            className="pointer-events-none absolute inset-y-0 left-0 w-1/3"
-            style={{
-              background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0))",
-              animation: "planShine 3.2s ease-in-out infinite",
-            }}
-            aria-hidden
-          />
+          {/* Animated sheen sweeping across the selected card (clipped to card bounds) */}
+          <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]" aria-hidden>
+            <span
+              className="absolute inset-y-0 left-0 w-1/3"
+              style={{
+                background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0))",
+                animation: "planShine 3.2s ease-in-out infinite",
+              }}
+            />
+          </span>
           {/* Sparkles near the top-right corner */}
           <span
             className="pointer-events-none absolute right-5 top-4 text-[18px] leading-none text-[#22C55E]"
@@ -101,8 +102,10 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
           >
             ✦
           </span>
-          <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#22C55E]/15 blur-2xl" aria-hidden />
-          <span className="pointer-events-none absolute -bottom-12 -left-10 h-36 w-36 rounded-full bg-[#22C55E]/10 blur-2xl" aria-hidden />
+          <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]" aria-hidden>
+            <span className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#22C55E]/15 blur-2xl" />
+            <span className="absolute -bottom-12 -left-10 h-36 w-36 rounded-full bg-[#22C55E]/10 blur-2xl" />
+          </span>
         </>
       )}
       {meta.ribbon && (
@@ -111,11 +114,11 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
         </span>
       )}
       {meta.badge && (
-        <span className="absolute right-3.5 top-3.5 rounded-full bg-[#DCFCE7] px-2.5 py-[3px] text-[12px] font-extrabold text-[#15803D]">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#22C55E] to-[#15803D] px-3 py-1 text-[12px] font-extrabold text-white shadow-[0_6px_14px_rgba(22,163,74,.35)]">
           {meta.badge}
         </span>
       )}
-      <div className={`flex items-center gap-2.5 ${meta.badge ? "pr-16 sm:pr-0" : ""}`}>
+      <div className="flex items-center gap-2.5">
         <div
           className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-[14px] font-extrabold ${meta.iconBg} ${meta.iconColor}`}
         >
