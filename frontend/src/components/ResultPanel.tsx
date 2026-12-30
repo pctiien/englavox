@@ -437,7 +437,12 @@ function ScanResult({
 }: {
   result: SubmissionResult;
   selectedFix: string | null;
-  onSelectFix: (id: string | null) => void;
+  /**
+   * `clickedId` is always the error that was clicked, even when the click
+   * clears the selection (id === null), so the parent can keep the correction
+   * in view for both states.
+   */
+  onSelectFix: (id: string | null, clickedId?: string) => void;
   onSelectPron: (word: string, at?: number) => void;
   grammarChanges: GrammarChange[];
 }) {
@@ -807,13 +812,13 @@ function ScanResult({
           tabIndex={0}
           onClick={(e) => {
             e.stopPropagation();
-            onSelectFix(selectedFix === d.id ? null : d.id);
+            onSelectFix(selectedFix === d.id ? null : d.id, d.id);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               e.stopPropagation();
-              onSelectFix(selectedFix === d.id ? null : d.id);
+              onSelectFix(selectedFix === d.id ? null : d.id, d.id);
             }
           }}
           title="Bấm để xem gợi ý sửa từ vựng"
@@ -900,11 +905,11 @@ function ScanResult({
               key={i}
               role="button"
               tabIndex={0}
-              onClick={() => onSelectFix(selectedFix === seg.id ? null : seg.id)}
+              onClick={() => onSelectFix(selectedFix === seg.id ? null : seg.id, seg.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  onSelectFix(selectedFix === seg.id ? null : seg.id);
+                  onSelectFix(selectedFix === seg.id ? null : seg.id, seg.id);
                 }
               }}
               title="Bấm để xem gợi ý sửa"
@@ -1371,26 +1376,68 @@ export function ResultPanel(
 
   const totalFixes = grammarFixes.length + vocabFixes.length + priority.length;
 
+  // ---- reveal correction card -------------------------------------------
+  // Scrolling used to happen in a fixed 60ms timeout fired from the click
+  // handler. When the click also switched tab/criterion, the card could still
+  // be unmounted at that moment, so the first click did not scroll. Requests
+  // now stay pending until the card exists in the rendered DOM; selecting and
+  // deselecting an inline error both target the same correction card.
+  const [fixScrollRequest, setFixScrollRequest] = useState<{ id: string; seq: number } | null>(null);
+  const fixScrollSeq = useRef(0);
+  const requestFixScroll = useCallback((cardId: string) => {
+    fixScrollSeq.current += 1;
+    setFixScrollRequest({ id: cardId, seq: fixScrollSeq.current });
+  }, []);
+
+  useEffect(() => {
+    if (!fixScrollRequest) return;
+    let cancelled = false;
+    let raf = 0;
+    let attempts = 0;
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tick = () => {
+      if (cancelled) return;
+      const el = document.querySelector(`[data-fix-card="${fixScrollRequest.id}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+        setFixScrollRequest((cur) => (cur && cur.seq === fixScrollRequest.seq ? null : cur));
+        return;
+      }
+      // Wait up to ~2s for the tab/criterion change to render the card.
+      if (attempts++ < 120) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [fixScrollRequest, panelTab, criterion]);
+
   // Clicking a highlighted error in the transcript jumps to the "Sửa" tab and
   // highlights the matching fix card; clicking a pronunciation word also opens
   // the per-word practice modal (handled inside ScanResult).
   const selectFixFromTranscript = useCallback(
-    (id: string | null) => {
+    (id: string | null, clickedId?: string) => {
       setSelectedFix(id);
-      if (id) {
-        // Match the criterion to the clicked fix so the "Sửa" tab filters correctly.
-        if (id.startsWith("g")) setCriterion("grammatical_range_accuracy");
-        else if (id.startsWith("v")) setCriterion("lexical_resource");
-        else if (id.startsWith("p")) setCriterion("pronunciation");
-        setPanelTab("fixes");
-        // Scroll the corresponding fix card into view once the tab renders.
-        setTimeout(() => {
-          const el = document.querySelector(`[data-fix-card="${id}"]`);
-          el?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 60);
-      }
+      // `clickedId` is present for both selecting and deselecting (id === null),
+      // so a second click on the same error still reveals its correction.
+      const target = clickedId ?? id;
+      if (!target) return;
+      // Match the criterion to the clicked fix so the "Sửa" tab filters correctly.
+      if (target.startsWith("g")) setCriterion("grammatical_range_accuracy");
+      else if (target.startsWith("v")) setCriterion("lexical_resource");
+      else if (target.startsWith("p")) setCriterion("pronunciation");
+      setPanelTab("fixes");
+      // Pronunciation selection ids carry the clicked character offset
+      // (`p{idx}@{start}`); the card itself is keyed `p{idx}`.
+      const cardId = target.startsWith("p")
+        ? `p${target.slice(1).split("@")[0]}`
+        : target;
+      requestFixScroll(cardId);
     },
-    []
+    [requestFixScroll]
   );
   const byWordScoreFor = useCallback(
     (word: string) => {
@@ -1411,13 +1458,12 @@ export function ResultPanel(
         // (same toggle behavior as grammar/vocabulary errors).
         setSelectedFix((cur) => (cur === nextId ? null : nextId));
         setPanelTab("fixes");
-        setTimeout(() => {
-          const el = document.querySelector(`[data-fix-card="p${idx}"]`);
-          el?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 60);
+        // Keep the matching correction card in view in both selected and
+        // default (deselected) states.
+        requestFixScroll(`p${idx}`);
       }
     },
-    [priority]
+    [priority, requestFixScroll]
   );
 
   const fixCountByCriterion: Record<CriterionKey, number> = {
