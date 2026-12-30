@@ -8,6 +8,7 @@ import {
   CardIcon,
   ExamIcon,
   FlameIcon,
+  HeadphonesIcon,
   HistoryIcon,
   HomeIcon,
   MicIcon,
@@ -25,6 +26,7 @@ const NAV = [
   { group: "Luyện tập", items: [
     { href: "/dashboard", label: "Trang chủ", Icon: HomeIcon },
     { href: "/practice", label: "Luyện nói", Icon: MicIcon },
+    { href: "/roleplay", label: "Live AI", Icon: HeadphonesIcon },
     { href: "/mock", label: "Thi thử", Icon: ExamIcon },
     { href: "/history", label: "Lịch sử", Icon: HistoryIcon },
     { href: "/vocab", label: "Sổ từ vựng", Icon: VocabIcon },

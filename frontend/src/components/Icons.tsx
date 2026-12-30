@@ -243,3 +243,48 @@ export function ListIcon(p: P) {
     </svg>
   );
 }
+
+export function HeadphonesIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+    </svg>
+  );
+}
+
+export function PhoneOffIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67M2 2l20 20" />
+      <path d="M4.53 8.19A19.79 19.79 0 0 1 16.92 2 2 2 0 0 1 19 4.18v3a2 2 0 0 1-1.72 1.98 12.84 12.84 0 0 0-2.81.7" />
+    </svg>
+  );
+}
+
+export function SendIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="m22 2-7 20-4-9-9-4Z" />
+      <path d="M22 2 11 13" />
+    </svg>
+  );
+}
+
+export function Volume2Icon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+  );
+}
+
+export function VolumeXIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+      <path d="m22 9-6 6M16 9l6 6" />
+    </svg>
+  );
+}

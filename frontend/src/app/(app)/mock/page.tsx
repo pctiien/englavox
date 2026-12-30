@@ -99,13 +99,11 @@ export default function MockPage() {
 
       <h2 className="text-lg font-extrabold mt-7 mb-3">Bài đã thi</h2>
       {sessions.length === 0 ? (
-        <Card className="p-4">
-          <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(220px,320px)]">
-            <div>
-              <b className="block text-sm font-extrabold text-ink">Chưa có bài nào</b>
-              <p className="mt-1 text-sm text-muted">Thử Part 1 trước, chỉ mất chừng 5 phút.</p>
-            </div>
-            <EnglaVoxMascotRun state="impatient" height={96} />
+        <Card className="p-5">
+          <b className="block text-sm font-extrabold text-ink">Chưa có bài nào</b>
+          <p className="mt-1 text-sm text-muted">Thử Part 1 trước, chỉ mất chừng 5 phút.</p>
+          <div className="mt-4 w-full">
+            <EnglaVoxMascotRun state="impatient" height={116} className="w-full" />
           </div>
         </Card>
       ) : (
