@@ -1376,17 +1376,35 @@ export function ResultPanel(
 
   const totalFixes = grammarFixes.length + vocabFixes.length + priority.length;
 
-  // ---- reveal correction card -------------------------------------------
+  // ---- reveal correction card / return to default view -----------------
   // Scrolling used to happen in a fixed 60ms timeout fired from the click
   // handler. When the click also switched tab/criterion, the card could still
   // be unmounted at that moment, so the first click did not scroll. Requests
-  // now stay pending until the card exists in the rendered DOM; selecting and
-  // deselecting an inline error both target the same correction card.
+  // now stay pending until the card exists in the rendered DOM. Selecting an
+  // inline error reveals its correction card; selecting the same error again
+  // (deselect) returns the page to the scroll position it had before the first
+  // selection.
   const [fixScrollRequest, setFixScrollRequest] = useState<{ id: string; seq: number } | null>(null);
   const fixScrollSeq = useRef(0);
+  const fixScrollGeneration = useRef(0);
+  const defaultScrollRef = useRef<number | null>(null);
   const requestFixScroll = useCallback((cardId: string) => {
     fixScrollSeq.current += 1;
     setFixScrollRequest({ id: cardId, seq: fixScrollSeq.current });
+  }, []);
+  const restoreDefaultScroll = useCallback(() => {
+    const targetY = defaultScrollRef.current;
+    defaultScrollRef.current = null;
+    // Invalidate any reveal that may still be waiting for its card to render.
+    fixScrollGeneration.current += 1;
+    setFixScrollRequest(null);
+    if (targetY == null) return;
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: reduceMotion ? "auto" : "smooth" });
+    });
   }, []);
 
   useEffect(() => {
@@ -1394,11 +1412,12 @@ export function ResultPanel(
     let cancelled = false;
     let raf = 0;
     let attempts = 0;
+    const generation = fixScrollGeneration.current;
     const reduceMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tick = () => {
-      if (cancelled) return;
+      if (cancelled || fixScrollGeneration.current !== generation) return;
       const el = document.querySelector(`[data-fix-card="${fixScrollRequest.id}"]`);
       if (el) {
         el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
@@ -1415,29 +1434,42 @@ export function ResultPanel(
     };
   }, [fixScrollRequest, panelTab, criterion]);
 
+  // A selection made from a correction card does not scroll, so forget any
+  // saved "default" position once the selection is cleared by other paths.
+  useEffect(() => {
+    if (selectedFix === null) defaultScrollRef.current = null;
+  }, [selectedFix]);
+
   // Clicking a highlighted error in the transcript jumps to the "Sửa" tab and
-  // highlights the matching fix card; clicking a pronunciation word also opens
-  // the per-word practice modal (handled inside ScanResult).
+  // highlights the matching fix card. Clicking the same error again clears the
+  // highlight and scrolls back to where the user was before selecting it.
   const selectFixFromTranscript = useCallback(
     (id: string | null, clickedId?: string) => {
       setSelectedFix(id);
-      // `clickedId` is present for both selecting and deselecting (id === null),
-      // so a second click on the same error still reveals its correction.
       const target = clickedId ?? id;
       if (!target) return;
+      const isDeselecting = id === null;
+      if (isDeselecting) {
+        restoreDefaultScroll();
+      } else if (defaultScrollRef.current == null) {
+        // Remember where the user was before the first error was selected.
+        defaultScrollRef.current = window.scrollY;
+      }
       // Match the criterion to the clicked fix so the "Sửa" tab filters correctly.
       if (target.startsWith("g")) setCriterion("grammatical_range_accuracy");
       else if (target.startsWith("v")) setCriterion("lexical_resource");
       else if (target.startsWith("p")) setCriterion("pronunciation");
       setPanelTab("fixes");
-      // Pronunciation selection ids carry the clicked character offset
-      // (`p{idx}@{start}`); the card itself is keyed `p{idx}`.
-      const cardId = target.startsWith("p")
-        ? `p${target.slice(1).split("@")[0]}`
-        : target;
-      requestFixScroll(cardId);
+      if (!isDeselecting) {
+        // Pronunciation selection ids carry the clicked character offset
+        // (`p{idx}@{start}`); the card itself is keyed `p{idx}`.
+        const cardId = target.startsWith("p")
+          ? `p${target.slice(1).split("@")[0]}`
+          : target;
+        requestFixScroll(cardId);
+      }
     },
-    [requestFixScroll]
+    [requestFixScroll, restoreDefaultScroll]
   );
   const byWordScoreFor = useCallback(
     (word: string) => {
@@ -1453,17 +1485,25 @@ export function ResultPanel(
       const idx = priority.findIndex((w) => normalizeWord(w.word) === normalizeWord(word));
       if (idx >= 0) {
         const nextId = pronFixId(idx, at);
+        const isDeselecting = selectedFix === nextId;
         setCriterion("pronunciation");
-        // Clicking the exact occurrence that is already selected clears it
-        // (same toggle behavior as grammar/vocabulary errors).
-        setSelectedFix((cur) => (cur === nextId ? null : nextId));
         setPanelTab("fixes");
-        // Keep the matching correction card in view in both selected and
-        // default (deselected) states.
-        requestFixScroll(`p${idx}`);
+        if (isDeselecting) {
+          // Clicking the exact occurrence that is already selected clears it
+          // (same toggle behavior as grammar/vocabulary errors) and returns to
+          // the pre-selection scroll position.
+          setSelectedFix(null);
+          restoreDefaultScroll();
+        } else {
+          if (defaultScrollRef.current == null) {
+            defaultScrollRef.current = window.scrollY;
+          }
+          setSelectedFix(nextId);
+          requestFixScroll(`p${idx}`);
+        }
       }
     },
-    [priority, requestFixScroll]
+    [priority, requestFixScroll, restoreDefaultScroll, selectedFix]
   );
 
   const fixCountByCriterion: Record<CriterionKey, number> = {
