@@ -45,26 +45,22 @@ function initials(email?: string | null) {
 
 function SidebarQuota() {
   const { account } = useAuth();
-  const history = useQuery({ queryKey: ["history"], queryFn: getHistory });
   if (!account) return null;
   const q = account.quota;
-  const days = streakDays(history.data ?? []);
   const pct = Math.min(100, Math.round((q.free_used_today / q.free_daily_limit) * 100));
   return (
-    <div className="hidden lg:block rounded-2xl border border-line bg-surface-2 p-3.5 mb-2">
-      <div className="text-[15px] font-bold text-ink">
-        {q.pro_active ? `${account?.active_plan?.display_name ?? account?.plan_name ?? "Pro"} — không giới hạn` : `${q.free_used_today} / ${q.free_daily_limit}`}
+    <div className="hidden lg:block rounded-[14px] border border-line bg-surface p-3.5 mb-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs text-muted">Lượt hôm nay</span>
+        <b className="text-[13px] font-bold text-ink tabular">
+          {q.pro_active ? "Không giới hạn" : `${q.free_used_today} / ${q.free_daily_limit}`}
+        </b>
       </div>
-      {!q.pro_active && (
-        <>
-          <div className="text-xs text-muted">lượt miễn phí hôm nay</div>
-          <div className="h-1.5 rounded-full bg-surface-3 my-2 overflow-hidden">
-            <span className="block h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
-          </div>
-        </>
-      )}
-      <div className="text-xs text-muted">
-        Streak: <span className="font-semibold text-ink">{days} ngày</span>
+      <div className="h-1.5 rounded-full bg-surface-3 my-2 overflow-hidden">
+        <span
+          className="block h-full rounded-full bg-brand"
+          style={{ width: `${q.pro_active ? 100 : pct}%` }}
+        />
       </div>
     </div>
   );
@@ -149,14 +145,14 @@ export function AppShell({
 
           <div className="flex-1" />
           <SidebarQuota />
-          <div className="hidden lg:flex items-center gap-2.5 rounded-xl border border-line px-2.5 py-2.5">
-            <span className="w-8 h-8 rounded-full bg-amber-soft text-amber-deep grid place-items-center text-xs font-extrabold">
+          <div className="hidden lg:flex items-center gap-2.5 rounded-[14px] border border-line px-2.5 py-2.5">
+            <span className="w-8 h-8 rounded-full bg-brand-soft text-brand-deep grid place-items-center text-xs font-extrabold">
               {initials(account?.email)}
             </span>
             <span className="min-w-0">
               <b className="block text-[13px] truncate max-w-[130px]">{account?.email ?? "—"}</b>
               <small className="block text-[11.5px] text-muted">
-                {account?.quota.pro_active ? "Pro" : "Gói Free"}
+                {account?.quota.pro_active ? "Gói Pro" : "Gói Free"}
               </small>
             </span>
           </div>
