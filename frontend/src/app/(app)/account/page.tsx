@@ -62,9 +62,9 @@ export default function AccountPage() {
                 ))}
               </div>
             )}
-            <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-white/30 bg-white/15 px-3.5 py-3">
-              <b>Gia hạn hoặc đổi sang gói Năm — tiết kiệm hơn</b>
-              <Link href="/pricing" className="rounded-[10px] bg-white px-3 py-1.5 text-sm font-bold text-[#0E3D24]">
+            <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[18px] border border-white/30 bg-white/15 px-4 py-3.5">
+              <b>Gia hạn hoặc đổi sang gói khác tiết kiệm hơn</b>
+              <Link href="/pricing" className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-[#0E3D24]">
                 Bảng giá →
               </Link>
             </div>
