@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, createDiscount, deleteDiscount, getDiscounts, toggleDiscount, updateDiscount } from "@/lib/api";
 import type { DiscountInfo } from "@/lib/types";
 import { Card, PageTitle } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 
 const PACKAGES = [
   { code: "PRO_WEEKLY", name: "Pro Tuần" },
@@ -26,7 +27,9 @@ function fromLocalInput(v: string) {
 
 export default function DiscountsPage() {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["admin-discounts"], queryFn: getDiscounts });
+  const { account } = useAuth();
+  const isAdmin = account?.role === "ADMIN";
+  const q = useQuery({ queryKey: ["admin-discounts"], queryFn: getDiscounts, enabled: isAdmin });
   const list = q.data ?? [];
   const [editing, setEditing] = useState<DiscountInfo | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -98,6 +101,15 @@ export default function DiscountsPage() {
   };
 
   useEffect(() => { setErr(null); }, [editing]);
+
+  if (!isAdmin) {
+    return (
+      <div className="mx-auto max-w-[1100px]">
+        <PageTitle title="Khuyến mãi" />
+        <Card className="p-5 text-sm text-muted">Bạn không có quyền truy cập trang quản trị này.</Card>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1100px]">
