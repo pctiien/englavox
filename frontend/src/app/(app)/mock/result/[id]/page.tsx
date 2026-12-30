@@ -7,6 +7,7 @@ import { getStatus } from "@/lib/api";
 import type { SubmissionResult } from "@/lib/types";
 import { getMockSession, type MockSession } from "@/lib/mock";
 import { BandRing, Card, CriterionChip, PageTitle, Skeleton } from "@/components/ui";
+import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/components/EnglaVoxMascot";
 
 export default function MockResultPage() {
   const params = useParams<{ id: string }>();
@@ -77,6 +78,8 @@ export default function MockResultPage() {
   )
     .map(([k, label]) => ({ k, label, v: avg(k) ?? 0 }))
     .sort((a, b) => a.v - b.v)[0];
+  const mascotState: EnglaVoxMascotState =
+    overall != null && overall >= 7.5 ? "victory" : overall != null && overall >= 6 ? "determined" : "grumpy";
 
   return (
     <div className="max-w-4xl">
@@ -93,6 +96,13 @@ export default function MockResultPage() {
               <CriterionChip label="Phát âm" score={avg("pronunciation")} />
             </div>
           </div>
+          <EnglaVoxMascot
+            state={mascotState}
+            size={112}
+            motion="pop"
+            decorative={false}
+            className="ml-auto hidden sm:block"
+          />
         </div>
         <div className="mt-4 text-sm text-muted">
           Điểm yếu nhất: <b className="text-ink">{weakest.label}</b> —{" "}

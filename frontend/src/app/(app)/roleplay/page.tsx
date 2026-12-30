@@ -281,7 +281,7 @@ export default function RoleplayPage() {
         </div>
         {demoNote}
         <div className="relative mb-5 overflow-hidden rounded-card border border-[#A7F3D0] bg-gradient-to-r from-brand-soft via-surface to-surface p-5">
-          <div className="relative z-10 max-w-[70%]">
+          <div className="relative z-10 max-w-full sm:max-w-[70%]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-surface px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
               <HeadphonesIcon size={13} /> Live AI call · frontend
             </span>

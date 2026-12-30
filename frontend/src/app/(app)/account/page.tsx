@@ -46,7 +46,7 @@ export default function AccountPage() {
       <PageTitle title="Tài khoản" />
 
       {proActive ? (
-        <div className="relative mb-4 overflow-hidden rounded-[18px] bg-gradient-to-br from-brand via-brand-deep to-[#064E3B] p-6 text-white">
+        <div className="relative mb-4 overflow-hidden rounded-[18px] bg-[linear-gradient(135deg,#059669_0%,#065F46_45%,#064E3B_100%)] p-6 text-white">
           <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-white/10" aria-hidden />
           <EnglaVoxMascot
             state="sneaky"

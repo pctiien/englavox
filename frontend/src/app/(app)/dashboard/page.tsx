@@ -124,8 +124,8 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-5">
-        <div>
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[1.15fr_.85fr] [&>*]:min-w-0">
+        <div className="min-w-0">
           <h2 className="text-lg font-extrabold mb-3">Luyện nhanh</h2>
           <div className="grid sm:grid-cols-3 gap-4 mb-6">
             {[
@@ -193,7 +193,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h2 className="text-lg font-extrabold mb-3">Tiến độ 20 tuần</h2>
           <Card className="p-4">
             <div className="grid grid-rows-7 grid-flow-col gap-[3px] w-fit mx-auto">

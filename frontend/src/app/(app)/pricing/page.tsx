@@ -70,9 +70,9 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
     <div
       className={`relative flex flex-col rounded-[20px] border bg-surface p-6 transition-all duration-200 ${
         highlighted
-          ? "-translate-y-1 border-[#10B981] bg-gradient-to-b from-[#ECFDF5] via-[#F0FDF4] to-surface"
+          ? "-translate-y-1 border-brand bg-gradient-to-b from-brand-soft via-surface-2 to-surface"
           : meta.hot
-            ? "border-[#A7F3D0] bg-gradient-to-b from-[#F0FDF4] to-surface shadow-[0_8px_22px_rgba(16,185,129,.10)] hover:-translate-y-[2px] hover:shadow-card"
+            ? "border-brand/30 bg-gradient-to-b from-brand-soft to-surface shadow-[0_8px_22px_rgba(16,185,129,.10)] hover:-translate-y-[2px] hover:shadow-card"
             : "border-line hover:-translate-y-[3px] hover:shadow-card"
       }`}
       style={highlighted ? { animation: "planGlow 2.4s ease-in-out infinite" } : undefined}
@@ -84,7 +84,7 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
             <span
               className="absolute inset-y-0 left-0 w-1/3"
               style={{
-                background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0))",
+                background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,var(--plan-sheen)), rgba(255,255,255,0))",
                 animation: "planShine 3.2s ease-in-out infinite",
               }}
             />
@@ -135,11 +135,11 @@ function PlanCard({ pkg, busy, onPay, highlighted }: { pkg: PackageInfo; busy: b
 
       {hasDiscount && (
         <div className="mt-3 mb-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[12px] font-extrabold text-[#047857] whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-soft px-3 py-1 text-[12px] font-extrabold text-brand-deep whitespace-nowrap">
             Giảm {pkg.discount_type === "PERCENT" ? `${pkg.discount_value}%` : fmtVnd(pkg.discount_value ?? 0)}
             {countdown && (
               <>
-                {" "}· còn <b className="text-[#065F46]">{countdown}</b>
+                {" "}· còn <b className="text-brand-deep">{countdown}</b>
               </>
             )}
           </span>

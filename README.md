@@ -1,5 +1,7 @@
-# IELTS Speaking AI — Luyen Noi AI
+# EnglaVox — IELTS Speaking AI
 
+> **EnglaVox** — thương hiệu mới của nền tảng luyện nói tiếng Anh & IELTS Speaking với AI.
+>
 > Nền tảng luyện và chấm IELTS Speaking tự động: ghi âm trực tiếp trên trình duyệt, phân tích âm thanh self-hosted (WhisperX + ONNX phoneme) và chấm điểm 4 tiêu chí IELTS bằng DeepSeek LLM — kèm sửa lỗi chi tiết, câu mẫu, luyện phát âm, mock test và thanh toán VietQR.
 
 Monorepo gồm **3 service** + hạ tầng local qua Docker Compose:
