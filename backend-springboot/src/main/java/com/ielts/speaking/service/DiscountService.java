@@ -1,5 +1,7 @@
 package com.ielts.speaking.service;
 
+import com.ielts.speaking.dto.DiscountRequest;
+import com.ielts.speaking.dto.DiscountResponse;
 import com.ielts.speaking.entity.Discount;
 import com.ielts.speaking.entity.DiscountType;
 import com.ielts.speaking.entity.SubscriptionPackage;
@@ -10,9 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -25,32 +25,32 @@ public class DiscountService {
         this.repository = repository;
     }
 
-    public List<Map<String, Object>> list() {
+    public List<DiscountResponse> list() {
         Instant now = Instant.now();
-        return repository.findAllByOrderByCreatedAtDesc().stream().map(d -> toMap(d, now)).collect(Collectors.toList());
+        return repository.findAllByOrderByCreatedAtDesc().stream().map(d -> toResponse(d, now)).collect(Collectors.toList());
     }
 
     @Transactional
-    public Map<String, Object> create(Map<String, Object> body) {
+    public DiscountResponse create(DiscountRequest req) {
         Discount d = new Discount();
-        apply(d, body);
-        return toMap(repository.save(d), Instant.now());
+        apply(d, req, true);
+        return toResponse(repository.save(d), Instant.now());
     }
 
     @Transactional
-    public Map<String, Object> update(UUID id, Map<String, Object> body) {
+    public DiscountResponse update(UUID id, DiscountRequest req) {
         Discount d = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Discount not found."));
-        apply(d, body);
-        return toMap(repository.save(d), Instant.now());
+        apply(d, req, false);
+        return toResponse(repository.save(d), Instant.now());
     }
 
     @Transactional
-    public Map<String, Object> setEnabled(UUID id, boolean enabled) {
+    public DiscountResponse setEnabled(UUID id, boolean enabled) {
         Discount d = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Discount not found."));
         d.setEnabled(enabled);
-        return toMap(repository.save(d), Instant.now());
+        return toResponse(repository.save(d), Instant.now());
     }
 
     @Transactional
@@ -61,13 +61,20 @@ public class DiscountService {
         repository.deleteById(id);
     }
 
-    private void apply(Discount d, Map<String, Object> b) {
-        if (b.containsKey("name")) d.setName(String.valueOf(b.get("name")).trim());
+    /**
+     * Copy the request onto the entity. On update null means "keep existing"
+     * (the field was omitted); use empty strings to clear optional text fields.
+     */
+    private void apply(Discount d, DiscountRequest req, boolean creating) {
+        if (req == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Discount body is required.");
+        }
+        if (req.name() != null) d.setName(req.name().trim());
         if (d.getName() == null || d.getName().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Discount name is required.");
         }
-        if (b.containsKey("discount_type")) {
-            String t = String.valueOf(b.get("discount_type")).trim().toUpperCase();
+        if (req.discount_type() != null) {
+            String t = req.discount_type().trim().toUpperCase();
             try {
                 d.setDiscountType(DiscountType.valueOf(t));
             } catch (Exception e) {
@@ -75,54 +82,38 @@ public class DiscountService {
             }
         }
         if (d.getDiscountType() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "discount_type is required.");
-        if (b.containsKey("discount_value")) {
-            d.setDiscountValue(num(b.get("discount_value")));
-        }
+        if (req.discount_value() != null) d.setDiscountValue(req.discount_value());
         if (d.getDiscountValue() == null || d.getDiscountValue() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "discount_value must be positive.");
         }
         if (d.getDiscountType() == DiscountType.PERCENT && d.getDiscountValue() > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "PERCENT discount_value must be <= 100.");
         }
-        if (b.containsKey("package_code")) {
-            Object pc = b.get("package_code");
-            if (pc == null || String.valueOf(pc).isBlank()) {
+        if (req.package_code() != null) {
+            String pc = req.package_code().trim();
+            if (pc.isEmpty()) {
                 d.setPackageCode(null);
             } else {
-                SubscriptionPackage p = SubscriptionPackage.fromCode(String.valueOf(pc));
+                SubscriptionPackage p = SubscriptionPackage.fromCode(pc);
                 if (p == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown package_code.");
                 d.setPackageCode(p);
             }
         }
-        if (b.containsKey("code")) {
-            Object c = b.get("code");
-            String v = c == null ? null : String.valueOf(c).trim().toUpperCase();
-            d.setCode(v == null || v.isBlank() ? null : v);
+        if (req.code() != null) {
+            String v = req.code().trim().toUpperCase();
+            d.setCode(v.isEmpty() ? null : v);
         }
-        if (b.containsKey("enabled")) d.setEnabled(Boolean.parseBoolean(String.valueOf(b.get("enabled"))));
-        if (b.containsKey("starts_at")) d.setStartsAt(parseInstant(b.get("starts_at")));
-        if (b.containsKey("ends_at")) d.setEndsAt(parseInstant(b.get("ends_at")));
-        if (b.containsKey("max_uses")) {
-            Object mu = b.get("max_uses");
-            d.setMaxUses(mu == null || String.valueOf(mu).isBlank() ? null : num(mu).intValue());
-        }
+        if (req.enabled() != null) d.setEnabled(req.enabled());
+        if (req.starts_at() != null) d.setStartsAt(parseInstant(req.starts_at()));
+        if (req.ends_at() != null) d.setEndsAt(parseInstant(req.ends_at()));
+        if (req.max_uses() != null) d.setMaxUses(req.max_uses() > 0 ? req.max_uses() : null);
         if (d.getStartsAt() != null && d.getEndsAt() != null && d.getEndsAt().isBefore(d.getStartsAt())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ends_at must be after starts_at.");
         }
     }
 
-    private static Long num(Object v) {
-        if (v == null) return null;
-        try {
-            return Math.round(Double.parseDouble(String.valueOf(v)));
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid numeric value: " + v);
-        }
-    }
-
-    private static Instant parseInstant(Object v) {
-        if (v == null) return null;
-        String s = String.valueOf(v).trim();
+    private static Instant parseInstant(String v) {
+        String s = v == null ? "" : v.trim();
         if (s.isEmpty()) return null;
         try {
             return Instant.parse(s);
@@ -131,21 +122,20 @@ public class DiscountService {
         }
     }
 
-    private static Map<String, Object> toMap(Discount d, Instant now) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("id", d.getId().toString());
-        m.put("name", d.getName());
-        m.put("discount_type", d.getDiscountType().name());
-        m.put("discount_value", d.getDiscountValue());
-        m.put("package_code", d.getPackageCode() == null ? null : d.getPackageCode().name());
-        m.put("code", d.getCode());
-        m.put("enabled", Boolean.TRUE.equals(d.getEnabled()));
-        m.put("starts_at", d.getStartsAt() == null ? null : d.getStartsAt().toString());
-        m.put("ends_at", d.getEndsAt() == null ? null : d.getEndsAt().toString());
-        m.put("max_uses", d.getMaxUses());
-        m.put("used_count", d.getUsedCount());
-        m.put("active_now", d.isActiveAt(now));
-        m.put("created_at", d.getCreatedAt() == null ? null : d.getCreatedAt().toString());
-        return m;
+    private static DiscountResponse toResponse(Discount d, Instant now) {
+        return new DiscountResponse(
+                d.getId().toString(),
+                d.getName(),
+                d.getDiscountType().name(),
+                d.getDiscountValue(),
+                d.getPackageCode() == null ? null : d.getPackageCode().name(),
+                d.getCode(),
+                Boolean.TRUE.equals(d.getEnabled()),
+                d.getStartsAt() == null ? null : d.getStartsAt().toString(),
+                d.getEndsAt() == null ? null : d.getEndsAt().toString(),
+                d.getMaxUses(),
+                d.getUsedCount(),
+                d.isActiveAt(now),
+                d.getCreatedAt() == null ? null : d.getCreatedAt().toString());
     }
 }

@@ -74,12 +74,12 @@ class PaymentServiceTest {
         when(discountRepository.findAll()).thenReturn(List.of());
         var packages = paymentService.getPackages();
         assertEquals(3, packages.size());
-        assertEquals("PRO_WEEKLY", packages.get(0).get("code"));
-        assertEquals(99000L, packages.get(0).get("price_vnd"));
-        assertEquals("PRO_MONTHLY", packages.get(1).get("code"));
-        assertEquals(399000L, packages.get(1).get("price_vnd"));
-        assertEquals("PRO_YEARLY", packages.get(2).get("code"));
-        assertEquals(499000L, packages.get(2).get("price_vnd"));
+        assertEquals("PRO_WEEKLY", packages.get(0).code());
+        assertEquals(99000L, packages.get(0).price_vnd());
+        assertEquals("PRO_MONTHLY", packages.get(1).code());
+        assertEquals(399000L, packages.get(1).price_vnd());
+        assertEquals("PRO_YEARLY", packages.get(2).code());
+        assertEquals(499000L, packages.get(2).price_vnd());
     }
 
     private static PaymentOrder pendingOrder(long orderCode, String packageCode, long amount) {

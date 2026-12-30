@@ -1,5 +1,7 @@
 package com.ielts.speaking.service;
 
+import com.ielts.speaking.dto.ActivePlanDto;
+import com.ielts.speaking.dto.PlanQueueItemDto;
 import com.ielts.speaking.entity.PlanQueueStatus;
 import com.ielts.speaking.entity.PlanType;
 import com.ielts.speaking.entity.SubscriptionPackage;
@@ -117,18 +119,17 @@ public class PlanQueueService {
     }
 
     /** Queue rows for display: active first, then queued, oldest first. */
-    public List<Map<String, Object>> queueView(UUID userId) {
+    public List<PlanQueueItemDto> queueView(UUID userId) {
         List<UserPlanQueue> rows = queueRepository.findByUserIdOrderByStartsAtAsc(userId);
-        List<Map<String, Object>> out = new ArrayList<>();
+        List<PlanQueueItemDto> out = new ArrayList<>();
         for (UserPlanQueue r : rows) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", r.getId().toString());
-            m.put("package_code", r.getPackageCode().name());
-            m.put("display_name", r.getPackageCode().getDisplayName());
-            m.put("status", r.getStatus().name());
-            m.put("starts_at", r.getStartsAt().toString());
-            m.put("ends_at", r.getEndsAt().toString());
-            out.add(m);
+            out.add(new PlanQueueItemDto(
+                    r.getId().toString(),
+                    r.getPackageCode().name(),
+                    r.getPackageCode().getDisplayName(),
+                    r.getStatus().name(),
+                    r.getStartsAt().toString(),
+                    r.getEndsAt().toString()));
         }
         return out;
     }

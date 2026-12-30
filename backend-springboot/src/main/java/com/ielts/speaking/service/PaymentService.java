@@ -1,5 +1,10 @@
 package com.ielts.speaking.service;
 
+import com.ielts.speaking.dto.OrderCreateResponse;
+import com.ielts.speaking.dto.OrderStatusResponse;
+import com.ielts.speaking.dto.PackageResponse;
+import com.ielts.speaking.dto.PaymentHistoryItem;
+import com.ielts.speaking.dto.PlanQueueItemDto;
 import com.ielts.speaking.entity.Discount;
 import com.ielts.speaking.entity.DiscountType;
 import com.ielts.speaking.entity.PaymentOrder;
@@ -24,9 +29,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -64,7 +67,7 @@ public class PaymentService {
     }
 
     @Transactional
-    public Map<String, Object> createOrder(UUID userId, String packageCode) {
+    public OrderCreateResponse createOrder(UUID userId, String packageCode) {
         SubscriptionPackage pkg = SubscriptionPackage.fromCode(packageCode);
         if (pkg == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported package code: " + packageCode);
@@ -103,71 +106,69 @@ public class PaymentService {
         Instant base = now;
         Instant projected = now;
         List<String> pendingNames = new ArrayList<>();
-        List<Map<String, Object>> queue = planQueueService.queueView(userId);
-        for (Map<String, Object> m : queue) {
-            String st = String.valueOf(m.get("status"));
-            Instant ends = Instant.parse(String.valueOf(m.get("ends_at")));
+        List<PlanQueueItemDto> queue = planQueueService.queueView(userId);
+        for (PlanQueueItemDto m : queue) {
+            Instant ends = Instant.parse(m.ends_at());
             if (ends.isAfter(projected)) projected = ends;
-            if ("QUEUED".equals(st)) pendingNames.add(String.valueOf(m.get("display_name")));
+            if ("QUEUED".equals(m.status())) pendingNames.add(m.display_name());
         }
         if (!queue.isEmpty()) {
-            Map<String, Object> first = queue.get(0);
-            if ("ACTIVE".equals(String.valueOf(first.get("status")))) base = Instant.parse(String.valueOf(first.get("ends_at")));
+            PlanQueueItemDto first = queue.get(0);
+            if ("ACTIVE".equals(first.status())) base = Instant.parse(first.ends_at());
         }
         Instant projectedExpiry = projected.plusSeconds(pkg.getDurationDays() * 86400L);
         Instant currentExpiry = user.getPlanExpiresAt();
 
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("order_code", orderCode);
-        response.put("package_code", pkg.name());
-        response.put("package_name", pkg.getDisplayName());
-        response.put("amount_vnd", finalAmount);
-        response.put("original_amount_vnd", originalAmount);
-        response.put("discount_vnd", discountVnd);
-        response.put("discount_name", applied == null ? null : applied.getName());
-        response.put("status", PaymentStatus.PENDING.name());
-        response.put("transfer_note", transferNote);
-        response.put("vietqr_url", vietQrUrl);
-        response.put("bank_name", bankName);
-        response.put("bank_code", bankCode);
-        response.put("account_number", accountNumber);
-        response.put("account_name", accountName);
-        response.put("credits_granted", 0);
-        response.put("plan_extension_days", pkg.getDurationDays());
-        response.put("plan_expires_at", currentExpiry == null ? null : currentExpiry.toString());
-        response.put("projected_plan_expires_at", projectedExpiry.toString());
-        response.put("current_plan_expires_at", base.toString());
-        response.put("pending_plans", pendingNames);
-        return response;
+        return new OrderCreateResponse(
+                orderCode,
+                pkg.name(),
+                pkg.getDisplayName(),
+                finalAmount,
+                originalAmount,
+                discountVnd,
+                applied == null ? null : applied.getName(),
+                PaymentStatus.PENDING.name(),
+                transferNote,
+                vietQrUrl,
+                bankName,
+                bankCode,
+                accountNumber,
+                accountName,
+                0,
+                pkg.getDurationDays(),
+                currentExpiry == null ? null : currentExpiry.toString(),
+                projectedExpiry.toString(),
+                base.toString(),
+                pendingNames
+        );
     }
 
     /** Public package catalogue with the currently active discount (for the pricing page). */
-    public List<Map<String, Object>> getPackages() {
+    public List<PackageResponse> getPackages() {
         Instant now = Instant.now();
-        List<Map<String, Object>> out = new ArrayList<>();
+        List<PackageResponse> out = new ArrayList<>();
         for (SubscriptionPackage pkg : SubscriptionPackage.values()) {
             Discount d = findActiveDiscount(pkg, now);
             long original = pkg.getPriceVnd();
             long discount = d == null ? 0 : computeDiscount(d, original);
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("code", pkg.name());
-            m.put("name", pkg.getDisplayName());
-            m.put("description", pkg.getDescription());
-            m.put("price_vnd", original);
-            m.put("discount_vnd", discount);
-            m.put("final_price_vnd", Math.max(0, original - discount));
-            m.put("discount_name", d == null ? null : d.getName());
-            m.put("discount_type", d == null ? null : d.getDiscountType().name());
-            m.put("discount_value", d == null ? null : d.getDiscountValue());
-            m.put("discount_ends_at", d == null || d.getEndsAt() == null ? null : d.getEndsAt().toString());
-            m.put("duration_days", pkg.getDurationDays());
-            out.add(m);
+            out.add(new PackageResponse(
+                    pkg.name(),
+                    pkg.getDisplayName(),
+                    pkg.getDescription(),
+                    original,
+                    discount,
+                    Math.max(0, original - discount),
+                    d == null ? null : d.getName(),
+                    d == null ? null : d.getDiscountType().name(),
+                    d == null ? null : d.getDiscountValue(),
+                    d == null || d.getEndsAt() == null ? null : d.getEndsAt().toString(),
+                    pkg.getDurationDays()));
         }
         return out;
     }
 
     @Transactional
-    public Map<String, Object> getOrderStatus(UUID userId, long orderCode) {
+    public OrderStatusResponse getOrderStatus(UUID userId, long orderCode) {
         PaymentOrder order = paymentOrderRepository.findByOrderCode(orderCode)
                 .filter(o -> o.getUserId().equals(userId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment order not found."));
@@ -177,24 +178,24 @@ public class PaymentService {
         String pkgCode = order.getPackageCode();
         String transferNote = "IELTS" + order.getOrderCode();
         String vietQrUrl = buildVietQrUrl(order.getAmountVnd(), transferNote);
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("order_code", order.getOrderCode());
-        response.put("package_code", pkgCode);
-        response.put("package_name", pkgName);
-        response.put("amount_vnd", order.getAmountVnd());
-        response.put("discount_vnd", order.getDiscountVnd() == null ? 0 : order.getDiscountVnd());
-        response.put("status", order.getStatus().name());
-        response.put("paid_at", order.getPaidAt() == null ? "" : order.getPaidAt().toString());
-        response.put("transfer_note", transferNote);
-        response.put("vietqr_url", vietQrUrl);
-        response.put("bank_name", bankName);
-        response.put("bank_code", bankCode);
-        response.put("account_number", accountNumber);
-        response.put("account_name", accountName);
-        response.put("credits_granted", 0);
-        response.put("plan_extension_days", pkg == null ? 0 : pkg.getDurationDays());
-        response.put("plan_expires_at", user == null || user.getPlanExpiresAt() == null ? null : user.getPlanExpiresAt().toString());
-        return response;
+        return new OrderStatusResponse(
+                order.getOrderCode(),
+                pkgCode,
+                pkgName,
+                order.getAmountVnd(),
+                order.getDiscountVnd() == null ? 0 : order.getDiscountVnd(),
+                order.getStatus().name(),
+                order.getPaidAt() == null ? "" : order.getPaidAt().toString(),
+                transferNote,
+                vietQrUrl,
+                bankName,
+                bankCode,
+                accountNumber,
+                accountName,
+                0,
+                pkg == null ? 0 : pkg.getDurationDays(),
+                user == null || user.getPlanExpiresAt() == null ? null : user.getPlanExpiresAt().toString()
+        );
     }
 
     private static String legacyPackageName(String code) {
@@ -204,22 +205,21 @@ public class PaymentService {
     }
 
     /** Payment history for the authenticated user, newest first. */
-    public List<Map<String, Object>> getHistory(UUID userId) {
+    public List<PaymentHistoryItem> getHistory(UUID userId) {
         List<PaymentOrder> orders = paymentOrderRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        List<Map<String, Object>> out = new ArrayList<>();
-        orders.forEach(o -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("order_code", o.getOrderCode());
-                    m.put("package_code", o.getPackageCode());
-                    SubscriptionPackage hp = o.resolvePackage();
-                    m.put("package_name", hp == null ? legacyPackageName(o.getPackageCode()) : hp.getDisplayName());
-                    m.put("amount_vnd", o.getAmountVnd());
-                    m.put("discount_vnd", o.getDiscountVnd() == null ? 0 : o.getDiscountVnd());
-                    m.put("status", o.getStatus().name());
-                    m.put("paid_at", o.getPaidAt() == null ? null : o.getPaidAt().toString());
-                    m.put("created_at", o.getCreatedAt() == null ? null : o.getCreatedAt().toString());
-                    out.add(m);
-                });
+        List<PaymentHistoryItem> out = new ArrayList<>();
+        for (PaymentOrder o : orders) {
+            SubscriptionPackage hp = o.resolvePackage();
+            out.add(new PaymentHistoryItem(
+                    o.getOrderCode(),
+                    o.getPackageCode(),
+                    hp == null ? legacyPackageName(o.getPackageCode()) : hp.getDisplayName(),
+                    o.getAmountVnd(),
+                    o.getDiscountVnd() == null ? 0 : o.getDiscountVnd(),
+                    o.getStatus().name(),
+                    o.getPaidAt() == null ? null : o.getPaidAt().toString(),
+                    o.getCreatedAt() == null ? null : o.getCreatedAt().toString()));
+        }
         return out;
     }
 

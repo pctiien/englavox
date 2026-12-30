@@ -1,5 +1,7 @@
 package com.ielts.speaking.controller;
 
+import com.ielts.speaking.dto.DiscountRequest;
+import com.ielts.speaking.dto.DiscountResponse;
 import com.ielts.speaking.service.DiscountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -7,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @Tag(name = "Admin Discounts", description = "Flexible discount campaigns (requires ROLE_ADMIN)")
@@ -23,25 +24,25 @@ public class AdminDiscountController {
 
     @Operation(summary = "List discounts")
     @GetMapping
-    public ResponseEntity<List<Map<String, Object>>> list() {
+    public ResponseEntity<List<DiscountResponse>> list() {
         return ResponseEntity.ok(discountService.list());
     }
 
     @Operation(summary = "Create a discount")
     @PostMapping
-    public ResponseEntity<Map<String, Object>> create(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<DiscountResponse> create(@RequestBody DiscountRequest body) {
         return ResponseEntity.ok(discountService.create(body));
     }
 
     @Operation(summary = "Update a discount")
     @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> update(@PathVariable UUID id, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<DiscountResponse> update(@PathVariable UUID id, @RequestBody DiscountRequest body) {
         return ResponseEntity.ok(discountService.update(id, body));
     }
 
     @Operation(summary = "Enable/disable a discount")
     @PostMapping("/{id}/toggle")
-    public ResponseEntity<Map<String, Object>> toggle(@PathVariable UUID id, @RequestParam("enabled") boolean enabled) {
+    public ResponseEntity<DiscountResponse> toggle(@PathVariable UUID id, @RequestParam("enabled") boolean enabled) {
         return ResponseEntity.ok(discountService.setEnabled(id, enabled));
     }
 
