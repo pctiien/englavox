@@ -50,6 +50,12 @@ public class RoleplayService {
         }
         RoleplayScenario scenario = scenarioCatalog.find(request.scenario_id())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown roleplay scenario."));
+        String level;
+        try {
+            level = scenarioCatalog.resolveLevel(scenario, request.level());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported roleplay level.");
+        }
 
         List<RoleplayMessageDto> input = request.messages();
         if (input == null || input.isEmpty()) {
@@ -97,7 +103,7 @@ public class RoleplayService {
         RoleplayQuotaService.Quota quota = quotaService.consume(userId);
         String reply;
         try {
-            reply = aiClient.generateReply(scenarioCatalog.systemPrompt(scenario), history);
+            reply = aiClient.generateReply(scenarioCatalog.systemPrompt(scenario, level), history);
             if (reply == null || reply.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Roleplay AI returned an empty reply.");
             }

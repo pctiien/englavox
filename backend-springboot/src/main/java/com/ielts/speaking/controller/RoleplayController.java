@@ -43,6 +43,7 @@ public class RoleplayController {
                         scenario.title(),
                         scenario.subtitle(),
                         scenario.level(),
+                        scenario.levels(),
                         scenario.opening(),
                         scenario.placeholder(),
                         scenario.hints()))
@@ -52,7 +53,8 @@ public class RoleplayController {
 
     @Operation(summary = "Generate the next Live AI Roleplay reply",
             description = "Authenticated endpoint. Accepts a scenario id and the conversation history "
-                    + "(assistant opening + user/assistant turns). Returns one AI-generated English reply. "
+                    + "(assistant opening + user/assistant turns), plus an optional CEFR level from the "
+                    + "scenario's levels list (blank uses the scenario default). Returns one AI-generated English reply. "
                     + "Free and trial users get 2 roleplay turns per Vietnam day (Pro is unlimited); "
                     + "roleplay uses its own counter and never consumes the daily speaking grading quota.")
     @PostMapping("/reply")

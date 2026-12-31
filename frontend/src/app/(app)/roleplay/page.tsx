@@ -60,6 +60,58 @@ function roleplayReplyError(error: unknown): string {
   return "Không gửi được tin nhắn. Vui lòng thử lại.";
 }
 
+function ScenarioCard({
+  scenario,
+  disabled,
+  onStart,
+}: {
+  scenario: RoleplayScenario;
+  disabled: boolean;
+  onStart: (level: string) => void;
+}) {
+  const [level, setLevel] = useState(scenario.level);
+
+  return (
+    <Card className="flex flex-col p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="rounded-full bg-surface-3 px-2.5 py-1 text-[10.5px] font-bold text-muted">
+          {scenario.category}
+        </span>
+        <span className="text-[10px] font-semibold text-muted">Roleplay</span>
+      </div>
+      <h3 className="mt-2 text-[15px] font-extrabold text-ink">{scenario.title}</h3>
+      <p className="mt-1 min-h-[38px] text-[12px] leading-relaxed text-muted">{scenario.subtitle}</p>
+      <label
+        htmlFor={`roleplay-level-${scenario.id}`}
+        className="mt-3 text-[10.5px] font-bold uppercase tracking-[.06em] text-muted"
+      >
+        Cấp độ AI
+      </label>
+      <select
+        id={`roleplay-level-${scenario.id}`}
+        value={level}
+        onChange={(event) => setLevel(event.target.value)}
+        disabled={disabled}
+        className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-[12.5px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {scenario.levels.map((option) => (
+          <option key={option} value={option}>
+            CEFR {option}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        onClick={() => onStart(level)}
+        disabled={disabled}
+        className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <HeadphonesIcon size={15} /> Bắt đầu gọi
+      </button>
+    </Card>
+  );
+}
+
 export default function RoleplayPage() {
   const { account, refreshAccount } = useAuth();
   const scenariosQuery = useQuery({
@@ -70,6 +122,8 @@ export default function RoleplayPage() {
   const scenarios = scenariosQuery.data ?? [];
   const [phase, setPhase] = useState<Phase>("pick");
   const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
+  const [sessionLevel, setSessionLevel] = useState<string | null>(null);
+  const [topic, setTopic] = useState<string | null>(null);
   const [messages, setMessages] = useState<RoleplayMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -87,6 +141,7 @@ export default function RoleplayPage() {
 
   const messagesRef = useRef<RoleplayMessage[]>([]);
   const scenarioRef = useRef<RoleplayScenario | null>(null);
+  const levelRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
   const mutedRef = useRef(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -166,6 +221,11 @@ export default function RoleplayPage() {
         : quotaLimit !== null && quotaRemaining !== null
           ? `Còn ${quotaRemaining}/${quotaLimit} lượt roleplay hôm nay`
           : "Hết lượt roleplay miễn phí hôm nay";
+  const categories = Array.from(new Set(scenarios.map((item) => item.category)));
+  const activeTopic = topic && categories.includes(topic) ? topic : null;
+  const visibleScenarios = activeTopic
+    ? scenarios.filter((item) => item.category === activeTopic)
+    : scenarios;
 
   const stopSpeaking = useCallback(() => {
     if (typeof window !== "undefined") window.speechSynthesis?.cancel();
@@ -212,9 +272,11 @@ export default function RoleplayPage() {
       const controller = new AbortController();
       abortRef.current = controller;
       try {
+        const level = levelRef.current ?? scenarioRef.current.level;
         const { reply, daily_limit, remaining_today } = await getRoleplayReply(
           scenarioRef.current.id,
           nextHistory.slice(-ROLEPLAY_HISTORY_LIMIT),
+          level,
           controller.signal
         );
         if (controller.signal.aborted || abortRef.current !== controller) return;
@@ -315,16 +377,19 @@ export default function RoleplayPage() {
   }, [speechSupported, listening, sendMessage, stopListening]);
 
   const startSession = useCallback(
-    (next: RoleplayScenario) => {
+    (next: RoleplayScenario, chosenLevel?: string) => {
       abortRef.current?.abort();
       abortRef.current = null;
       sendingRef.current = false;
       setSending(false);
       stopSpeaking();
       stopListening();
+      const level = chosenLevel && next.levels.includes(chosenLevel) ? chosenLevel : next.level;
       const opening: RoleplayMessage = { role: "assistant", content: next.opening };
       setScenario(next);
       scenarioRef.current = next;
+      setSessionLevel(level);
+      levelRef.current = level;
       setMessages([opening]);
       messagesRef.current = [opening];
       setDraft("");
@@ -354,6 +419,8 @@ export default function RoleplayPage() {
     stopListening();
     stopSpeaking();
     setScenario(null);
+    setSessionLevel(null);
+    levelRef.current = null;
     setMessages([]);
     messagesRef.current = [];
     setVoiceMsg(null);
@@ -383,6 +450,11 @@ export default function RoleplayPage() {
       <HeadphonesIcon size={12} /> {quotaText}
     </span>
   ) : null;
+  const levelPill = sessionLevel ? (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-brand-soft px-2.5 py-1 text-[11.5px] font-extrabold text-brand-deep">
+      CEFR {sessionLevel}
+    </span>
+  ) : null;
   const quotaNotice = quotaExhausted ? (
     <div
       role="alert"
@@ -404,7 +476,7 @@ export default function RoleplayPage() {
         <div className="mb-4">
           <PageTitle
             title="Live AI Roleplay"
-            sub="Gọi thoại nhập vai bằng tiếng Anh — chọn tình huống, nói hoặc nhập câu trả lời."
+            sub="Gọi thoại nhập vai bằng tiếng Anh — chọn chủ đề, cấp độ CEFR rồi nói hoặc nhập câu trả lời."
           />
         </div>
         <div className="relative mb-5 overflow-hidden rounded-card border border-[#A7F3D0] bg-gradient-to-r from-brand-soft via-surface to-surface p-5">
@@ -434,7 +506,7 @@ export default function RoleplayPage() {
           >
             <span className="sr-only">Đang tải danh sách tình huống…</span>
             {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-[176px]" />
+              <Skeleton key={i} className="h-[236px]" />
             ))}
           </div>
         ) : scenariosQuery.isError ? (
@@ -454,30 +526,52 @@ export default function RoleplayPage() {
         ) : scenarios.length === 0 ? (
           <Card className="p-5 text-sm text-muted">Chưa có tình huống nào được cấu hình.</Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {scenarios.map((s) => (
-              <Card key={s.id} className="flex flex-col p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
-                    CEFR {s.level}
-                  </span>
-                  <span className="rounded-full bg-surface-3 px-2 py-1 text-[10px] font-bold text-muted">
-                    {s.category}
-                  </span>
-                </div>
-                <h3 className="mt-2 text-[15px] font-extrabold text-ink">{s.title}</h3>
-                <p className="mt-1 min-h-[38px] text-[12px] leading-relaxed text-muted">{s.subtitle}</p>
+          <>
+            <div
+              className="mb-4 flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Lọc tình huống theo chủ đề"
+            >
+              <span className="mr-1 text-[11.5px] font-semibold text-muted">Chủ đề:</span>
+              <button
+                type="button"
+                onClick={() => setTopic(null)}
+                aria-pressed={activeTopic === null}
+                className={`rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
+                  activeTopic === null
+                    ? "border-brand bg-brand text-white"
+                    : "border-line bg-surface text-ink hover:bg-surface-3"
+                }`}
+              >
+                Tất cả
+              </button>
+              {categories.map((category) => (
                 <button
+                  key={category}
                   type="button"
-                  onClick={() => startSession(s)}
-                  disabled={quotaExhausted}
-                  className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={() => setTopic(category)}
+                  aria-pressed={activeTopic === category}
+                  className={`rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition-colors ${
+                    activeTopic === category
+                      ? "border-brand bg-brand text-white"
+                      : "border-line bg-surface text-ink hover:bg-surface-3"
+                  }`}
                 >
-                  <HeadphonesIcon size={15} /> Bắt đầu gọi
+                  {category}
                 </button>
-              </Card>
-            ))}
-          </div>
+              ))}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {visibleScenarios.map((s) => (
+                <ScenarioCard
+                  key={s.id}
+                  scenario={s}
+                  disabled={quotaExhausted}
+                  onStart={(level) => startSession(s, level)}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
     );
@@ -496,7 +590,7 @@ export default function RoleplayPage() {
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
-                onClick={() => startSession(scenario)}
+                onClick={() => startSession(scenario, sessionLevel ?? scenario.level)}
                 disabled={quotaExhausted}
                 className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -510,7 +604,12 @@ export default function RoleplayPage() {
                 Chọn tình huống khác
               </button>
             </div>
-            {quotaPill && <div className="mt-3">{quotaPill}</div>}
+            {(levelPill || quotaPill) && (
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                {levelPill}
+                {quotaPill}
+              </div>
+            )}
             {quotaNotice && <div className="mt-3 w-full text-left">{quotaNotice}</div>}
           </div>
         </Card>
@@ -527,7 +626,12 @@ export default function RoleplayPage() {
           <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">Live AI call</div>
           <h1 className="mt-1 text-2xl font-extrabold text-ink">{scenario.title}</h1>
           <p className="mt-1 text-sm text-muted">{scenario.subtitle}</p>
-          {quotaPill && <div className="mt-2">{quotaPill}</div>}
+          {(levelPill || quotaPill) && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {levelPill}
+              {quotaPill}
+            </div>
+          )}
         </div>
         <button
           type="button"

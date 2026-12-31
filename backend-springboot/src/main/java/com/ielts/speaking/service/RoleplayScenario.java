@@ -9,6 +9,7 @@ public record RoleplayScenario(
         String title,
         String subtitle,
         String level,
+        List<String> levels,
         String opening,
         String placeholder,
         List<String> hints,

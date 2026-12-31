@@ -212,7 +212,7 @@ See `PHASE5_UI_UX_SPEC.md` for routes, components and responsive rules.
 curl -s http://localhost:8080/api/v1/roleplay/reply \
   -H "Authorization: Bearer $ACCESS_TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"scenario_id":"hotel_checkin","messages":[
+  -d '{"scenario_id":"hotel_checkin","level":"C1","messages":[
         {"role":"assistant","content":"Good evening! Welcome to the Grand Hotel. How can I help you?"},
         {"role":"user","content":"Hi, I have a reservation for two nights."}
       ]}'
@@ -222,12 +222,21 @@ Expected: `200` with a JSON body containing an English `reply`, plus `daily_limi
 `remaining_today` (both `null` for Pro/unlimited). Valid scenario ids come from
 `GET /api/v1/roleplay/scenarios` (authenticated); the shipped catalogue has 12 scenarios across
 travel, work, food, services, study and social settings. The history must end with a `user`
-message. The endpoint requires a valid JWT and returns `400` for invalid input,
+message. `level` is optional and must be one of that scenario's `levels` (`A2`, `B1`, `B2`, `C1`
+or `C2` in the shipped config); if omitted or blank, the scenario's default `level` is used. The
+chosen level changes the system-prompt style (vocabulary, sentence complexity, follow-up
+questions) and reply length guidance. The endpoint requires a valid JWT and returns `400` for invalid input
+(including an unsupported level),
 `402` when the user has used today's free roleplay turns, `503` when the provider is unreachable or
 not configured, and `502` for other provider failures. Free and trial users get **2 roleplay turns
 per Vietnam calendar day**; Pro is unlimited. Roleplay has its own counter and never consumes the
 daily 7-turn speaking grading quota. It reads `DEEPSEEK_API_KEY` from the backend environment, so
 start the backend after sourcing `.env`.
+
+In the `/roleplay` UI, topic chips filter the cards by their `category`, each card has a CEFR
+selector (defaulting to the scenario's `level`), and the selected level is sent with every reply
+request. The active and ended screens show the chosen CEFR level, and "Luyện lại tình huống này"
+reuses it.
 
 ### 6c. Edit the roleplay scenarios
 
@@ -242,14 +251,19 @@ Each array item supports:
 | :--- | :--- | :--- |
 | `id` | yes | Lowercase letters, digits and underscores; stable API id. |
 | `category` | no | Short label shown on the card (defaults to "Khác"). |
-| `title`, `subtitle`, `level`, `opening`, `placeholder` | yes | Public card and opening content. |
+| `title`, `subtitle`, `opening`, `placeholder` | yes | Public card and opening content. |
+| `level` | yes | Default CEFR level; must be included in `levels`. |
+| `levels` | no | Array of selectable CEFR levels for this scenario; defaults to `[level]`. Supported values: `A1`-`C2`. |
 | `hints` | no | Array of short suggested phrases for the UI. |
 | `role`, `setting` | yes | Internal prompt fields: the AI's character and the learner's situation. |
 | `maxWords` | no | 10-120; reply length guidance (defaults to 35). |
 | `guidance` | no | Array of extra in-character rules/safety notes for that scenario. |
 
 Internal `role`, `setting`, `maxWords` and `guidance` are never returned by the public scenarios
-API. Invalid, empty or duplicate-id configs fail backend startup with a clear error.
+API. Invalid, empty or duplicate-id configs, an unsupported level, or a default level not present
+in `levels` fail backend startup with a clear error. Each level has its own style/sentence
+guidance and reply-length factor (`A1` .65, `A2` .8, `B1` 1.0, `B2` 1.2, `C1` 1.4, `C2` 1.6);
+the effective cap is `max(12, round(maxWords * factor))`.
 
 ---
 
@@ -261,9 +275,9 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 50 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
-roleplay scenario config loading, validation/prompting/quota, account roleplay quota fields, and
-the DeepSeek roleplay client).
+Expected: 60 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+roleplay scenario config loading, level-specific prompting, validation/quota, account roleplay
+quota fields, and the DeepSeek roleplay client).
 
 ---
 
