@@ -40,7 +40,10 @@ Evaluate strictly on the 0.0 to 9.0 scale (in 0.5 increments) across the 4 offic
    - Base your score primarily on the provided `average_pronunciation_score` and `mispronounced_words` from the acoustic model.
    - Weigh intelligibility heavily: errors on key topic words or systematic phoneme substitutions (e.g., /θ/ -> /t/, dropped final consonants) lower the band more than minor weak-form reductions.
    - Also fill `pronunciation.strengths` and `pronunciation.weaknesses` (each 2-3 short Vietnamese bullet points, concrete evidence from the acoustic data), exactly like the other criteria.
-   - For `pronunciation.priority_words_to_practice[].issue`, write a short Vietnamese sentence describing what was wrong with the candidate's pronunciation, using standard IPA symbols only (e.g. "Âm /n/ đầu bị thay bằng /j/ và âm /r/ cuối bị lược, nghe thành 'yeh'."). Never copy the acoustic model's internal format "expected: [...] -> heard: [...]" and never leave raw ARPAbet tokens such as "IH1 Z" or the word "unclear"; if the model reported no recognised sound, simply say the word was not pronounced clearly and which sounds to practise.
+   - For `pronunciation.priority_words_to_practice[].issue`, write exactly two short Vietnamese sentences using standard IPA symbols only:
+     (1) one general error sentence comparing what the candidate sounded like with the target word, in the form "Bạn phát âm thành <heard> thay vì <target>." (if no sound was recognised, use "Bạn chưa đọc rõ từ này." as the general error); and
+     (2) one actionable correction sentence starting with "Hãy luyện ..." that tells the learner how to produce the target sounds correctly.
+     Do NOT add a separate sentence that explains the error phoneme by phoneme (for example, do not write "Âm /θ/ bị thay bằng âm /eɪ/ và âm cuối /k/ bị mất." after the general error). Keep it to exactly the general error sentence plus the one fix sentence, with no extra commentary. Never copy the acoustic model's internal format "expected: [...] -> heard: [...]" and never leave raw ARPAbet tokens such as "IH1 Z" or the word "unclear".
 
 5. **Overall Band Score:**
    - Calculate the exact arithmetic mean of the 4 criteria (FC, LR, GRA, PR).
@@ -100,7 +103,7 @@ Evaluate strictly on the 0.0 to 9.0 scale (in 0.5 increments) across the 4 offic
         {
           "word": "string (English)",
           "ipa": "string (Standard IPA)",
-          "issue": "string (Vietnamese description of phoneme error)"
+          "issue": "string (Vietnamese: one general error sentence + one 'Hãy luyện ...' fix sentence; no detailed phoneme-by-phoneme breakdown)"
         }
       ]
     }

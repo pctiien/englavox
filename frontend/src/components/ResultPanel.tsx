@@ -39,7 +39,12 @@ function findIpa(
   if (!priority) return null;
   const key = normalizeWord(word);
   const hit = priority.find((p) => normalizeWord(p.word) === key);
-  return hit ? { ipa: hit.ipa, issue: humanizeRawPhonemeDiff(hit.issue) ?? hit.issue } : null;
+  return hit
+    ? {
+        ipa: hit.ipa,
+        issue: simplifyPronunciationIssue(humanizeRawPhonemeDiff(hit.issue) ?? hit.issue) ?? hit.issue,
+      }
+    : null;
 }
 
 /** Pronunciation fix id; includes the clicked occurrence offset when known. */
@@ -124,6 +129,29 @@ function humanizeRawPhonemeDiff(issue: string | undefined): string | null {
     return `Nghe thành ${heardIpa} thay vì ${expectedIpa} — bạn đọc sai ${pairs.slice(0, 2).join(", ")}.`;
   }
   return `Nghe thành ${heardIpa} thay vì ${expectedIpa} — hãy luyện lại các âm này.`;
+}
+
+/**
+ * Keep pronunciation feedback to the approved two-sentence shape: one general
+ * error sentence ("Bạn phát âm thành ... thay vì ...") and one "Hãy luyện ..."
+ * fix sentence. Some AI replies include an extra middle sentence that breaks
+ * the error down phoneme by phoneme; that level of detail is not needed in the
+ * UI. Already-short issues are returned unchanged.
+ */
+function simplifyPronunciationIssue(issue: string | undefined): string | null {
+  if (!issue) return null;
+  const text = issue.trim();
+  if (!text) return null;
+  const sentences = text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (sentences.length <= 2) return text;
+  const general = sentences.find((s) =>
+    /^(Bạn phát âm thành|Bạn chưa đọc rõ|Nghe thành)\b/i.test(s)
+  );
+  const fix = sentences.find((s) => /^(Hãy luyện|Hãy|Cần)\b/i.test(s));
+  return general && fix ? `${general} ${fix}` : text;
 }
 
 /** Readable issue text for a flagged pronunciation word. */
@@ -1850,7 +1878,9 @@ export function ResultPanel(
                             word: normalizeWord(w.word),
                             ipa: w.ipa,
                             score: byWordScoreFor(w.word),
-                            issue: humanizeRawPhonemeDiff(w.issue) ?? w.issue,
+                            issue:
+                              simplifyPronunciationIssue(humanizeRawPhonemeDiff(w.issue) ?? w.issue) ??
+                              w.issue,
                           });
                         }}
                         title={`Luyện phát âm ${w.word}`}
@@ -1861,7 +1891,11 @@ export function ResultPanel(
                       </button>
                     </div>
                     <div className="mt-1.5 text-[14px] leading-relaxed text-ink">
-                      {renderRichText(humanizeRawPhonemeDiff(w.issue) ?? w.issue, `pf${i}`)}
+                      {renderRichText(
+                        simplifyPronunciationIssue(humanizeRawPhonemeDiff(w.issue) ?? w.issue) ??
+                          w.issue,
+                        `pf${i}`
+                      )}
                     </div>
                   </div>
                 ))}
