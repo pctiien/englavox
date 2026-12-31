@@ -132,6 +132,32 @@ Authenticated via `X-Internal-Api-Key` header matching `app.internal.api-key`:
 - Always: never commit directly on `main`; merge through a PR; keep `.env` and secrets out of git.
 - If unsure whether a change is "small" or "important", treat it as important and ask the owner.
 
+### 5.1 Owner PR Review Gate (Owner Instruction — 2026-12-31)
+
+- **Important features and changes require owner review before merge.** Examples: new
+  modules/endpoints/tables/migrations, payment flow changes, AI provider or prompt-contract
+  changes, quotas/limits, config/automation systems, major UX redesigns, dependency
+  upgrades, security changes, and any other non-trivial behaviour change.
+- **A request to implement is not approval to merge an important PR.** When the owner says
+  "add…", "build…", "fix…", "continue…", or gives a numbered plan, the agent does the work,
+  verifies it, opens the PR, and **leaves it open for owner review** if the change is
+  important.
+- **Only explicit merge approval authorises merging an important PR.** Merge it only after the
+  owner explicitly approves the current PR head in the conversation (for example
+  "merge it" / "approved") or via a GitHub review approval. If new commits are pushed after
+  review, wait for fresh approval unless the owner explicitly said to merge once checks pass.
+- **Docs-only and genuinely small changes may still auto-merge.** Per Section 5, PRs that
+  are unambiguously docs-only (documentation, memory notes, comments) or small
+  features/fixes/chores (copy or wording tweaks, small UI adjustments, minor bug fixes,
+  small self-contained features with no schema, API-contract, quota, AI-behaviour,
+  dependency or security impact) may be merged without waiting, then reported. Recent
+  examples accepted under this exception: the pronunciation wording fix (#14) and the
+  plain sample-answer text (#15).
+- **When in doubt, wait.** If you cannot confidently classify a change as docs-only or
+  small, treat it as important and leave the PR open.
+- **Do not hide an auto-merged PR.** If an important PR was merged prematurely, report it,
+  offer post-hoc review or a revert PR, and never silently rewrite `main`.
+
 ---
 
 ## 6. Goal Completion Standard (Owner Instruction — 2026-12-31)
@@ -159,6 +185,13 @@ include all of the following in the goal objective/acceptance criteria and MUST 
    every acceptance check passes with recorded evidence. If any check fails or remains
    unverified, keep the goal active (or blocked, when waiting on the owner) instead of
    claiming completion. Never report success for an unverified change.
+7. **Owner review gate.** Every important new feature or change (for example new
+   endpoints, migrations, payment flow, AI/prompt contracts, quotas/limits, config systems
+   or major UX changes) must be delivered as an **open PR waiting for the owner's review**.
+   "Implement", "add", "build", "fix" or "continue" is not approval to merge an important
+   PR. Merge an important PR only after the owner explicitly approves the final PR head.
+   **Docs-only changes and genuinely small features/fixes/chores may auto-merge under the
+   Section 5 exception**, then be reported.
 
 When the owner says "set a goal for …", the agent automatically adds this standard to the
 goal and follows the order above unless the owner explicitly overrides it.
