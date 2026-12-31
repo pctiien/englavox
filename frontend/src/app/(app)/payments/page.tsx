@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getPaymentHistory } from "@/lib/api";
 import { Card, PageTitle, Skeleton } from "@/components/ui";
-import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
 
 const STATUS_LABEL: Record<string, string> = {
   PAID: "Đã thanh toán",
@@ -47,7 +47,7 @@ export default function PaymentsPage() {
       ) : items.length === 0 ? (
         <Card className="p-6">
           <div className="flex flex-col items-center py-5 text-center">
-            <EnglaVoxMascot state="disappointed" size={136} motion="float" />
+            <EnglaVoxCoreMascot pose="sad_hanky" height={136} motion="float" />
             <p className="mt-2 text-sm text-muted">
               Bạn chưa có đơn thanh toán nào.{" "}
               <Link href="/pricing" className="font-bold text-brand-deep">

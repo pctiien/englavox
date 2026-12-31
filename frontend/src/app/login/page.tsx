@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
 
 export default function LoginPage() {
   const { loginWithGoogle, token, ready } = useAuth();
@@ -59,9 +59,9 @@ export default function LoginPage() {
         </div>
       </header>
       <div className="min-h-[calc(100vh-56px)] grid place-items-center px-4 py-8 relative">
-        <EnglaVoxMascot
-          state="shy"
-          size={140}
+        <EnglaVoxCoreMascot
+          pose="wave"
+          height={140}
           motion="float"
           className="pointer-events-none absolute bottom-3 right-8 hidden md:block"
         />

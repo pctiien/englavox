@@ -12,7 +12,7 @@ import {
   StatCard,
 } from "@/components/ui";
 import { FlameIcon, HandIcon, MicIcon } from "@/components/Icons";
-import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/components/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
 
 function heatClass(count: number) {
   if (count <= 0) return "bg-surface-3";
@@ -31,14 +31,7 @@ export default function DashboardPage() {
   const streak = streakDays(items);
   const last = items[0];
   const q = account?.quota;
-  const streakMascot: EnglaVoxMascotState =
-    streak <= 0
-      ? "sneaky"
-      : streak <= 2
-        ? "determined"
-        : streak <= 6
-          ? "victory"
-          : "mind_blown";
+  const streakMascot = streak >= 7 ? "streak_big" : "streak_small";
   const streakHint =
     streak <= 0
       ? "Bắt đầu hôm nay để mở chuỗi luyện tập."
@@ -87,11 +80,11 @@ export default function DashboardPage() {
           >
             <MicIcon size={16} /> {last ? "Tiếp tục luyện nói" : "Luyện nói ngay"}
           </Link>
-          <EnglaVoxMascot
-            state="sneaky"
-            size={150}
+          <EnglaVoxCoreMascot
+            pose={last ? "peek" : "wave"}
+            height={150}
             motion="none"
-            className="pointer-events-none absolute -bottom-5 right-1 hidden sm:block"
+            className="pointer-events-none absolute bottom-0 right-1.5 hidden sm:block"
           />
         </div>
         <div className="relative overflow-hidden rounded-card border border-[#FED7AA] bg-gradient-to-br from-amber-soft to-surface p-5">
@@ -103,12 +96,12 @@ export default function DashboardPage() {
             <span className="pb-1 text-sm font-semibold text-amber-deep">ngày liên tiếp</span>
           </div>
           <p className="mt-2 max-w-full text-[12.5px] text-amber-deep/80 sm:max-w-[65%]">{streakHint}</p>
-          <EnglaVoxMascot
+          <EnglaVoxCoreMascot
             key={streakMascot}
-            state={streakMascot}
-            size={118}
+            pose={streakMascot}
+            height={118}
             motion="none"
-            className="pointer-events-none absolute -bottom-4 right-0 hidden sm:block"
+            className="pointer-events-none absolute bottom-0 right-1.5 hidden sm:block"
           />
         </div>
       </div>

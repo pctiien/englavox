@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { Card, PageTitle } from "@/components/ui";
 import { CheckIcon, StarIcon } from "@/components/Icons";
 import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
 
 function fmtDate(d: string | null | undefined) {
   if (!d) return "—";
@@ -48,10 +49,10 @@ export default function AccountPage() {
       {proActive ? (
         <div className="relative mb-4 overflow-hidden rounded-[18px] bg-[linear-gradient(135deg,#059669_0%,#065F46_45%,#064E3B_100%)] p-6 text-white">
           <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-white/10" aria-hidden />
-          <EnglaVoxMascot
-            state="sneaky"
-            size={108}
-            motion="float"
+          <EnglaVoxCoreMascot
+            pose="vip_crown"
+            height={108}
+            motion="none"
             className="pointer-events-none absolute right-4 top-3 hidden sm:block"
           />
           <div className="relative z-10">

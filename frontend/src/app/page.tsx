@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BandRing, CriterionChip } from "@/components/ui";
-import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
 import { useAuth } from "@/lib/auth";
 
 export default function LandingPage() {
@@ -68,9 +68,9 @@ export default function LandingPage() {
           </div>
           <div className="relative flex justify-center">
             <div className="absolute h-[270px] w-[270px] rounded-full bg-[radial-gradient(circle,rgba(110,231,183,.45),transparent_68%)]" aria-hidden />
-            <EnglaVoxMascot
-              state="farewell"
-              size={236}
+            <EnglaVoxCoreMascot
+              pose="wave"
+              height={236}
               motion="float"
               className="relative drop-shadow-[0_22px_30px_rgba(0,0,0,.28)]"
             />

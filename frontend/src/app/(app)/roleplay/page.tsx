@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, PageTitle } from "@/components/ui";
 import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
 import {
   AlertTriangleIcon,
   HeadphonesIcon,
@@ -290,9 +291,9 @@ export default function RoleplayPage() {
               Chọn một tình huống quen thuộc rồi trả lời bằng tiếng Anh — AI sẽ hỏi tiếp như người bản xứ.
             </p>
           </div>
-          <EnglaVoxMascot
-            state="roleplay_call"
-            size={120}
+          <EnglaVoxCoreMascot
+            pose="headset"
+            height={120}
             motion="float"
             className="pointer-events-none absolute bottom-1 right-4 hidden sm:block"
           />
@@ -395,7 +396,7 @@ export default function RoleplayPage() {
             </div>
             <div className="pointer-events-none absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 sm:block">
               <div className="grid h-[168px] w-[168px] place-items-center overflow-hidden rounded-[30px] border border-white/40 bg-gradient-to-b from-[#ECFDF5] to-[#D1FAE5] shadow-[0_22px_38px_-18px_rgba(0,0,0,.4)]">
-                <EnglaVoxMascot state="roleplay_call" size={140} motion="float" />
+                <EnglaVoxCoreMascot pose="headset" height={140} motion="float" />
               </div>
             </div>
             <div className="absolute inset-x-5 bottom-5 z-10 flex flex-wrap items-center gap-2.5">

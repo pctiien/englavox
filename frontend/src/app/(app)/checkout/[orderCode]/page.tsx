@@ -9,6 +9,7 @@ import type { OrderStatus } from "@/lib/types";
 import { Card, PageTitle } from "@/components/ui";
 import { CheckIcon, CopyIcon, WaveIcon } from "@/components/Icons";
 import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
 
 interface FullOrderStatus extends OrderStatus {
   transfer_note?: string;
@@ -319,7 +320,7 @@ export default function CheckoutPage() {
               Mã đơn {orderCode}
               {order?.paid_at ? ` · ${new Date(order.paid_at).toLocaleString("vi-VN", { hour12: false })}` : ""}
             </p>
-            <EnglaVoxMascot state="victory" size={88} motion="pop" className="mx-auto -mt-1 mb-1" />
+            <EnglaVoxCoreMascot pose="vip_crown" height={88} motion="pop" className="mx-auto -mt-1 mb-1" />
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"
