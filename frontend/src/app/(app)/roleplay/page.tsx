@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Card, PageTitle } from "@/components/ui";
+import { useQuery } from "@tanstack/react-query";
+import { Card, PageTitle, Skeleton } from "@/components/ui";
 import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
-import { ApiError, getRoleplayReply } from "@/lib/api";
+import { ApiError, getRoleplayReply, getRoleplayScenarios } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import {
   AlertTriangleIcon,
@@ -18,7 +19,6 @@ import {
 } from "@/components/Icons";
 import {
   ROLEPLAY_HISTORY_LIMIT,
-  ROLEPLAY_SCENARIOS,
   type RoleplayMessage,
   type RoleplayScenario,
 } from "@/lib/roleplay";
@@ -62,6 +62,12 @@ function roleplayReplyError(error: unknown): string {
 
 export default function RoleplayPage() {
   const { account, refreshAccount } = useAuth();
+  const scenariosQuery = useQuery({
+    queryKey: ["roleplay-scenarios"],
+    queryFn: ({ signal }) => getRoleplayScenarios(signal),
+    retry: 1,
+  });
+  const scenarios = scenariosQuery.data ?? [];
   const [phase, setPhase] = useState<Phase>("pick");
   const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
   const [messages, setMessages] = useState<RoleplayMessage[]>([]);
@@ -420,28 +426,59 @@ export default function RoleplayPage() {
           />
         </div>
         {quotaNotice && <div className="mb-5">{quotaNotice}</div>}
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {ROLEPLAY_SCENARIOS.map((s) => (
-            <Card key={s.id} className="flex flex-col p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
-                  CEFR {s.level}
-                </span>
-                <span className="text-[10.5px] font-semibold text-muted">Roleplay</span>
-              </div>
-              <h3 className="mt-2 text-[15px] font-extrabold text-ink">{s.title}</h3>
-              <p className="mt-1 min-h-[38px] text-[12px] leading-relaxed text-muted">{s.subtitle}</p>
-              <button
-                type="button"
-                onClick={() => startSession(s)}
-                disabled={quotaExhausted}
-                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <HeadphonesIcon size={15} /> Bắt đầu gọi
-              </button>
-            </Card>
-          ))}
-        </div>
+        {scenariosQuery.isLoading ? (
+          <div
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="sr-only">Đang tải danh sách tình huống…</span>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <Skeleton key={i} className="h-[176px]" />
+            ))}
+          </div>
+        ) : scenariosQuery.isError ? (
+          <Card className="p-5">
+            <b className="block text-sm font-extrabold text-ink">Không tải được danh sách tình huống</b>
+            <p role="alert" className="mt-1 text-sm text-muted">
+              Kiểm tra kết nối rồi thử lại.
+            </p>
+            <button
+              type="button"
+              onClick={() => void scenariosQuery.refetch()}
+              className="mt-3 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white"
+            >
+              Thử lại
+            </button>
+          </Card>
+        ) : scenarios.length === 0 ? (
+          <Card className="p-5 text-sm text-muted">Chưa có tình huống nào được cấu hình.</Card>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {scenarios.map((s) => (
+              <Card key={s.id} className="flex flex-col p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
+                    CEFR {s.level}
+                  </span>
+                  <span className="rounded-full bg-surface-3 px-2 py-1 text-[10px] font-bold text-muted">
+                    {s.category}
+                  </span>
+                </div>
+                <h3 className="mt-2 text-[15px] font-extrabold text-ink">{s.title}</h3>
+                <p className="mt-1 min-h-[38px] text-[12px] leading-relaxed text-muted">{s.subtitle}</p>
+                <button
+                  type="button"
+                  onClick={() => startSession(s)}
+                  disabled={quotaExhausted}
+                  className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <HeadphonesIcon size={15} /> Bắt đầu gọi
+                </button>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     );
   }

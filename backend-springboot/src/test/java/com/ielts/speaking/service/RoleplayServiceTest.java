@@ -1,5 +1,6 @@
 package com.ielts.speaking.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ielts.speaking.dto.RoleplayMessageDto;
 import com.ielts.speaking.dto.RoleplayReplyResponse;
 import com.ielts.speaking.dto.RoleplayRequest;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -31,14 +33,17 @@ class RoleplayServiceTest {
 
     private RoleplayAiClient aiClient;
     private RoleplayQuotaService quotaService;
+    private RoleplayScenarioCatalog scenarioCatalog;
     private RoleplayService service;
 
     @BeforeEach
     void setUp() {
         aiClient = Mockito.mock(RoleplayAiClient.class);
         quotaService = Mockito.mock(RoleplayQuotaService.class);
+        scenarioCatalog = new RoleplayScenarioCatalog(
+                new ObjectMapper(), new DefaultResourceLoader(), "classpath:roleplay/scenarios.json");
         when(quotaService.consume(USER_ID)).thenReturn(new RoleplayQuotaService.Quota(2, 2));
-        service = new RoleplayService(aiClient, quotaService, 24, 80, 1000);
+        service = new RoleplayService(aiClient, quotaService, scenarioCatalog, 24, 80, 1000);
     }
 
     private static RoleplayRequest request(String scenarioId, RoleplayMessageDto... messages) {
@@ -79,9 +84,10 @@ class RoleplayServiceTest {
     }
 
     @Test
-    void acceptsAllFrontendScenarioIds() {
+    void acceptsEveryConfiguredScenarioId() {
         when(aiClient.generateReply(anyString(), anyList())).thenReturn("Sure, let us continue.");
-        for (String id : List.of("hotel_checkin", "job_interview", "restaurant", "asking_directions")) {
+        for (RoleplayScenario scenario : scenarioCatalog.all()) {
+            String id = scenario.id();
             RoleplayReplyResponse response = service.reply(USER_ID, request(id, new RoleplayMessageDto("user", "Hello there.")));
             assertEquals("Sure, let us continue.", response.reply());
         }
@@ -166,7 +172,7 @@ class RoleplayServiceTest {
 
     @Test
     void rejectsMessageLongerThanTheConfiguredLimit() {
-        RoleplayService small = new RoleplayService(aiClient, quotaService, 24, 80, 10);
+        RoleplayService small = new RoleplayService(aiClient, quotaService, scenarioCatalog, 24, 80, 10);
         assertBadRequest(() -> small.reply(USER_ID, request(
                 "restaurant", new RoleplayMessageDto("user", "This message is too long."))));
     }
@@ -174,7 +180,7 @@ class RoleplayServiceTest {
     @Test
     void truncatesLongAssistantHistoryInsteadOfBreakingTheSession() {
         when(aiClient.generateReply(anyString(), anyList())).thenReturn("Okay.");
-        RoleplayService small = new RoleplayService(aiClient, quotaService, 24, 80, 10);
+        RoleplayService small = new RoleplayService(aiClient, quotaService, scenarioCatalog, 24, 80, 10);
         small.reply(USER_ID, request(
                 "restaurant",
                 new RoleplayMessageDto("assistant", "This previous AI reply is too long."),
@@ -189,7 +195,7 @@ class RoleplayServiceTest {
 
     @Test
     void rejectsTooManyMessagesInOneRequest() {
-        RoleplayService small = new RoleplayService(aiClient, quotaService, 24, 2, 1000);
+        RoleplayService small = new RoleplayService(aiClient, quotaService, scenarioCatalog, 24, 2, 1000);
         assertBadRequest(() -> small.reply(USER_ID, new RoleplayRequest("restaurant", List.of(
                 new RoleplayMessageDto("assistant", "Hello."),
                 new RoleplayMessageDto("user", "First."),

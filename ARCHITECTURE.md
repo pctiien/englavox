@@ -69,10 +69,15 @@ The platform uses a **decoupled hybrid AI architecture** designed for low operat
 
 ### D. Live AI Roleplay Flow (Synchronous Text Replies)
 ```text
+[Browser /roleplay] -- GET /api/v1/roleplay/scenarios (Bearer JWT) --> [RoleplayController]
+   └── RoleplayScenarioCatalog reads roleplay/scenarios.json (or ROLEPLAY_SCENARIOS_PATH)
+         and returns only the public card fields (internal prompt fields stay server-side)
+
 [Browser /roleplay] -- POST /api/v1/roleplay/reply (Bearer JWT) --> [RoleplayController]
    ├── Request: { scenario_id, messages: [assistant opening, user/assistant turns...] }
    ├── RoleplayService: validate scenario/roles/content, keep the last 24 messages
-   ├── RoleplayScenario: static per-scenario system prompt (no learner data interpolated)
+   ├── RoleplayScenarioCatalog: lookup by id and a static per-scenario system prompt
+   │     built from the config's role, setting, level, maxWords and guidance
    ├── RoleplayQuotaService: free/trial = 2 turns per Vietnam day; Pro = unlimited
    │     atomically increment daily_usage_quotas.roleplay_used_count; 402 when exhausted;
    │     refund the turn if the provider fails after the reservation
@@ -92,6 +97,13 @@ Quota is reserved atomically before the provider call and refunded if the provid
 configuration, provider failures and quota exhaustion become retryable errors; the browser rolls
 back the optimistic user turn and restores the draft, or disables sending when free roleplay turns
 are used up. The existing grading worker contract and `SYSTEM_PROMPT` are unchanged.
+
+Scenarios are no longer compiled into either application. `RoleplayScenarioCatalog` validates and
+loads `backend-springboot/src/main/resources/roleplay/scenarios.json` at startup (override with
+`ROLEPLAY_SCENARIOS_PATH`, supporting `classpath:`, `file:` or a URL). The same file drives both
+the card list served by `GET /api/v1/roleplay/scenarios` and the provider system prompts. Invalid,
+empty or duplicate-id configs fail startup with a clear error. The frontend fetches the catalogue
+with React Query and shows loading, error/retry and empty states.
 
 ---
 

@@ -23,6 +23,7 @@ public class RoleplayService {
 
     private final RoleplayAiClient aiClient;
     private final RoleplayQuotaService quotaService;
+    private final RoleplayScenarioCatalog scenarioCatalog;
     private final int maxHistoryMessages;
     private final int maxRequestMessages;
     private final int maxMessageChars;
@@ -30,12 +31,14 @@ public class RoleplayService {
     public RoleplayService(
             RoleplayAiClient aiClient,
             RoleplayQuotaService quotaService,
+            RoleplayScenarioCatalog scenarioCatalog,
             @Value("${app.roleplay.max-history-messages:24}") int maxHistoryMessages,
             @Value("${app.roleplay.max-request-messages:80}") int maxRequestMessages,
             @Value("${app.roleplay.max-message-chars:1000}") int maxMessageChars
     ) {
         this.aiClient = aiClient;
         this.quotaService = quotaService;
+        this.scenarioCatalog = scenarioCatalog;
         this.maxHistoryMessages = maxHistoryMessages;
         this.maxRequestMessages = maxRequestMessages;
         this.maxMessageChars = maxMessageChars;
@@ -45,7 +48,7 @@ public class RoleplayService {
         if (request == null || request.scenario_id() == null || request.scenario_id().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "scenario_id is required.");
         }
-        RoleplayScenario scenario = RoleplayScenario.fromId(request.scenario_id())
+        RoleplayScenario scenario = scenarioCatalog.find(request.scenario_id())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown roleplay scenario."));
 
         List<RoleplayMessageDto> input = request.messages();
@@ -94,7 +97,7 @@ public class RoleplayService {
         RoleplayQuotaService.Quota quota = quotaService.consume(userId);
         String reply;
         try {
-            reply = aiClient.generateReply(scenario.systemPrompt(), history);
+            reply = aiClient.generateReply(scenarioCatalog.systemPrompt(scenario), history);
             if (reply == null || reply.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Roleplay AI returned an empty reply.");
             }

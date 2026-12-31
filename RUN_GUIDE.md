@@ -57,6 +57,7 @@ Fill in the values you need. Minimum for a local run:
 | Variable | Purpose | Local default |
 | :--- | :--- | :--- |
 | `DEEPSEEK_API_KEY` | DeepSeek API key — used by the AI worker for grading and by the Spring backend for Live AI Roleplay replies | required |
+| `ROLEPLAY_SCENARIOS_PATH` | Optional override for the roleplay scenario config (`classpath:`, `file:` or URL) | `classpath:roleplay/scenarios.json` |
 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` / `MINIO_BUCKET` | Local S3 | `minioadmin` / `minioadmin123` / `ielts-speaking-audio` |
 | `DATABASE_URL` / `DATABASE_USERNAME` / `DATABASE_PASSWORD` | PostgreSQL | `jdbc:postgresql://localhost:5432/ielts_speaking` / `postgres` / `postgres` |
 | `JWT_SECRET` | HS256 signing key (32+ chars) | dev placeholder |
@@ -218,14 +219,37 @@ curl -s http://localhost:8080/api/v1/roleplay/reply \
 ```
 
 Expected: `200` with a JSON body containing an English `reply`, plus `daily_limit` and
-`remaining_today` (both `null` for Pro/unlimited). Valid scenario ids are
-`hotel_checkin`, `job_interview`, `restaurant`, and `asking_directions`; the history must end with
-a `user` message. The endpoint requires a valid JWT and returns `400` for invalid input,
+`remaining_today` (both `null` for Pro/unlimited). Valid scenario ids come from
+`GET /api/v1/roleplay/scenarios` (authenticated); the shipped catalogue has 12 scenarios across
+travel, work, food, services, study and social settings. The history must end with a `user`
+message. The endpoint requires a valid JWT and returns `400` for invalid input,
 `402` when the user has used today's free roleplay turns, `503` when the provider is unreachable or
 not configured, and `502` for other provider failures. Free and trial users get **2 roleplay turns
 per Vietnam calendar day**; Pro is unlimited. Roleplay has its own counter and never consumes the
 daily 7-turn speaking grading quota. It reads `DEEPSEEK_API_KEY` from the backend environment, so
 start the backend after sourcing `.env`.
+
+### 6c. Edit the roleplay scenarios
+
+The single source of truth is
+`backend-springboot/src/main/resources/roleplay/scenarios.json`. To change scenarios without
+editing Java or rebuilding the jar, point `ROLEPLAY_SCENARIOS_PATH` at an external file (for
+example `file:/opt/englavox/roleplay-scenarios.json`) and restart the backend.
+
+Each array item supports:
+
+| Field | Required | Notes |
+| :--- | :--- | :--- |
+| `id` | yes | Lowercase letters, digits and underscores; stable API id. |
+| `category` | no | Short label shown on the card (defaults to "Khác"). |
+| `title`, `subtitle`, `level`, `opening`, `placeholder` | yes | Public card and opening content. |
+| `hints` | no | Array of short suggested phrases for the UI. |
+| `role`, `setting` | yes | Internal prompt fields: the AI's character and the learner's situation. |
+| `maxWords` | no | 10-120; reply length guidance (defaults to 35). |
+| `guidance` | no | Array of extra in-character rules/safety notes for that scenario. |
+
+Internal `role`, `setting`, `maxWords` and `guidance` are never returned by the public scenarios
+API. Invalid, empty or duplicate-id configs fail backend startup with a clear error.
 
 ---
 
@@ -237,9 +261,9 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 47 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
-roleplay validation/prompting/quota, account roleplay quota fields, and the DeepSeek roleplay
-client).
+Expected: 50 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+roleplay scenario config loading, validation/prompting/quota, account roleplay quota fields, and
+the DeepSeek roleplay client).
 
 ---
 
