@@ -131,3 +131,34 @@ Authenticated via `X-Internal-Api-Key` header matching `app.internal.api-key`:
   review/approve** before merging.
 - Always: never commit directly on `main`; merge through a PR; keep `.env` and secrets out of git.
 - If unsure whether a change is "small" or "important", treat it as important and ask the owner.
+
+---
+
+## 6. Goal Completion Standard (Owner Instruction — 2026-12-31)
+
+This standard is **mandatory for every goal**, whether the owner asks to "set a goal for …"
+or an agent proposes the goal itself. When creating a goal, the agent MUST automatically
+include all of the following in the goal objective/acceptance criteria and MUST follow them:
+
+1. **Zero side effects.** Do not change data, accounts, payments, settings, or external
+   systems beyond what the task explicitly requires. Restore every test fixture; never touch
+   the owner's real data. Report any unavoidable data change before making it.
+2. **No regressions.** Existing features, API contracts, state machines, and business
+   logic must keep working. Preserve backwards compatibility unless the task explicitly
+   changes it, and prove the preservation with tests.
+3. **100% UI parity.** Any screen or state whose UI changes must match the approved mockup
+   exactly — layout, copy, spacing, colours, icons, mascot poses, and all visual states.
+   Approximate or partially applied visual changes are not acceptable.
+4. **Mandatory automated testing.** Every task needs automated tests plus browser/E2E
+   verification where applicable: desktop + mobile, light + dark mode, keyboard/ARIA,
+   reduced-motion, and loading/empty/error/success states as relevant. A task without
+   reproducible verification evidence is not done.
+5. **Sequential verification.** Finish and verify the current task successfully before
+   starting the next one. Do not batch several unverified tasks together.
+6. **100% verified completion.** A task — and the goal — may be marked complete only after
+   every acceptance check passes with recorded evidence. If any check fails or remains
+   unverified, keep the goal active (or blocked, when waiting on the owner) instead of
+   claiming completion. Never report success for an unverified change.
+
+When the owner says "set a goal for …", the agent automatically adds this standard to the
+goal and follows the order above unless the owner explicitly overrides it.
