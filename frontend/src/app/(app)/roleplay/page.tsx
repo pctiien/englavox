@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, PageTitle } from "@/components/ui";
 import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { ApiError, getRoleplayReply } from "@/lib/api";
 import {
   AlertTriangleIcon,
   HeadphonesIcon,
@@ -14,8 +15,8 @@ import {
   VolumeXIcon,
 } from "@/components/Icons";
 import {
+  ROLEPLAY_HISTORY_LIMIT,
   ROLEPLAY_SCENARIOS,
-  offlineRoleplayReply,
   type RoleplayMessage,
   type RoleplayScenario,
 } from "@/lib/roleplay";
@@ -42,6 +43,18 @@ type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
 type Phase = "pick" | "active" | "ended";
 
+function roleplayReplyError(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 502 || error.status === 503 || error.status === 504) {
+      return "AI đang bận hoặc chưa sẵn sàng. Tin nhắn của bạn chưa được gửi — hãy thử lại.";
+    }
+    if (error.status === 429) {
+      return "Bạn thao tác hơi nhanh. Hãy chờ một chút rồi thử lại.";
+    }
+  }
+  return "Không gửi được tin nhắn. Vui lòng thử lại.";
+}
+
 export default function RoleplayPage() {
   const [phase, setPhase] = useState<Phase>("pick");
   const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
@@ -60,6 +73,7 @@ export default function RoleplayPage() {
   const sendingRef = useRef(false);
   const mutedRef = useRef(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -96,6 +110,8 @@ export default function RoleplayPage() {
       } catch {
         /* ignore */
       }
+      abortRef.current?.abort();
+      abortRef.current = null;
       if (typeof window !== "undefined") window.speechSynthesis?.cancel();
     },
     []
@@ -135,31 +151,44 @@ export default function RoleplayPage() {
       setVoiceMsg(null);
       sendingRef.current = true;
       setSending(true);
+      const previousHistory = messagesRef.current;
       const nextHistory: RoleplayMessage[] = [
-        ...messagesRef.current,
+        ...previousHistory,
         { role: "user", content: text },
       ];
       messagesRef.current = nextHistory;
       setMessages(nextHistory);
       setDraft("");
+      const controller = new AbortController();
+      abortRef.current = controller;
       try {
-        // Frontend-first phase: replace this block with the roleplay API call
-        // once the backend endpoint is available. The message shape is already
-        // compatible with role/content chat history.
-        await new Promise((resolve) => window.setTimeout(resolve, 550));
-        const reply = offlineRoleplayReply(scenarioRef.current.id, nextHistory);
+        const { reply } = await getRoleplayReply(
+          scenarioRef.current.id,
+          nextHistory.slice(-ROLEPLAY_HISTORY_LIMIT),
+          controller.signal
+        );
+        if (controller.signal.aborted || abortRef.current !== controller) return;
+        const cleanReply = reply?.trim();
+        if (!cleanReply) throw new Error("Empty roleplay reply");
         const withReply: RoleplayMessage[] = [
           ...nextHistory,
-          { role: "assistant", content: reply },
+          { role: "assistant", content: cleanReply },
         ];
         messagesRef.current = withReply;
         setMessages(withReply);
-        speakReply(reply);
-      } catch {
-        setVoiceMsg("Không gửi được câu trả lời. Vui lòng thử lại.");
+        speakReply(cleanReply);
+      } catch (error) {
+        if (controller.signal.aborted || abortRef.current !== controller) return;
+        messagesRef.current = previousHistory;
+        setMessages(previousHistory);
+        setDraft(text);
+        setVoiceMsg(roleplayReplyError(error));
       } finally {
-        sendingRef.current = false;
-        setSending(false);
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          sendingRef.current = false;
+          setSending(false);
+        }
       }
     },
     [speakReply, stopSpeaking]
@@ -221,6 +250,10 @@ export default function RoleplayPage() {
 
   const startSession = useCallback(
     (next: RoleplayScenario) => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      sendingRef.current = false;
+      setSending(false);
       stopSpeaking();
       stopListening();
       const opening: RoleplayMessage = { role: "assistant", content: next.opening };
@@ -238,12 +271,20 @@ export default function RoleplayPage() {
   );
 
   const endSession = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    sendingRef.current = false;
+    setSending(false);
     stopListening();
     stopSpeaking();
     setPhase("ended");
   }, [stopListening, stopSpeaking]);
 
   const resetToPicker = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    sendingRef.current = false;
+    setSending(false);
     stopListening();
     stopSpeaking();
     setScenario(null);
@@ -264,13 +305,6 @@ export default function RoleplayPage() {
   const userTurns = messages.filter((m) => m.role === "user").length;
   const status = sending ? "AI đang trả lời…" : listening ? "Đang nghe bạn nói…" : speaking ? "AI đang nói…" : "AI đang chờ bạn…";
 
-  const demoNote = (
-    <div className="mb-4 rounded-xl border border-[#A7F3D0] bg-brand-soft px-4 py-2.5 text-[12px] leading-relaxed text-brand-deep">
-      <b>Bản frontend trước:</b> hội thoại dùng phản hồi mô phỏng phía trình duyệt. Khi backend AI được nối, chỉ cần
-      thay hàm trả lời — voice, text và state hội thoại đã sẵn sàng.
-    </div>
-  );
-
   if (phase === "pick") {
     return (
       <div className="max-w-6xl">
@@ -280,11 +314,10 @@ export default function RoleplayPage() {
             sub="Gọi thoại nhập vai bằng tiếng Anh — chọn tình huống, nói hoặc nhập câu trả lời."
           />
         </div>
-        {demoNote}
         <div className="relative mb-5 overflow-hidden rounded-card border border-[#A7F3D0] bg-gradient-to-r from-brand-soft via-surface to-surface p-5">
           <div className="relative z-10 max-w-full sm:max-w-[70%]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-surface px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
-              <HeadphonesIcon size={13} /> Live AI call · frontend
+              <HeadphonesIcon size={13} /> Live AI call
             </span>
             <h2 className="mt-2 text-xl font-extrabold text-ink">Luyện hội thoại thật, không sợ sai.</h2>
             <p className="mt-1 text-sm text-muted">
@@ -326,7 +359,6 @@ export default function RoleplayPage() {
   if (phase === "ended" && scenario) {
     return (
       <div className="max-w-4xl">
-        {demoNote}
         <Card className="relative overflow-hidden p-6">
           <div className="flex flex-col items-center py-6 text-center">
             <EnglaVoxMascot state="farewell" size={150} motion="float" decorative={false} />
@@ -374,8 +406,6 @@ export default function RoleplayPage() {
           Đổi tình huống
         </button>
       </div>
-      {demoNote}
-
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:items-start">
         <div className="space-y-4">
           <div className="relative min-h-[280px] overflow-hidden rounded-card border border-[#A7F3D0] bg-[linear-gradient(135deg,#053B2C_0%,#065F46_42%,#059669_78%,#10B981_110%)] p-5 text-white">
@@ -483,7 +513,7 @@ export default function RoleplayPage() {
             </p>
           )}
           {voiceMsg && (
-            <p className="flex items-start gap-1.5 text-[12px] text-amber-deep">
+            <p role="alert" className="flex items-start gap-1.5 text-[12px] text-amber-deep">
               <AlertTriangleIcon size={14} className="mt-0.5 shrink-0" /> {voiceMsg}
             </p>
           )}
@@ -510,9 +540,6 @@ export default function RoleplayPage() {
               <div className="text-[11px] font-extrabold uppercase tracking-[.08em] text-muted">Transcript</div>
               <div className="mt-0.5 text-[11.5px] text-muted">AI trả lời bằng tiếng Anh · bạn có thể nói hoặc gõ</div>
             </div>
-            <span className="shrink-0 rounded-full border border-[#A7F3D0] bg-brand-soft px-2.5 py-1 text-[10px] font-extrabold text-brand-deep">
-              Frontend preview
-            </span>
           </div>
           <div className="max-h-[440px] space-y-2.5 overflow-y-auto pr-1" aria-live="polite">
             {messages.map((m, i) =>
