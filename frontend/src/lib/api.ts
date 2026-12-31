@@ -5,7 +5,7 @@ import type {
   OrderResponse,
   OrderStatus,
 } from "./types";
-import type { RoleplayMessage } from "./roleplay";
+import type { RoleplayMessage, RoleplayScenario } from "./roleplay";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:8080";
@@ -240,6 +240,10 @@ export interface RoleplayReplyResponse {
   reply: string;
   daily_limit?: number | null;
   remaining_today?: number | null;
+}
+
+export function getRoleplayScenarios(signal?: AbortSignal) {
+  return apiFetch<RoleplayScenario[]>("/api/v1/roleplay/scenarios", { signal });
 }
 
 export function getRoleplayReply(

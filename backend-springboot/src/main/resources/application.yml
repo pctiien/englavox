@@ -76,6 +76,7 @@ app:
     api-key: ${DEEPSEEK_API_KEY:}
     base-url: ${DEEPSEEK_API_URL:https://api.deepseek.com}
     model: ${DEEPSEEK_ROLEPLAY_MODEL:deepseek-chat}
+    scenarios-path: ${ROLEPLAY_SCENARIOS_PATH:classpath:roleplay/scenarios.json}
     connect-timeout-ms: ${DEEPSEEK_CONNECT_TIMEOUT_MS:5000}
     read-timeout-ms: ${DEEPSEEK_READ_TIMEOUT_MS:30000}
     temperature: ${DEEPSEEK_ROLEPLAY_TEMPERATURE:0.7}

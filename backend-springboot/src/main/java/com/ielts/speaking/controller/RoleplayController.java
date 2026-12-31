@@ -2,17 +2,21 @@ package com.ielts.speaking.controller;
 
 import com.ielts.speaking.dto.RoleplayReplyResponse;
 import com.ielts.speaking.dto.RoleplayRequest;
+import com.ielts.speaking.dto.RoleplayScenarioResponse;
+import com.ielts.speaking.service.RoleplayScenarioCatalog;
 import com.ielts.speaking.service.RoleplayService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
+import java.util.List;
 
 @Tag(name = "Roleplay", description = "Live AI Roleplay conversational replies")
 @RestController
@@ -20,9 +24,30 @@ import java.util.UUID;
 public class RoleplayController {
 
     private final RoleplayService roleplayService;
+    private final RoleplayScenarioCatalog scenarioCatalog;
 
-    public RoleplayController(RoleplayService roleplayService) {
+    public RoleplayController(RoleplayService roleplayService, RoleplayScenarioCatalog scenarioCatalog) {
         this.roleplayService = roleplayService;
+        this.scenarioCatalog = scenarioCatalog;
+    }
+
+    @Operation(summary = "List available Live AI Roleplay scenarios",
+            description = "Authenticated endpoint. Returns the scenario catalogue loaded from the roleplay JSON config; "
+                    + "internal prompt fields are not exposed.")
+    @GetMapping("/scenarios")
+    public ResponseEntity<List<RoleplayScenarioResponse>> scenarios() {
+        List<RoleplayScenarioResponse> items = scenarioCatalog.all().stream()
+                .map(scenario -> new RoleplayScenarioResponse(
+                        scenario.id(),
+                        scenario.category(),
+                        scenario.title(),
+                        scenario.subtitle(),
+                        scenario.level(),
+                        scenario.opening(),
+                        scenario.placeholder(),
+                        scenario.hints()))
+                .toList();
+        return ResponseEntity.ok(items);
     }
 
     @Operation(summary = "Generate the next Live AI Roleplay reply",
