@@ -2016,7 +2016,7 @@ export function ResultPanel(
                 className="mt-1.5 text-[16px] leading-[1.7] text-ink"
               />
               <div className="mt-2 text-[12.5px] text-muted">
-                Chỉ sửa ngữ pháp/từ vựng, giữ nguyên ý của bạn. Các chỗ sửa được tô xanh.
+                Chỉ sửa ngữ pháp/từ vựng, giữ nguyên ý của bạn.
               </div>
               <div className="mt-3 flex gap-2">
                 <button
@@ -2101,50 +2101,10 @@ function SampleText({
   className?: string;
 }) {
   const usable = phrases.filter((p) => p.text && text.includes(p.text));
-  const sorted = [...usable].sort((a, b) => b.text.length - a.text.length);
-  // Clicking a phrase inline highlights its matching chip below (does not open
-  // the save popover); the popover opens only from the chip.
-  const [selectedPhrase, setSelectedPhrase] = useState<string | null>(null);
-
-  const nodes: ReactNode[] = [];
-  let cursor = 0;
-  while (cursor < text.length) {
-    let best: { phrase: UsefulPhrase; at: number } | null = null;
-    for (const p of sorted) {
-      const at = text.indexOf(p.text, cursor);
-      if (at === -1) continue;
-      if (!best || at < best.at || (at === best.at && p.text.length > best.phrase.text.length)) {
-        best = { phrase: p, at };
-      }
-    }
-    if (!best) {
-      nodes.push(text.slice(cursor));
-      break;
-    }
-    if (best.at > cursor) nodes.push(text.slice(cursor, best.at));
-    const p = best.phrase;
-    nodes.push(
-      <button
-        key={`${p.text}-${best.at}`}
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setSelectedPhrase((cur) => (cur === p.text ? null : p.text));
-        }}
-        title={p.meaning ? `${p.text} — ${p.meaning}` : p.text}
-        className={`inline-block rounded-[5px] border-b-2 border-dashed border-amber bg-phrase px-1 font-bold text-phrase-ink transition-colors hover:bg-amber-soft ${
-          selectedPhrase === p.text ? "ring-2 ring-brand/50" : ""
-        }`}
-      >
-        {p.text}
-      </button>
-    );
-    cursor = best.at + p.text.length;
-  }
 
   return (
     <div>
-      <p className={className}>{nodes}</p>
+      <p className={className}>{text}</p>
       {usable.length > 0 && (
         <>
           <div className="mt-3 text-[12.5px] font-extrabold uppercase tracking-wide text-muted">
@@ -2156,22 +2116,13 @@ function SampleText({
               return (
                 <button
                   key={p.text}
-                  ref={(el) => {
-                    if (el && selectedPhrase === p.text) {
-                      // Keep the highlighted chip visible in the viewport.
-                      const r = el.getBoundingClientRect();
-                      if (r.top < 0 || r.bottom > window.innerHeight) {
-                        el.scrollIntoView({ behavior: "smooth", block: "center" });
-                      }
-                    }
-                  }}
                   type="button"
                   onClick={(e) => onSave(p.text, p.meaning, e.currentTarget)}
                   className={`inline-flex items-center gap-2 rounded-[10px] border px-2.5 py-1.5 text-[13.5px] font-bold ${
                     isSaved
                       ? "border-brand bg-brand-soft text-brand-deep"
                       : "border-line bg-surface text-ink"
-                  } ${selectedPhrase === p.text ? "ring-2 ring-brand bg-brand-soft/60" : ""}`}
+                  }`}
                 >
                   <b>{p.text}</b>
                   {p.meaning && <span className="text-[12px] font-semibold text-muted">= {p.meaning}</span>}
