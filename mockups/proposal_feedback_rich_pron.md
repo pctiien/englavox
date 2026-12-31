@@ -44,6 +44,10 @@ After:
 [Phát âm] think /θɪŋk/                 [mic icon]
 Bạn phát âm thành /eɪt/ thay vì /θɪŋk/ ...
 ```
+- The owner-approved `issue` text is exactly two sentences: one general error sentence
+  ("Bạn phát âm thành … thay vì …") plus one "Hãy luyện …" fix sentence. The middle
+  phoneme-by-phoneme breakdown was removed on 2026-12-31; the AI grading prompt now
+  produces this two-sentence form and the UI hides any such middle sentence in older results.
 - The mic is a stock SVG (same shape as the app's `MicIcon`: rounded
   capsule + arc + stand), inside a 30px circular green-soft button, placed at
   the right end of the card header (next to the word/IPA).
