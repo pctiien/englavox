@@ -63,6 +63,32 @@ public interface QuotaRepository extends JpaRepository<DailyUsageQuota, Long> {
 
     @Modifying
     @Query(value = """
+        UPDATE daily_usage_quotas
+        SET roleplay_used_count = roleplay_used_count + 1
+        WHERE user_id = :userId
+          AND usage_date = :usageDate
+          AND roleplay_used_count < :maxDaily
+        """, nativeQuery = true)
+    int consumeRoleplayQuota(
+            @Param("userId") UUID userId,
+            @Param("usageDate") LocalDate usageDate,
+            @Param("maxDaily") int maxDaily
+    );
+
+    @Modifying
+    @Query(value = """
+        UPDATE daily_usage_quotas
+        SET roleplay_used_count = GREATEST(0, roleplay_used_count - 1)
+        WHERE user_id = :userId
+          AND usage_date = :usageDate
+        """, nativeQuery = true)
+    void refundRoleplayQuota(
+            @Param("userId") UUID userId,
+            @Param("usageDate") LocalDate usageDate
+    );
+
+    @Modifying
+    @Query(value = """
         UPDATE users
         SET paid_credits = paid_credits + 1
         WHERE id = :userId

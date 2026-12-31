@@ -15,6 +15,8 @@ export interface AccountQuota {
   trial_active: boolean;
   pro_active: boolean;
   max_duration_seconds: number;
+  roleplay_daily_limit?: number | null;
+  roleplay_remaining_today?: number | null;
 }
 
 export interface Account {

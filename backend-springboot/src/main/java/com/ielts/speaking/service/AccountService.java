@@ -50,9 +50,17 @@ public class AccountService {
                 && user.getTrialEndsAt().isAfter(now);
 
         LocalDate today = LocalDate.now(VIETNAM_ZONE);
-        int freeUsedToday = quotaRepository.findByUserIdAndUsageDate(userId, today)
+        var quotaRow = quotaRepository.findByUserIdAndUsageDate(userId, today);
+        int freeUsedToday = quotaRow
                 .map(q -> q.getFreeUsedCount() == null ? 0 : q.getFreeUsedCount())
                 .orElse(0);
+        int roleplayUsedToday = quotaRow
+                .map(q -> q.getRoleplayUsedCount() == null ? 0 : q.getRoleplayUsedCount())
+                .orElse(0);
+        Integer roleplayDailyLimit = proActive ? null : RoleplayQuotaService.FREE_DAILY_LIMIT;
+        Integer roleplayRemainingToday = proActive
+                ? null
+                : Math.max(0, RoleplayQuotaService.FREE_DAILY_LIMIT - roleplayUsedToday);
 
         AccountQuotaDto quota = new AccountQuotaDto(
                 today.toString(),
@@ -61,7 +69,9 @@ public class AccountService {
                 Math.max(0, FREE_DAILY_LIMIT - freeUsedToday),
                 trialActive,
                 proActive,
-                proActive ? 185 : 65);
+                proActive ? 185 : 65,
+                roleplayDailyLimit,
+                roleplayRemainingToday);
 
         List<PlanQueueItemDto> queue = planQueueService.queueView(userId);
         UserPlanQueue active = planQueueService.activeFor(userId);

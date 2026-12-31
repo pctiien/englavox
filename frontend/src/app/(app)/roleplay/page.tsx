@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, PageTitle } from "@/components/ui";
 import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
 import { ApiError, getRoleplayReply } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import {
   AlertTriangleIcon,
   HeadphonesIcon,
@@ -48,6 +50,9 @@ function roleplayReplyError(error: unknown): string {
     if (error.status === 502 || error.status === 503 || error.status === 504) {
       return "AI đang bận hoặc chưa sẵn sàng. Tin nhắn của bạn chưa được gửi — hãy thử lại.";
     }
+    if (error.status === 402) {
+      return "Bạn đã dùng hết lượt roleplay miễn phí hôm nay. Nâng cấp Pro để tiếp tục.";
+    }
     if (error.status === 429) {
       return "Bạn thao tác hơi nhanh. Hãy chờ một chút rồi thử lại.";
     }
@@ -56,6 +61,7 @@ function roleplayReplyError(error: unknown): string {
 }
 
 export default function RoleplayPage() {
+  const { account, refreshAccount } = useAuth();
   const [phase, setPhase] = useState<Phase>("pick");
   const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
   const [messages, setMessages] = useState<RoleplayMessage[]>([]);
@@ -67,6 +73,11 @@ export default function RoleplayPage() {
   const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [roleplayQuota, setRoleplayQuota] = useState<{
+    limit: number | null;
+    remaining: number | null;
+    unlimited: boolean;
+  } | null>(null);
 
   const messagesRef = useRef<RoleplayMessage[]>([]);
   const scenarioRef = useRef<RoleplayScenario | null>(null);
@@ -117,6 +128,39 @@ export default function RoleplayPage() {
     []
   );
 
+  // Pull fresh roleplay quota when the page opens, because the auth account is
+  // only fetched once per login otherwise and turns may have been used already.
+  useEffect(() => {
+    void refreshAccount();
+  }, [refreshAccount]);
+
+  useEffect(() => {
+    if (!account) return;
+    const q = account.quota;
+    if (q.roleplay_daily_limit === undefined && q.roleplay_remaining_today === undefined) {
+      if (q.pro_active) setRoleplayQuota({ limit: null, remaining: null, unlimited: true });
+      return;
+    }
+    setRoleplayQuota({
+      limit: q.roleplay_daily_limit ?? null,
+      remaining: q.roleplay_remaining_today ?? null,
+      unlimited: q.pro_active || q.roleplay_daily_limit == null,
+    });
+  }, [account]);
+
+  const quotaUnlimited = roleplayQuota?.unlimited ?? false;
+  const quotaLimit = roleplayQuota?.limit ?? null;
+  const quotaRemaining = roleplayQuota?.remaining ?? null;
+  const quotaExhausted = roleplayQuota !== null && !quotaUnlimited && quotaRemaining === 0;
+  const quotaText =
+    roleplayQuota === null
+      ? null
+      : quotaUnlimited
+        ? "Không giới hạn lượt roleplay"
+        : quotaLimit !== null && quotaRemaining !== null
+          ? `Còn ${quotaRemaining}/${quotaLimit} lượt roleplay hôm nay`
+          : "Hết lượt roleplay miễn phí hôm nay";
+
   const stopSpeaking = useCallback(() => {
     if (typeof window !== "undefined") window.speechSynthesis?.cancel();
     setSpeaking(false);
@@ -146,7 +190,7 @@ export default function RoleplayPage() {
   const sendMessage = useCallback(
     async (raw: string) => {
       const text = raw.trim();
-      if (!text || !scenarioRef.current || sendingRef.current) return;
+      if (!text || !scenarioRef.current || sendingRef.current || quotaExhausted) return;
       stopSpeaking();
       setVoiceMsg(null);
       sendingRef.current = true;
@@ -162,7 +206,7 @@ export default function RoleplayPage() {
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        const { reply } = await getRoleplayReply(
+        const { reply, daily_limit, remaining_today } = await getRoleplayReply(
           scenarioRef.current.id,
           nextHistory.slice(-ROLEPLAY_HISTORY_LIMIT),
           controller.signal
@@ -170,6 +214,13 @@ export default function RoleplayPage() {
         if (controller.signal.aborted || abortRef.current !== controller) return;
         const cleanReply = reply?.trim();
         if (!cleanReply) throw new Error("Empty roleplay reply");
+        if (daily_limit !== undefined) {
+          setRoleplayQuota({
+            limit: daily_limit ?? null,
+            remaining: remaining_today ?? null,
+            unlimited: daily_limit == null,
+          });
+        }
         const withReply: RoleplayMessage[] = [
           ...nextHistory,
           { role: "assistant", content: cleanReply },
@@ -182,7 +233,16 @@ export default function RoleplayPage() {
         messagesRef.current = previousHistory;
         setMessages(previousHistory);
         setDraft(text);
-        setVoiceMsg(roleplayReplyError(error));
+        if (error instanceof ApiError && error.status === 402) {
+          setRoleplayQuota((current) => ({
+            limit: current?.limit ?? null,
+            remaining: 0,
+            unlimited: false,
+          }));
+          setVoiceMsg(null);
+        } else {
+          setVoiceMsg(roleplayReplyError(error));
+        }
       } finally {
         if (abortRef.current === controller) {
           abortRef.current = null;
@@ -191,7 +251,7 @@ export default function RoleplayPage() {
         }
       }
     },
-    [speakReply, stopSpeaking]
+    [quotaExhausted, speakReply, stopSpeaking]
   );
 
   const startListening = useCallback(() => {
@@ -303,7 +363,34 @@ export default function RoleplayPage() {
 
   const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
   const userTurns = messages.filter((m) => m.role === "user").length;
-  const status = sending ? "AI đang trả lời…" : listening ? "Đang nghe bạn nói…" : speaking ? "AI đang nói…" : "AI đang chờ bạn…";
+  const status = sending
+    ? "AI đang trả lời…"
+    : listening
+      ? "Đang nghe bạn nói…"
+      : speaking
+        ? "AI đang nói…"
+        : quotaExhausted
+          ? "Hết lượt hôm nay"
+          : "AI đang chờ bạn…";
+  const quotaPill = quotaText ? (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-muted">
+      <HeadphonesIcon size={12} /> {quotaText}
+    </span>
+  ) : null;
+  const quotaNotice = quotaExhausted ? (
+    <div
+      role="alert"
+      className="rounded-card border border-[#FED7AA] bg-amber-soft p-4 text-[13px] leading-relaxed text-amber-deep"
+    >
+      <b className="block text-[14px]">Hết lượt roleplay miễn phí hôm nay</b>
+      <p className="mt-1">
+        Bạn đã dùng hết lượt roleplay miễn phí trong ngày. Nâng cấp Pro để trò chuyện không giới hạn.
+      </p>
+      <Link href="/pricing" className="mt-2 inline-flex font-bold text-brand-deep underline">
+        Nâng cấp Pro →
+      </Link>
+    </div>
+  ) : null;
 
   if (phase === "pick") {
     return (
@@ -323,6 +410,7 @@ export default function RoleplayPage() {
             <p className="mt-1 text-sm text-muted">
               Chọn một tình huống quen thuộc rồi trả lời bằng tiếng Anh — AI sẽ hỏi tiếp như người bản xứ.
             </p>
+            {quotaPill && <div className="mt-2">{quotaPill}</div>}
           </div>
           <EnglaVoxCoreMascot
             pose="headset"
@@ -331,6 +419,7 @@ export default function RoleplayPage() {
             className="pointer-events-none absolute bottom-1 right-4 hidden sm:block"
           />
         </div>
+        {quotaNotice && <div className="mb-5">{quotaNotice}</div>}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {ROLEPLAY_SCENARIOS.map((s) => (
             <Card key={s.id} className="flex flex-col p-4">
@@ -345,7 +434,8 @@ export default function RoleplayPage() {
               <button
                 type="button"
                 onClick={() => startSession(s)}
-                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-semibold text-white"
+                disabled={quotaExhausted}
+                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <HeadphonesIcon size={15} /> Bắt đầu gọi
               </button>
@@ -370,7 +460,8 @@ export default function RoleplayPage() {
               <button
                 type="button"
                 onClick={() => startSession(scenario)}
-                className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white"
+                disabled={quotaExhausted}
+                className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Luyện lại tình huống này
               </button>
@@ -382,6 +473,8 @@ export default function RoleplayPage() {
                 Chọn tình huống khác
               </button>
             </div>
+            {quotaPill && <div className="mt-3">{quotaPill}</div>}
+            {quotaNotice && <div className="mt-3 w-full text-left">{quotaNotice}</div>}
           </div>
         </Card>
       </div>
@@ -397,6 +490,7 @@ export default function RoleplayPage() {
           <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">Live AI call</div>
           <h1 className="mt-1 text-2xl font-extrabold text-ink">{scenario.title}</h1>
           <p className="mt-1 text-sm text-muted">{scenario.subtitle}</p>
+          {quotaPill && <div className="mt-2">{quotaPill}</div>}
         </div>
         <button
           type="button"
@@ -436,7 +530,7 @@ export default function RoleplayPage() {
                 aria-pressed={listening}
                 aria-label={listening ? "Dừng nghe" : "Bắt đầu nói"}
                 title={speechSupported ? (listening ? "Dừng nghe" : "Nói câu trả lời") : "Trình duyệt không hỗ trợ nhận diện giọng nói"}
-                disabled={sending}
+                disabled={sending || quotaExhausted}
                 className={`grid h-10 w-10 place-items-center rounded-full border transition-colors disabled:opacity-40 ${
                   listening
                     ? "border-brand bg-brand text-white"
@@ -475,39 +569,43 @@ export default function RoleplayPage() {
             </div>
           </div>
 
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void sendMessage(draft);
-            }}
-            className="flex gap-2 rounded-card border border-line bg-surface p-2.5"
-          >
-            <label htmlFor="roleplay-draft" className="sr-only">
-              Câu trả lời của bạn
-            </label>
-            <input
-              id="roleplay-draft"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder={scenario.placeholder}
-              autoComplete="off"
-              disabled={sending}
-              className="min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm"
-            />
-            <button
-              type="submit"
-              disabled={sending || !draft.trim()}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          {quotaExhausted ? (
+            quotaNotice
+          ) : (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void sendMessage(draft);
+              }}
+              className="flex gap-2 rounded-card border border-line bg-surface p-2.5"
             >
-              {sending ? "Đang gửi…" : (
-                <>
-                  <SendIcon size={15} /> Gửi
-                </>
-              )}
-            </button>
-          </form>
+              <label htmlFor="roleplay-draft" className="sr-only">
+                Câu trả lời của bạn
+              </label>
+              <input
+                id="roleplay-draft"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder={scenario.placeholder}
+                autoComplete="off"
+                disabled={sending}
+                className="min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm"
+              />
+              <button
+                type="submit"
+                disabled={sending || !draft.trim()}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {sending ? "Đang gửi…" : (
+                  <>
+                    <SendIcon size={15} /> Gửi
+                  </>
+                )}
+              </button>
+            </form>
+          )}
 
-          {!speechSupported && (
+          {!quotaExhausted && !speechSupported && (
             <p className="text-[11.5px] text-muted">
               Trình duyệt này không hỗ trợ nhận diện giọng nói — bạn vẫn có thể nhập câu trả lời.
             </p>
@@ -518,20 +616,22 @@ export default function RoleplayPage() {
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11.5px] font-semibold text-muted">Gợi ý:</span>
-            {scenario.hints.map((hint) => (
-              <button
-                key={hint}
-                type="button"
-                onClick={() => void sendMessage(hint)}
-                disabled={sending}
-                className="rounded-full border border-line bg-surface px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-surface-3 disabled:opacity-50"
-              >
-                {hint}
-              </button>
-            ))}
-          </div>
+          {!quotaExhausted && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11.5px] font-semibold text-muted">Gợi ý:</span>
+              {scenario.hints.map((hint) => (
+                <button
+                  key={hint}
+                  type="button"
+                  onClick={() => void sendMessage(hint)}
+                  disabled={sending}
+                  className="rounded-full border border-line bg-surface px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-surface-3 disabled:opacity-50"
+                >
+                  {hint}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <aside className="rounded-card border border-line bg-surface p-4">

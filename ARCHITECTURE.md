@@ -73,19 +73,25 @@ The platform uses a **decoupled hybrid AI architecture** designed for low operat
    ├── Request: { scenario_id, messages: [assistant opening, user/assistant turns...] }
    ├── RoleplayService: validate scenario/roles/content, keep the last 24 messages
    ├── RoleplayScenario: static per-scenario system prompt (no learner data interpolated)
+   ├── RoleplayQuotaService: free/trial = 2 turns per Vietnam day; Pro = unlimited
+   │     atomically increment daily_usage_quotas.roleplay_used_count; 402 when exhausted;
+   │     refund the turn if the provider fails after the reservation
    ├── DeepSeekRoleplayClient: POST {DEEPSEEK_API_URL}/chat/completions
    │     model=deepseek-chat, short max_tokens, 5s connect / 30s read timeout
-   └── Response: { "reply": "<English character reply>" }
+   └── Response: { "reply": "...", "daily_limit": 2|null, "remaining_today": 1|null }
 
 [Browser] validates the reply, appends it to the transcript and speaks it with Web Speech
 synthesis. Voice input uses the browser Web Speech API; no audio is uploaded for roleplay.
 ```
 
-Roleplay state (scenario, timer, transcript) lives in the browser. The backend is stateless for
-roleplay: it writes no database rows, sends no `speaking_jobs_queue` messages, and does not use
-the daily speaking quota. Missing configuration or provider failures become retryable errors;
-the browser rolls back the optimistic user turn and restores the draft. The existing grading
-worker contract and `SYSTEM_PROMPT` are unchanged.
+Roleplay state (scenario, timer, transcript) lives in the browser. The backend stores no
+conversation rows, sends no `speaking_jobs_queue` messages, and never uses the 7/day speaking
+grading quota: it only increments its own `daily_usage_quotas.roleplay_used_count` counter. Free
+and trial users get 2 roleplay turns per Vietnam calendar day; an active Pro plan is unlimited.
+Quota is reserved atomically before the provider call and refunded if the provider fails. Missing
+configuration, provider failures and quota exhaustion become retryable errors; the browser rolls
+back the optimistic user turn and restores the draft, or disables sending when free roleplay turns
+are used up. The existing grading worker contract and `SYSTEM_PROMPT` are unchanged.
 
 ---
 
@@ -94,7 +100,7 @@ worker contract and `SYSTEM_PROMPT` are unchanged.
 | Table | Purpose | Key Columns & Constraints |
 | :--- | :--- | :--- |
 | `users` | User identity, subscription tier, anti-abuse metadata | `id (UUID PK)`, `email (UNIQUE)`, `google_sub_id (UNIQUE)`, `role`, `is_banned`, `plan_type`, `plan_expires_at`, `paid_credits`, `trial_ends_at`, `device_fingerprint`, `signup_ip` |
-| `daily_usage_quotas` | Per-day free tier usage counters | `id (BIGSERIAL PK)`, `user_id (FK)`, `usage_date`, `free_used_count`, `free_seconds_used`, `UNIQUE(user_id, usage_date)` |
+| `daily_usage_quotas` | Per-day free tier usage counters | `id (BIGSERIAL PK)`, `user_id (FK)`, `usage_date`, `free_used_count`, `free_seconds_used`, `roleplay_used_count`, `UNIQUE(user_id, usage_date)` |
 | `speaking_submissions` | Submission records, S3 keys, grading JSONB | `id (UUID PK)`, `user_id (FK)`, `ielts_part`, `question_text`, `audio_storage_key`, `duration_seconds`, `quota_source`, `is_refunded`, `status`, `overall_band`, `result_json (JSONB)` |
 | `payment_orders` | VietQR checkout orders and idempotency keys | `id (UUID PK)`, `order_code (BIGINT UNIQUE)`, `user_id (FK)`, `package_code`, `amount_vnd`, `status`, `gateway_tx_id (UNIQUE)`, `paid_at` |
 

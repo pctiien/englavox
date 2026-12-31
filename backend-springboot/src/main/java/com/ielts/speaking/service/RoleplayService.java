@@ -3,6 +3,8 @@ package com.ielts.speaking.service;
 import com.ielts.speaking.dto.RoleplayMessageDto;
 import com.ielts.speaking.dto.RoleplayReplyResponse;
 import com.ielts.speaking.dto.RoleplayRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,29 +13,35 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /** Validates a Live AI Roleplay request and asks the AI provider for the next reply. */
 @Service
 public class RoleplayService {
 
+    private static final Logger log = LoggerFactory.getLogger(RoleplayService.class);
+
     private final RoleplayAiClient aiClient;
+    private final RoleplayQuotaService quotaService;
     private final int maxHistoryMessages;
     private final int maxRequestMessages;
     private final int maxMessageChars;
 
     public RoleplayService(
             RoleplayAiClient aiClient,
+            RoleplayQuotaService quotaService,
             @Value("${app.roleplay.max-history-messages:24}") int maxHistoryMessages,
             @Value("${app.roleplay.max-request-messages:80}") int maxRequestMessages,
             @Value("${app.roleplay.max-message-chars:1000}") int maxMessageChars
     ) {
         this.aiClient = aiClient;
+        this.quotaService = quotaService;
         this.maxHistoryMessages = maxHistoryMessages;
         this.maxRequestMessages = maxRequestMessages;
         this.maxMessageChars = maxMessageChars;
     }
 
-    public RoleplayReplyResponse reply(RoleplayRequest request) {
+    public RoleplayReplyResponse reply(UUID userId, RoleplayRequest request) {
         if (request == null || request.scenario_id() == null || request.scenario_id().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "scenario_id is required.");
         }
@@ -82,10 +90,23 @@ public class RoleplayService {
 
         int from = Math.max(0, normalized.size() - maxHistoryMessages);
         List<RoleplayMessageDto> history = List.copyOf(normalized.subList(from, normalized.size()));
-        String reply = aiClient.generateReply(scenario.systemPrompt(), history);
-        if (reply == null || reply.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Roleplay AI returned an empty reply.");
+
+        RoleplayQuotaService.Quota quota = quotaService.consume(userId);
+        String reply;
+        try {
+            reply = aiClient.generateReply(scenario.systemPrompt(), history);
+            if (reply == null || reply.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Roleplay AI returned an empty reply.");
+            }
+        } catch (RuntimeException e) {
+            try {
+                quotaService.refund(userId);
+            } catch (RuntimeException refundError) {
+                log.warn("Failed to refund roleplay quota after provider failure ({}).",
+                        refundError.getClass().getSimpleName());
+            }
+            throw e;
         }
-        return new RoleplayReplyResponse(reply.trim());
+        return new RoleplayReplyResponse(reply.trim(), quota.dailyLimit(), quota.remainingToday());
     }
 }
