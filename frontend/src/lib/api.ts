@@ -5,6 +5,7 @@ import type {
   OrderResponse,
   OrderStatus,
 } from "./types";
+import type { RoleplayMessage } from "./roleplay";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:8080";
@@ -95,6 +96,7 @@ interface RequestOptions {
   formData?: FormData;
   auth?: boolean;
   retry?: boolean;
+  signal?: AbortSignal;
 }
 
 export async function apiFetch<T>(
@@ -118,6 +120,7 @@ export async function apiFetch<T>(
     headers,
     body: payload,
     credentials: "include",
+    signal: opts.signal,
   });
 
   if (res.status === 401 && auth && retry) {
@@ -230,6 +233,23 @@ export function getPronunciationCheck(checkId: string) {
 
 export function getHistory() {
   return apiFetch<HistoryItem[]>("/api/v1/speaking/history");
+}
+
+// ---- Roleplay ----
+export interface RoleplayReplyResponse {
+  reply: string;
+}
+
+export function getRoleplayReply(
+  scenarioId: string,
+  messages: RoleplayMessage[],
+  signal?: AbortSignal
+) {
+  return apiFetch<RoleplayReplyResponse>("/api/v1/roleplay/reply", {
+    method: "POST",
+    body: { scenario_id: scenarioId, messages },
+    signal,
+  });
 }
 
 // ---- Payments ----

@@ -67,6 +67,26 @@ The platform uses a **decoupled hybrid AI architecture** designed for low operat
    └── Grant +10/+30 paid_credits or extend plan_expires_at by +30 days
 ```
 
+### D. Live AI Roleplay Flow (Synchronous Text Replies)
+```text
+[Browser /roleplay] -- POST /api/v1/roleplay/reply (Bearer JWT) --> [RoleplayController]
+   ├── Request: { scenario_id, messages: [assistant opening, user/assistant turns...] }
+   ├── RoleplayService: validate scenario/roles/content, keep the last 24 messages
+   ├── RoleplayScenario: static per-scenario system prompt (no learner data interpolated)
+   ├── DeepSeekRoleplayClient: POST {DEEPSEEK_API_URL}/chat/completions
+   │     model=deepseek-chat, short max_tokens, 5s connect / 30s read timeout
+   └── Response: { "reply": "<English character reply>" }
+
+[Browser] validates the reply, appends it to the transcript and speaks it with Web Speech
+synthesis. Voice input uses the browser Web Speech API; no audio is uploaded for roleplay.
+```
+
+Roleplay state (scenario, timer, transcript) lives in the browser. The backend is stateless for
+roleplay: it writes no database rows, sends no `speaking_jobs_queue` messages, and does not use
+the daily speaking quota. Missing configuration or provider failures become retryable errors;
+the browser rolls back the optimistic user turn and restores the draft. The existing grading
+worker contract and `SYSTEM_PROMPT` are unchanged.
+
 ---
 
 ## 3. Database Schema Summary (PostgreSQL)

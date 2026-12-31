@@ -56,7 +56,7 @@ Fill in the values you need. Minimum for a local run:
 
 | Variable | Purpose | Local default |
 | :--- | :--- | :--- |
-| `DEEPSEEK_API_KEY` | DeepSeek grading API | required |
+| `DEEPSEEK_API_KEY` | DeepSeek API key — used by the AI worker for grading and by the Spring backend for Live AI Roleplay replies | required |
 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` / `MINIO_BUCKET` | Local S3 | `minioadmin` / `minioadmin123` / `ielts-speaking-audio` |
 | `DATABASE_URL` / `DATABASE_USERNAME` / `DATABASE_PASSWORD` | PostgreSQL | `jdbc:postgresql://localhost:5432/ielts_speaking` / `postgres` / `postgres` |
 | `JWT_SECRET` | HS256 signing key (32+ chars) | dev placeholder |
@@ -151,6 +151,7 @@ APP_SEED_LOCATIONS=classpath:db/migration,classpath:db/seed
 In a terminal, from the project root:
 
 ```bash
+set -a; source .env; set +a   # app config incl. DEEPSEEK_API_KEY for roleplay
 source .env.sh                  # JDK 21 + bin/ffprobe on PATH
 cd backend-springboot
 ./mvnw spring-boot:run
@@ -159,6 +160,7 @@ cd backend-springboot
 Or build and run the jar:
 
 ```bash
+set -a; source .env; set +a
 source .env.sh
 cd backend-springboot
 ./mvnw -DskipTests package
@@ -200,6 +202,28 @@ See `PHASE5_UI_UX_SPEC.md` for routes, components and responsive rules.
 4. **Poll status** — `GET /api/v1/speaking/status/{jobId}` every 2 seconds until `COMPLETED`.
 5. **Verify result** — `GET /api/v1/speaking/history` contains `overall_band` and the persisted grading.
 
+### 6b. Live AI Roleplay smoke test
+
+1. Authenticate as above and copy `access_token`.
+2. Send an authenticated request:
+
+```bash
+curl -s http://localhost:8080/api/v1/roleplay/reply \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"scenario_id":"hotel_checkin","messages":[
+        {"role":"assistant","content":"Good evening! Welcome to the Grand Hotel. How can I help you?"},
+        {"role":"user","content":"Hi, I have a reservation for two nights."}
+      ]}'
+```
+
+Expected: `200` with a JSON body containing an English `reply`. Valid scenario ids are
+`hotel_checkin`, `job_interview`, `restaurant`, and `asking_directions`; the history must end with
+a `user` message. The endpoint requires a valid JWT and returns `400` for invalid input,
+`503` when the provider is unreachable or not configured, and `502` for other provider failures.
+It reads `DEEPSEEK_API_KEY` from the backend environment, so start the backend after sourcing
+`.env`. Roleplay does not consume the daily 7-turn speaking grading quota.
+
 ---
 
 ## 7. Run the Unit Tests
@@ -210,7 +234,8 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 14 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds).
+Expected: 35 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+roleplay validation/prompting, and the DeepSeek roleplay client).
 
 ---
 

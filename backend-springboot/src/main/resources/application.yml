@@ -72,5 +72,16 @@ app:
     bank-name: ${VIETQR_BANK_NAME:}
     account-number: ${VIETQR_ACCOUNT_NUMBER:0000000000}
     account-name: ${VIETQR_ACCOUNT_NAME:IELTS SPEAKING AI}
+  roleplay:
+    api-key: ${DEEPSEEK_API_KEY:}
+    base-url: ${DEEPSEEK_API_URL:https://api.deepseek.com}
+    model: ${DEEPSEEK_ROLEPLAY_MODEL:deepseek-chat}
+    connect-timeout-ms: ${DEEPSEEK_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${DEEPSEEK_READ_TIMEOUT_MS:30000}
+    temperature: ${DEEPSEEK_ROLEPLAY_TEMPERATURE:0.7}
+    max-output-tokens: ${DEEPSEEK_ROLEPLAY_MAX_TOKENS:160}
+    max-history-messages: ${ROLEPLAY_MAX_HISTORY_MESSAGES:24}
+    max-request-messages: ${ROLEPLAY_MAX_REQUEST_MESSAGES:80}
+    max-message-chars: ${ROLEPLAY_MAX_MESSAGE_CHARS:1000}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
