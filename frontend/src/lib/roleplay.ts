@@ -11,6 +11,7 @@ export interface RoleplayScenario {
   title: string;
   subtitle: string;
   level: string;
+  levels: string[];
   opening: string;
   placeholder: string;
   hints: string[];

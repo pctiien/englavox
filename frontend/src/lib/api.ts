@@ -249,11 +249,12 @@ export function getRoleplayScenarios(signal?: AbortSignal) {
 export function getRoleplayReply(
   scenarioId: string,
   messages: RoleplayMessage[],
+  level: string,
   signal?: AbortSignal
 ) {
   return apiFetch<RoleplayReplyResponse>("/api/v1/roleplay/reply", {
     method: "POST",
-    body: { scenario_id: scenarioId, messages },
+    body: { scenario_id: scenarioId, messages, level },
     signal,
   });
 }

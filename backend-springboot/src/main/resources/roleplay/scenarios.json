@@ -5,6 +5,13 @@
     "title": "AI Receptionist",
     "subtitle": "Nhận phòng khách sạn · nói tiếng Anh tự nhiên",
     "level": "B1",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Good evening! Welcome to the Grand Hotel. How can I help you?",
     "placeholder": "Hi, I have a reservation for two nights under the name…",
     "hints": [
@@ -24,7 +31,14 @@
     "category": "Công việc",
     "title": "AI Interviewer",
     "subtitle": "Phỏng vấn xin việc · trả lời tự tin, rõ ý",
-    "level": "B1–B2",
+    "level": "B1",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Good morning! Thanks for coming in today. Could you tell me a little about yourself?",
     "placeholder": "I'm a … and I have experience in …",
     "hints": [
@@ -45,7 +59,14 @@
     "category": "Ăn uống",
     "title": "AI Waiter",
     "subtitle": "Gọi món ở nhà hàng · hỏi món, gọi đồ uống",
-    "level": "A2–B1",
+    "level": "A2",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Good evening! Here's the menu. Can I get you something to drink?",
     "placeholder": "Could I have a glass of water, please?",
     "hints": [
@@ -65,7 +86,14 @@
     "category": "Du lịch",
     "title": "Helpful Local",
     "subtitle": "Hỏi đường đến ga tàu · hỏi lại cho rõ",
-    "level": "A2–B1",
+    "level": "A2",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Hi there! You look a little lost. Can I help you find something?",
     "placeholder": "Yes, I'm looking for the train station…",
     "hints": [
@@ -85,7 +113,14 @@
     "category": "Du lịch",
     "title": "AI Gate Agent",
     "subtitle": "Làm thủ tục ở sân bay · hành lý và chỗ ngồi",
-    "level": "A2–B1",
+    "level": "A2",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Good morning! May I see your passport and ticket, please?",
     "placeholder": "Here you are. I'd like a window seat if possible.",
     "hints": [
@@ -107,6 +142,13 @@
     "title": "AI Barista",
     "subtitle": "Gọi đồ ở quán cà phê · đồ uống, size và món kèm",
     "level": "A2",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Hi! What can I get for you today?",
     "placeholder": "Could I have a medium latte, please?",
     "hints": [
@@ -127,7 +169,14 @@
     "category": "Dịch vụ",
     "title": "AI Shop Assistant",
     "subtitle": "Mua sắm & đổi trả · hỏi size, giá và chính sách",
-    "level": "A2–B1",
+    "level": "A2",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Hello! Welcome to Northside Clothing. Are you looking for something in particular?",
     "placeholder": "Yes, I'm looking for a warm jacket for winter…",
     "hints": [
@@ -149,6 +198,13 @@
     "title": "AI Letting Agent",
     "subtitle": "Thuê căn hộ · hỏi giá, tiện ích, hợp đồng",
     "level": "B1",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Hi! Thanks for coming by. I'm showing a one-bedroom flat today — what are you looking for?",
     "placeholder": "I'm looking for a quiet flat near the city centre…",
     "hints": [
@@ -170,6 +226,13 @@
     "title": "AI Tech Support",
     "subtitle": "Xử lý sự cố máy tính / Wi-Fi · mô tả và sửa lỗi",
     "level": "B1",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Thanks for calling Tech Support. What seems to be the problem with your device today?",
     "placeholder": "My laptop keeps disconnecting from the Wi-Fi…",
     "hints": [
@@ -190,7 +253,14 @@
     "category": "Học tập",
     "title": "AI Librarian",
     "subtitle": "Thư viện thành phố · mượn sách, làm thẻ, giờ mở cửa",
-    "level": "A2–B1",
+    "level": "A2",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Hi! Welcome to the City Library. Are you looking for a book, or would you like to join the library?",
     "placeholder": "I'd like to borrow a book about travel…",
     "hints": [
@@ -211,7 +281,14 @@
     "category": "Học tập",
     "title": "AI Study Adviser",
     "subtitle": "Tư vấn ngành học đại học · hỏi chương trình và điều kiện",
-    "level": "B1–B2",
+    "level": "B1",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Hello! I'm one of the study advisers at Northbridge University. How can I help with your plans?",
     "placeholder": "I'm interested in studying engineering, but I'm not sure which course fits…",
     "hints": [
@@ -232,7 +309,14 @@
     "category": "Giao tiếp",
     "title": "AI Conference Host",
     "subtitle": "Trò chuyện tại hội nghị · giới thiệu bản thân, hỏi về công việc",
-    "level": "B1–B2",
+    "level": "B1",
+    "levels": [
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+    ],
     "opening": "Hi there! Welcome to the Future Skills Summit. Is this your first time at the conference?",
     "placeholder": "Yes, it's my first time here. I work in marketing…",
     "hints": [

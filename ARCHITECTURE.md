@@ -71,13 +71,15 @@ The platform uses a **decoupled hybrid AI architecture** designed for low operat
 ```text
 [Browser /roleplay] -- GET /api/v1/roleplay/scenarios (Bearer JWT) --> [RoleplayController]
    └── RoleplayScenarioCatalog reads roleplay/scenarios.json (or ROLEPLAY_SCENARIOS_PATH)
-         and returns only the public card fields (internal prompt fields stay server-side)
+         and returns only the public card fields, including each scenario's default level and
+         selectable levels (internal prompt fields stay server-side)
 
 [Browser /roleplay] -- POST /api/v1/roleplay/reply (Bearer JWT) --> [RoleplayController]
-   ├── Request: { scenario_id, messages: [assistant opening, user/assistant turns...] }
-   ├── RoleplayService: validate scenario/roles/content, keep the last 24 messages
-   ├── RoleplayScenarioCatalog: lookup by id and a static per-scenario system prompt
-   │     built from the config's role, setting, level, maxWords and guidance
+   ├── Request: { scenario_id, messages: [assistant opening, user/assistant turns...], level? }
+   ├── RoleplayService: validate scenario/level/roles/content, keep the last 24 messages;
+   │     an omitted level uses the scenario default, an unsupported level is 400
+   ├── RoleplayScenarioCatalog: lookup by id and build the scenario's system prompt for the
+   │     selected level from its role, setting, level profile, maxWords and guidance
    ├── RoleplayQuotaService: free/trial = 2 turns per Vietnam day; Pro = unlimited
    │     atomically increment daily_usage_quotas.roleplay_used_count; 402 when exhausted;
    │     refund the turn if the provider fails after the reservation
@@ -103,7 +105,11 @@ loads `backend-springboot/src/main/resources/roleplay/scenarios.json` at startup
 `ROLEPLAY_SCENARIOS_PATH`, supporting `classpath:`, `file:` or a URL). The same file drives both
 the card list served by `GET /api/v1/roleplay/scenarios` and the provider system prompts. Invalid,
 empty or duplicate-id configs fail startup with a clear error. The frontend fetches the catalogue
-with React Query and shows loading, error/retry and empty states.
+with React Query and shows loading, error/retry and empty states. It filters cards by `category`,
+lets the learner pick one of the scenario's `levels` per call, sends that level with each turn, and
+keeps the chosen level for the active/ended screens and replay. Level-specific prompts vary the
+vocabulary, sentence-complexity guidance, follow-up questions and reply word limit; they remain
+server-side and per-scenario, so the IELTS grading worker prompt contract is unchanged.
 
 ---
 

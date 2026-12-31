@@ -14,7 +14,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,7 +50,11 @@ class RoleplayServiceTest {
     }
 
     private static RoleplayRequest request(String scenarioId, RoleplayMessageDto... messages) {
-        return new RoleplayRequest(scenarioId, List.of(messages));
+        return new RoleplayRequest(scenarioId, List.of(messages), null);
+    }
+
+    private static RoleplayRequest requestAt(String scenarioId, String level, RoleplayMessageDto... messages) {
+        return new RoleplayRequest(scenarioId, List.of(messages), level);
     }
 
     private void assertBadRequest(Executable executable) {
@@ -116,7 +123,7 @@ class RoleplayServiceTest {
             messages.add(new RoleplayMessageDto(i % 2 == 0 ? "assistant" : "user", "turn " + i));
         }
 
-        service.reply(USER_ID, new RoleplayRequest("restaurant", messages));
+        service.reply(USER_ID, new RoleplayRequest("restaurant", messages, null));
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<RoleplayMessageDto>> history = ArgumentCaptor.forClass(List.class);
@@ -141,15 +148,15 @@ class RoleplayServiceTest {
 
     @Test
     void rejectsMissingMessages() {
-        assertBadRequest(() -> service.reply(USER_ID, new RoleplayRequest("restaurant", null)));
-        assertBadRequest(() -> service.reply(USER_ID, new RoleplayRequest("restaurant", List.of())));
+        assertBadRequest(() -> service.reply(USER_ID, new RoleplayRequest("restaurant", null, null)));
+        assertBadRequest(() -> service.reply(USER_ID, new RoleplayRequest("restaurant", List.of(), null)));
     }
 
     @Test
     void rejectsNullMessageItems() {
         List<RoleplayMessageDto> messages = new ArrayList<>();
         messages.add(null);
-        assertBadRequest(() -> service.reply(USER_ID, new RoleplayRequest("restaurant", messages)));
+        assertBadRequest(() -> service.reply(USER_ID, new RoleplayRequest("restaurant", messages, null)));
     }
 
     @Test
@@ -200,7 +207,7 @@ class RoleplayServiceTest {
                 new RoleplayMessageDto("assistant", "Hello."),
                 new RoleplayMessageDto("user", "First."),
                 new RoleplayMessageDto("user", "Second.")
-        ))));
+        ), null)));
     }
 
     @Test
@@ -246,5 +253,94 @@ class RoleplayServiceTest {
     void doesNotConsumeQuotaWhenTheRequestIsInvalid() {
         assertBadRequest(() -> service.reply(USER_ID, request("unknown", new RoleplayMessageDto("user", "Hello."))));
         verify(quotaService, never()).consume(USER_ID);
+    }
+
+    @Test
+    void sendsADifferentSystemPromptForEachSelectableLevel() {
+        when(aiClient.generateReply(anyString(), anyList())).thenReturn("Okay.");
+        List<String> levels = List.of("A2", "B1", "B2", "C1", "C2");
+        List<String> styles = List.of(
+                "Use very simple, high-frequency English",
+                "Use simple connected English",
+                "Use natural, varied English",
+                "Use fluent, idiomatic and nuanced English",
+                "Use sophisticated, idiomatic, near-native English");
+        List<String> sentenceGuides = List.of(
+                "one or two very short sentences",
+                "one or two short sentences",
+                "one or two natural sentences",
+                "two or three natural sentences",
+                "two or three natural sentences");
+        List<String> wordLimits = List.of(
+                "at most 32 words", "at most 40 words", "at most 48 words", "at most 56 words", "at most 64 words");
+
+        for (String level : levels) {
+            service.reply(USER_ID, requestAt(
+                    "job_interview", level.toLowerCase(Locale.ROOT),
+                    new RoleplayMessageDto("user", "I have two years of customer service experience.")));
+        }
+
+        ArgumentCaptor<String> prompts = ArgumentCaptor.forClass(String.class);
+        verify(aiClient, times(levels.size())).generateReply(prompts.capture(), anyList());
+        List<String> sent = prompts.getAllValues();
+        assertEquals(levels.size(), new HashSet<>(sent).size());
+        for (int i = 0; i < levels.size(); i++) {
+            assertTrue(sent.get(i).contains("Reply in English at CEFR level " + levels.get(i) + "."));
+            assertTrue(sent.get(i).contains(styles.get(i)));
+            assertTrue(sent.get(i).contains("Keep each reply to " + sentenceGuides.get(i)));
+            assertTrue(sent.get(i).contains(wordLimits.get(i)));
+        }
+    }
+
+    @Test
+    void usesTheScenarioDefaultWhenLevelIsOmittedOrBlank() {
+        when(aiClient.generateReply(anyString(), anyList())).thenReturn("Okay.");
+        service.reply(USER_ID, requestAt(
+                "restaurant", null, new RoleplayMessageDto("user", "A table for two, please.")));
+        service.reply(USER_ID, requestAt(
+                "restaurant", "   ", new RoleplayMessageDto("user", "A table for two, please.")));
+
+        ArgumentCaptor<String> prompts = ArgumentCaptor.forClass(String.class);
+        verify(aiClient, times(2)).generateReply(prompts.capture(), anyList());
+        for (String prompt : prompts.getAllValues()) {
+            assertTrue(prompt.contains("Reply in English at CEFR level A2."));
+            assertTrue(prompt.contains("at most 24 words"));
+        }
+    }
+
+    @Test
+    void acceptsSelectableLevelsCaseInsensitivelyAndTrimsWhitespace() {
+        when(aiClient.generateReply(anyString(), anyList())).thenReturn("Of course.");
+        service.reply(USER_ID, requestAt(
+                "hotel_checkin", " c1 ", new RoleplayMessageDto("user", "I have a reservation.")));
+
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(aiClient).generateReply(prompt.capture(), anyList());
+        assertTrue(prompt.getValue().contains("Reply in English at CEFR level C1."));
+    }
+
+    @Test
+    void rejectsLevelsTheScenarioDoesNotOfferWithoutConsumingQuota() {
+        assertBadRequest(() -> service.reply(USER_ID, requestAt(
+                "hotel_checkin", "A1", new RoleplayMessageDto("user", "Hello."))));
+        assertBadRequest(() -> service.reply(USER_ID, requestAt(
+                "hotel_checkin", "Z9", new RoleplayMessageDto("user", "Hello."))));
+        verify(quotaService, never()).consume(USER_ID);
+        verify(aiClient, never()).generateReply(anyString(), anyList());
+    }
+
+    @Test
+    void acceptsEveryLevelOfferedByEveryScenario() {
+        when(aiClient.generateReply(anyString(), anyList())).thenReturn("Sure.");
+        int expectedCalls = 0;
+        for (RoleplayScenario scenario : scenarioCatalog.all()) {
+            for (String level : scenario.levels()) {
+                RoleplayReplyResponse response = service.reply(USER_ID, requestAt(
+                        scenario.id(), level, new RoleplayMessageDto("user", "Hello there.")));
+                assertEquals("Sure.", response.reply());
+                expectedCalls++;
+            }
+        }
+        verify(aiClient, times(expectedCalls)).generateReply(anyString(), anyList());
     }
 }

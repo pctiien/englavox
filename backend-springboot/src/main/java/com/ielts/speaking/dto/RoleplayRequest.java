@@ -5,6 +5,7 @@ import java.util.List;
 /** POST /api/v1/roleplay/reply request. */
 public record RoleplayRequest(
         String scenario_id,
-        List<RoleplayMessageDto> messages
+        List<RoleplayMessageDto> messages,
+        String level
 ) {
 }
