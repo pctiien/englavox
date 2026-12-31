@@ -13,6 +13,7 @@ import {
   type VocabNotebook,
   type VocabSource,
 } from "@/lib/vocab";
+import { CheckIcon } from "./Icons";
 
 /**
  * Small popover anchored to a phrase's save icon (not a centered modal).
@@ -202,7 +203,7 @@ export function SavePhrasePopover({
                   <span className="text-[10px] font-extrabold text-amber-deep">AI gợi ý</span>
                 )}
               </span>
-              {sel && <span className="text-brand-deep">✓</span>}
+              {sel && <CheckIcon size={14} className="text-brand-deep" />}
             </button>
           );
         })}

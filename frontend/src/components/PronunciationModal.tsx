@@ -15,6 +15,7 @@ import {
   type PhonemeScore,
   type PronunciationCheckResult,
 } from "@/lib/api";
+import { EnglaVoxMascot } from "./EnglaVoxMascot";
 
 interface PronunciationModalProps {
   word: string;
@@ -41,9 +42,9 @@ function formatTime(seconds: number) {
 }
 
 const SCORE_COLOR = (s: number) =>
-  s >= 75 ? "#16A34A" : s >= 50 ? "#B58105" : "#DC2626";
+  s >= 75 ? "#10B981" : s >= 50 ? "#C2410C" : "#F43F5E";
 const SCORE_LABEL = (s: number) => (s >= 75 ? "Tốt" : s >= 50 ? "Khá" : "Cần luyện");
-const PHONEME_COLOR = (s: number) => (s >= 75 ? "#16A34A" : s >= 50 ? "#B58105" : "#DC2626");
+const PHONEME_COLOR = (s: number) => (s >= 75 ? "#10B981" : s >= 50 ? "#C2410C" : "#F43F5E");
 const isGoodPhoneme = (s: number) => s >= 75;
 
 /** IPA font size adapts to the phoneme count so long phrases stay readable. */
@@ -316,7 +317,7 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-[rgba(20,35,26,.45)] grid place-items-center px-4"
+      className="fixed inset-0 z-40 bg-[rgba(15,23,42,.45)] grid place-items-center px-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -332,6 +333,14 @@ export function PronunciationModal({ word, ipa, score, issue, onClose }: Pronunc
           >
             <CloseIcon size={18} />
           </button>
+        </div>
+
+        <div className="mb-3 flex items-center gap-2.5 rounded-xl border border-[#A7F3D0] bg-gradient-to-r from-brand-soft to-surface px-3 py-2">
+          <EnglaVoxMascot state="coaching" size={64} motion="float" />
+          <div>
+            <b className="block text-[12.5px] font-extrabold text-ink">Coaching phát âm</b>
+            <span className="text-[11.5px] text-muted">Nghe mẫu, nhấn đúng trọng âm rồi thử lại.</span>
+          </div>
         </div>
 
         {statusScore != null && !result && (

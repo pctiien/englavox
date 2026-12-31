@@ -5,9 +5,32 @@ import { QueryProvider } from "@/lib/query";
 import { ThemeProvider } from "@/lib/theme";
 
 export const metadata: Metadata = {
-  title: "Luyen Noi AI — IELTS Speaking",
+  applicationName: "EnglaVox",
+  title: {
+    default: "EnglaVox — AI English Speaking & Pronunciation",
+    template: "%s · EnglaVox",
+  },
   description:
-    "Luyện nói IELTS. Sửa từng âm sai. AI chấm điểm và gợi ý câu mẫu.",
+    "EnglaVox — luyện nói tiếng Anh và IELTS Speaking với AI. Sửa từng âm sai, gợi ý trọng âm IPA và câu mẫu.",
+  icons: {
+    icon: [{ url: "/brand/logo.png", type: "image/png" }],
+    shortcut: "/brand/logo.png",
+    apple: "/brand/logo.png",
+  },
+  openGraph: {
+    title: "EnglaVox — AI English Speaking & Pronunciation",
+    description:
+      "Luyện nói tiếng Anh và IELTS Speaking với AI. Sửa từng âm sai, gợi ý trọng âm IPA và câu mẫu.",
+    siteName: "EnglaVox",
+    type: "website",
+    images: [{ url: "/brand/logo.png" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "EnglaVox — AI English Speaking & Pronunciation",
+    description:
+      "Luyện nói tiếng Anh và IELTS Speaking với AI. Sửa từng âm sai, gợi ý trọng âm IPA và câu mẫu.",
+  },
 };
 
 // Applies the stored theme before hydration so the page never flashes white.

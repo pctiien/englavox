@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { Card, PageTitle } from "@/components/ui";
+import { CheckIcon, StarIcon } from "@/components/Icons";
+import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 
 function fmtDate(d: string | null | undefined) {
   if (!d) return "—";
@@ -44,8 +46,14 @@ export default function AccountPage() {
       <PageTitle title="Tài khoản" />
 
       {proActive ? (
-        <div className="relative mb-4 overflow-hidden rounded-[18px] bg-gradient-to-br from-brand via-brand-deep to-[#0A6A2D] p-6 text-white">
+        <div className="relative mb-4 overflow-hidden rounded-[18px] bg-[linear-gradient(135deg,#059669_0%,#065F46_45%,#064E3B_100%)] p-6 text-white">
           <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-white/10" aria-hidden />
+          <EnglaVoxMascot
+            state="sneaky"
+            size={108}
+            motion="float"
+            className="pointer-events-none absolute right-4 top-3 hidden sm:block"
+          />
           <div className="relative z-10">
             <div className="text-[11px] font-bold uppercase tracking-[.08em] opacity-85">GÓI HIỆN TẠI</div>
             <h2 className="mt-1.5 text-[26px] font-extrabold">{planName}</h2>
@@ -57,21 +65,27 @@ export default function AccountPage() {
               <div className="mt-3.5 flex flex-wrap gap-2">
                 {desc.perks.map((p) => (
                   <span key={p} className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1.5 text-xs font-bold">
-                    ✓ {p}
+                    <CheckIcon size={12} /> {p}
                   </span>
                 ))}
               </div>
             )}
             <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[18px] border border-white/30 bg-white/15 px-4 py-3.5">
               <b>Gia hạn hoặc đổi sang gói khác tiết kiệm hơn</b>
-              <Link href="/pricing" className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-[#0E3D24]">
+              <Link href="/pricing" className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-[#064E3B]">
                 Bảng giá →
               </Link>
             </div>
           </div>
         </div>
       ) : (
-        <div className="mb-4 rounded-[18px] border border-line bg-surface p-5">
+        <div className="relative mb-4 overflow-hidden rounded-[18px] border border-line bg-surface p-5">
+          <EnglaVoxMascot
+            state="shy"
+            size={112}
+            motion="float"
+            className="pointer-events-none absolute -bottom-4 right-5 hidden sm:block"
+          />
           <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">GÓI HIỆN TẠI</div>
           <h2 className="mt-1.5 text-2xl font-extrabold">Free</h2>
           <div className="text-[13px] text-muted">
@@ -87,9 +101,11 @@ export default function AccountPage() {
         <div className="mb-4">
           <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
             <h3 className="text-[15px] font-extrabold text-ink">Sắp áp dụng</h3>
-            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-extrabold text-brand-deep">
-              {upcoming.length} gói đang chờ
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-extrabold text-brand-deep">
+                {upcoming.length} gói đang chờ
+              </span>
+            </div>
           </div>
           <div className="relative space-y-2.5 pl-6">
             <span className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-brand-soft" aria-hidden />
@@ -110,7 +126,7 @@ export default function AccountPage() {
                         next ? "bg-amber-soft text-amber-deep" : "bg-brand-soft text-brand-deep"
                       }`}
                     >
-                      {item.package_code === "PRO_WEEKLY" ? "7" : item.package_code === "PRO_YEARLY" ? "365" : "★"}
+                      {item.package_code === "PRO_WEEKLY" ? "7" : item.package_code === "PRO_YEARLY" ? "365" : <StarIcon size={14} />}
                     </div>
                     <div className="min-w-0">
                       <div className="text-[14.5px] font-extrabold text-ink">{item.display_name}</div>

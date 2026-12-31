@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Card, PageTitle } from "@/components/ui";
+import { EnglaVoxMascotRun } from "@/components/EnglaVoxMascot";
 import { listMockSessions } from "@/lib/mock";
 
 const MODES = [
@@ -98,8 +99,12 @@ export default function MockPage() {
 
       <h2 className="text-lg font-extrabold mt-7 mb-3">Bài đã thi</h2>
       {sessions.length === 0 ? (
-        <Card className="p-5 text-sm text-muted">
-          Chưa có bài nào. Thử Part 1 trước, chỉ mất chừng 5 phút.
+        <Card className="p-5">
+          <b className="block text-sm font-extrabold text-ink">Chưa có bài nào</b>
+          <p className="mt-1 text-sm text-muted">Thử Part 1 trước, chỉ mất chừng 5 phút.</p>
+          <div className="mt-4 w-full">
+            <EnglaVoxMascotRun state="impatient" height={116} className="w-full" />
+          </div>
         </Card>
       ) : (
         <div className="space-y-2">
@@ -121,7 +126,7 @@ export default function MockPage() {
       )}
 
       {configMode && (
-        <div className="fixed inset-0 z-30 bg-[rgba(20,35,26,.4)] grid place-items-center px-4">
+        <div className="fixed inset-0 z-30 bg-[rgba(15,23,42,.4)] grid place-items-center px-4">
           <div className="w-full max-w-[520px] rounded-card bg-surface p-5 shadow-card">
             <h3 className="font-extrabold text-lg mb-1">
               {MODES.find((m) => m.id === configMode)?.name} — Thi thử
@@ -172,10 +177,11 @@ export default function MockPage() {
             </div>
 
             <div className="mb-4">
-              <label className="text-xs font-semibold text-muted">
+              <label htmlFor="mock-seconds" className="text-xs font-semibold text-muted">
                 Giới hạn thời gian mỗi câu: <b className="text-ink">{cfg.seconds}s</b>
               </label>
               <input
+                id="mock-seconds"
                 type="range"
                 min={20}
                 max={180}

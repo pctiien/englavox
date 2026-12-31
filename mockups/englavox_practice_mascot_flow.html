@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglaVox — Practice: Forecast thu gọn → mascot xuất hiện</title>
+<style>
+  :root{
+    --brand:#10B981; --brand-deep:#059669; --brand-soft:#ECFDF5; --mint:#6EE7B7;
+    --amber:#F97316; --amber-soft:#FFF7ED; --amber-deep:#C2410C;
+    --danger:#F43F5E; --danger-soft:#FFF1F2;
+    --page:#F8FAFC; --surface:#FFFFFF; --line:#E2E8F0; --surface-2:#F8FAFC; --surface-3:#F1F5F9;
+    --ink:#0F172A; --muted:#64748B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1360px;margin:0 auto;padding:28px 28px 80px}
+  .mockbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .mockbar .left{display:flex;align-items:center;gap:10px}
+  .mock-tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-deep);background:var(--brand-soft);border:1px solid #A7F3D0;padding:5px 10px;border-radius:999px}
+  .mock-title{font-size:13px;font-weight:700;color:var(--muted)}
+  .mockbar .right{font-size:12px;color:var(--muted)}
+  .cover{position:relative;overflow:hidden;border-radius:28px;padding:36px 40px 34px;color:#fff;background:radial-gradient(900px 460px at 90% -20%,rgba(110,231,183,.28),transparent 60%),linear-gradient(135deg,#053B2C 0%,#065F46 42%,#059669 78%,#10B981 110%);box-shadow:0 26px 54px -28px rgba(5,150,105,.55)}
+  .cover h1{margin:0;font-size:34px;line-height:1.18;letter-spacing:-.025em;font-weight:800}
+  .cover h1 em{font-style:normal;color:var(--mint)}
+  .cover p{max-width:770px;margin:10px 0 0;font-size:14px;color:rgba(255,255,255,.82)}
+  .cover-pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+  .cover-pills span{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;color:#fff}
+  .cover-pills b{color:var(--mint)}
+  section{margin-top:30px}
+  .sec-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px}
+  .sec-num{flex:none;width:32px;height:32px;border-radius:10px;background:var(--brand-soft);border:1px solid #A7F3D0;color:var(--brand-deep);font-size:12px;font-weight:800;display:grid;place-items:center}
+  .sec-head h2{font-size:22px;line-height:1.25;letter-spacing:-.02em;margin:0;font-weight:800}
+  .sec-head p{margin:3px 0 0;color:var(--muted);font-size:13px;max-width:900px}
+  .note{border-left:3px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;padding:11px 14px;font-size:12.5px;color:#065F46;margin-top:12px}
+  .note b{font-weight:800}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:11px;font-size:12.5px;font-weight:700;padding:8px 13px;cursor:pointer;font-family:inherit}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-soft{background:#fff;border-color:var(--line);color:#334155}
+  .btn-soft:hover{background:var(--surface-3)}
+
+  /* ---------- Practice screen ---------- */
+  .pscreen{background:var(--page);border:1px solid var(--line);border-radius:18px;padding:18px 20px 22px;font-size:13px}
+  .ps-top h2{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:0}
+  .part-tabs{display:flex;gap:8px;margin:10px 0 16px}
+  .part-tabs span{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--muted);font-size:13px;font-weight:600}
+  .part-tabs .on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .pgrid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:16px;align-items:start}
+  .pleft{display:grid;gap:14px;min-width:0}
+  .prompt{min-width:0}
+  .chips{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .chip{display:inline-flex;align-items:center;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;background:var(--brand-soft);color:var(--brand-deep);border:1px solid #A7F3D0}
+  .topic{font-size:12px;color:var(--muted)}
+  .question-box{border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 13px;font-size:16px;line-height:1.35;font-weight:600;color:var(--ink)}
+  .ghost-btn{margin-top:9px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);padding:9px 13px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .recorder{display:flex;align-items:center;gap:16px;min-height:100px}
+  .mic-btn{position:relative;width:64px;height:64px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;color:#fff;background:var(--brand);box-shadow:0 10px 24px rgba(16,185,129,.35);cursor:pointer;font-family:inherit}
+  .mic-btn:disabled{cursor:default;opacity:.9}
+  .mic-btn svg{width:25px;height:25px}
+  .mic-btn.recording{background:var(--danger);box-shadow:0 10px 24px rgba(244,63,94,.35)}
+  .mic-btn.recording::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(244,63,94,.45);animation:pulseRing 1.8s ease-out infinite}
+  .mic-btn.uploading{background:var(--brand-deep)}
+  .rec-copy{min-width:0;flex:1}
+  .rec-copy b{display:block;font-size:14px;font-weight:700;color:var(--ink)}
+  .rec-copy > span{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  .rec-time{font-variant-numeric:tabular-nums}
+  .wave{display:flex;align-items:center;gap:3px;height:26px;margin-top:8px;overflow:hidden}
+  .wave i{display:block;width:3px;border-radius:2px;background:#CBD5E1}
+  .wave.live i{background:var(--brand);animation:wave 1.1s ease-in-out infinite}
+  .wave.live i:nth-child(5n+1){animation-delay:.05s}
+  .wave.live i:nth-child(5n+2){animation-delay:.25s}
+  .wave.live i:nth-child(5n+3){animation-delay:.12s}
+  .wave.live i:nth-child(5n+4){animation-delay:.36s}
+  .wave.live i:nth-child(5n+5){animation-delay:.18s}
+  .progress{height:8px;border-radius:999px;background:var(--brand-soft);overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:46%;background:var(--brand);border-radius:999px}
+  .rec-error{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:11.5px;color:var(--amber-deep)}
+  .rec-error svg{flex:none;width:14px;height:14px;margin-top:2px}
+
+  /* Recorder: preview + upload are real states of the current component */
+  .recorder{display:block}
+  .rec-row{display:flex;align-items:center;gap:16px;min-height:64px}
+  .mic-btn.done{background:var(--brand-soft);color:var(--brand);box-shadow:none;cursor:default}
+  .mic-btn.done svg{width:26px;height:26px}
+  .rec-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .rec-actions .btn{min-width:112px;padding:10px 18px;font-size:12.5px;border-radius:12px}
+  .audio-mock{display:flex;align-items:center;gap:10px;max-width:420px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .audio-mock .play-dot{display:grid;place-items:center;width:27px;height:27px;flex:none;border:0;border-radius:50%;background:var(--brand);color:#fff}
+  .audio-mock .audio-wave{display:flex;align-items:center;gap:2px;flex:1;height:24px;overflow:hidden}
+  .audio-mock .audio-wave i{display:block;width:2px;border-radius:2px;background:#CBD5E1}
+  .audio-time{flex:none;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* Lock banner inside Forecast while recording / preview / grading */
+  .fc-lock{display:flex;align-items:flex-start;gap:7px;margin:10px 12px 0;padding:8px 10px;border:1px solid #FDE68A;border-radius:10px;background:#FFFBEB;color:#92400E;font-size:10.5px;font-weight:600;line-height:1.45}
+  .fc-lock svg{flex:none;width:13px;height:13px;margin-top:2px}
+  .fc-body.locked .fc-topic,.fc-body.locked .fc-q{opacity:.45;cursor:not-allowed}
+  .fc-body.locked .fc-q.on{opacity:.72}
+  .part-tabs.locked span{opacity:.42;cursor:not-allowed}
+  .part-tabs.locked .on{opacity:.78}
+  .left-extra{display:grid;gap:14px}
+  .left-extra:empty{display:none}
+
+  /* Grading wait (compact version of the existing GradingWait card) */
+  .waiting .wait-top{display:flex;align-items:center;gap:12px}
+  .wait-orb{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:44px;height:44px;flex:none;border-radius:50%;background:var(--brand-soft);padding-bottom:15px}
+  .wait-orb i{display:block;width:3px;height:14px;border-radius:2px;background:var(--brand);animation:wave 1.1s ease-in-out infinite}
+  .wait-top > div > b{display:block;font-size:13px}
+  .wait-top > div > span{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+  .wait-steps{display:grid;gap:6px;margin-top:12px}
+  .wait-step{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+  .wait-step .num{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:var(--surface-3);font-size:10px;font-weight:800;color:var(--muted)}
+  .wait-step.done .num{background:var(--brand);color:#fff}
+  .wait-step.now{color:var(--ink);font-weight:700}
+  .wait-step.now .num{background:var(--brand-deep);color:#fff}
+  .wait-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+  .wait-dots i{display:block;width:7px;height:7px;border-radius:999px;background:var(--surface-3)}
+  .wait-dots i.on{width:26px;background:var(--brand)}
+
+  /* Error card on the left during submit/grading failures */
+  .error-card{border-color:#FECDD3;background:#FFF1F2}
+  .error-row{display:flex;align-items:flex-start;gap:9px}
+  .error-row > svg{flex:none;width:17px;height:17px;margin-top:1px;color:var(--danger)}
+  .error-row b{display:block;font-size:13px;color:#9F1239}
+  .error-row span{display:block;margin-top:2px;font-size:11.5px;line-height:1.55;color:#9F1239}
+
+  /* ResultPanel mock */
+  .resultview .rcol{min-width:0}
+  .rleft{display:grid;gap:14px;min-width:0}
+  .ritem-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .ritem-head .r-live{margin-left:auto;font-size:10.5px;color:var(--muted)}
+  .r-transcript-label{margin-top:14px;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .r-transcript{margin-top:5px;font-size:13px;line-height:2;color:var(--ink)}
+  .r-transcript .g{padding:0 2px;border-radius:4px;background:rgba(109,40,217,.12);border-bottom:2px solid #6D28D9}
+  .r-transcript .v{padding:0 2px;border-radius:4px;background:rgba(37,99,235,.12);border-bottom:2px solid #2563EB}
+  .r-transcript .p{padding:0 2px;border-radius:4px;background:var(--amber-soft);border-bottom:2px solid var(--amber-deep)}
+  .r-sample b{display:block;font-size:12.5px}
+  .r-sample p{margin:6px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+  .rgrade-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .rsmall{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .rscore{margin-top:4px;font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--amber-deep)}
+  .rscore small{margin-left:4px;font-size:11px;font-weight:600;color:var(--muted)}
+  .r-fc-btn{padding:7px 10px;border:1px solid #A7F3D0;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .rcrit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+  .rcrit span{padding:7px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);text-align:center;font-size:9.5px;font-weight:600;color:var(--muted)}
+  .rcrit b{display:block;margin-top:2px;font-size:13px;font-weight:800;color:var(--ink)}
+  .rresult-box{display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px;border:1px solid #A7F3D0;border-radius:14px;background:linear-gradient(135deg,var(--brand-soft),#fff)}
+  .rresult-box .mascot{flex:none;width:78px;margin:-6px 0}
+  .rresult-copy b{display:block;font-size:12.5px}
+  .rresult-copy p{margin:2px 0 8px;font-size:11px;color:var(--muted)}
+  .result-note{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:10.5px;line-height:1.6;color:var(--muted)}
+  .rfc-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+  .rfc-title{font-size:12.5px;font-weight:800}
+  .rfc-topics{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+  .rfc-topics span{padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:10px;font-weight:600;color:#475569}
+  .rfc-topics .on{border-color:#A7F3D0;background:var(--brand-soft);color:var(--brand-deep);font-weight:800}
+
+  /* Complete case matrix */
+  .table-scroll{margin-top:14px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .matrix{min-width:1120px;margin:0;border:0;border-radius:0}
+  .matrix th{white-space:nowrap}
+  .matrix td:first-child{width:14%}
+  .matrix td{padding:9px 10px;font-size:11.5px;line-height:1.5}
+  .matrix td b{color:var(--ink)}
+  .matrix td em{font-style:normal;color:var(--brand-deep);font-weight:700}
+  .flow-strip{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .flow-strip span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:11px;font-weight:700;color:#475569}
+  .flow-strip span.hot{border-color:#A7F3D0;background:var(--brand-soft);color:var(--brand-deep)}
+  .flow-strip i{font-style:normal;color:#94A3B8;font-size:11px}
+
+  /* Mobile case grid */
+  .mobile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+  .mobile-grid .pscreen.mobile{max-width:390px;margin:0 auto}
+  .pscreen.mobile .rcrit{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  .pright{position:relative;min-width:0;min-height:532px;overflow:hidden;border-radius:16px}
+  .forecast{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .26s ease;z-index:2}
+  .forecast-head{display:flex;align-items:center;gap:8px;width:100%;padding:14px 15px;border:0;border-bottom:1px solid var(--line);background:#fff;font-family:inherit;text-align:left;cursor:pointer}
+  .forecast-head b{font-size:13.5px;font-weight:800;color:var(--ink)}
+  .forecast-head .meta{margin-left:auto;font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .chev{display:grid;place-items:center;width:25px;height:25px;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--muted);font-size:19px;line-height:1}
+  .fc-body{display:grid;grid-template-columns:128px minmax(0,1fr);flex:1;min-height:0}
+  .fc-topics{border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+  .fc-topic{display:flex;align-items:center;gap:5px;border-radius:8px;padding:6px 8px;font-size:10.5px;font-weight:600;color:#475569;white-space:nowrap}
+  .fc-topic.on{background:var(--brand-soft);color:var(--brand-deep);font-weight:800}
+  .fc-topic .tick{width:12px;height:12px;flex:none;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:8px}
+  .fc-topic .pin{margin-left:auto;color:var(--amber);font-size:11px}
+  .fc-qs{padding:11px 12px;min-width:0}
+  .fc-qs .small{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .fc-q{display:flex;gap:7px;align-items:flex-start;border-radius:9px;padding:7px 8px;font-size:10.5px;line-height:1.35;color:#334155;margin-bottom:4px}
+  .fc-q.on{background:var(--brand-soft);color:var(--brand-deep);font-weight:700}
+  .fc-q .qn{flex:none;color:var(--muted);font-weight:600}
+  .fc-q.on .qn{color:var(--brand-deep)}
+
+  .mascot-stage{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:1px solid #A7F3D0;border-radius:16px;background:radial-gradient(120% 100% at 50% 0%,#D1FAE5 0%,#ECFDF5 48%,#fff 100%);opacity:0;transform:translateX(42px) scale(.98);transition:transform .3s cubic-bezier(.2,.8,.2,1) .12s,opacity .28s ease .12s;pointer-events:none}
+  .pscreen.view-mascot .forecast{transform:translateX(calc(100% + 14px));opacity:0;pointer-events:none}
+  .pscreen.view-mascot .mascot-stage{opacity:1;transform:none;pointer-events:auto}
+  .pscreen.view-mid .forecast{opacity:.34;transform:translateX(40%);transition:none}
+  .pscreen.view-mid .mascot-stage{opacity:.28;transform:translateX(46px) scale(.985);transition:none}
+  .frame .pscreen *{transition:none!important}
+  .stage-halo{position:absolute;width:270px;height:270px;top:50px;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.2),transparent 68%);pointer-events:none}
+  .stage-tag{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;margin-top:4px;padding:6px 12px;border:1px solid #A7F3D0;border-radius:999px;background:#fff;color:var(--brand-deep);font-size:11.5px;font-weight:700;box-shadow:0 10px 22px -16px rgba(5,150,105,.55)}
+  .stage-tag .dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--brand);animation:blink 1.1s ease-in-out infinite}
+  .stage-cap{position:relative;z-index:1;margin-top:6px;color:var(--muted);font-size:10.5px;text-align:center;max-width:260px}
+  .pill{position:absolute;top:12px;right:12px;z-index:3;display:none;border:1px solid var(--line);border-radius:999px;background:#fff;color:#475569;font-family:inherit;font-size:10.5px;font-weight:700;padding:5px 10px;cursor:pointer;box-shadow:0 6px 14px -10px rgba(15,23,42,.25)}
+  .pscreen.show-pill .pill{display:inline-flex;align-items:center;gap:4px}
+  .pscreen .mascot{position:relative;z-index:1;display:block;width:196px;aspect-ratio:266/252;background-repeat:no-repeat;background-size:505.263% 300%;background-position:calc(3.71% + var(--c) * 23.4926%) calc((var(--r) + 1) * 50%)}
+  .mascot.s1{background-image:url('../frontend/public/brand/mascot-sheet-1.png');background-position-y:calc(48.71% + var(--r) * 48.41%)}
+  .mascot.s2{background-image:url('../frontend/public/brand/mascot-sheet-2.png');background-position-y:calc(46.13% + var(--r) * 50.4%)}
+  .mascot-float{animation:floatY 5s ease-in-out infinite}
+
+  .pscreen.mobile{width:100%;max-width:390px;padding:14px 14px 16px}
+  .pscreen.mobile .ps-top h2{font-size:20px}
+  .pscreen.mobile .pgrid{grid-template-columns:1fr}
+  .pscreen.mobile .pright{min-height:460px}
+  .pscreen.mobile .mascot{width:178px}
+  .pscreen.mobile .fc-body{grid-template-columns:112px minmax(0,1fr)}
+
+  /* ---------- Demo ---------- */
+  .demo-section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 36px -28px rgba(15,23,42,.35)}
+  .demo-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .demo-top h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.01em}
+  .demo-top p{font-size:12px;color:var(--muted);margin:3px 0 0}
+  .demo-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .demo-state{font-size:11px;color:var(--muted);font-weight:600;margin-left:4px}
+  .demo-reset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-family:inherit;font-size:12px;font-weight:700;color:#475569;cursor:pointer}
+  .demo-hint{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:0;list-style:none}
+  .demo-hint li{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);padding:6px 10px;font-size:11px;color:#475569}
+  .demo-hint b{color:var(--ink)}
+  body.demo-only .cover,body.demo-only .mockbar,body.demo-only .storyboard,body.demo-only .specs,body.demo-only .demo-head-extra{display:none}
+  body.demo-only .wrap{padding-top:18px}
+  body.demo-only .demo-section{margin-top:0}
+  body.static .demo-section{display:none}
+
+  /* ---------- Storyboard ---------- */
+  .frames{display:grid;gap:18px}
+  .frame{border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px;box-shadow:0 16px 34px -28px rgba(15,23,42,.35)}
+  .frame-head{display:flex;align-items:flex-start;gap:10px;padding:2px 4px 12px}
+  .frame-letter{flex:none;width:28px;height:28px;border-radius:9px;background:var(--brand-soft);border:1px solid #A7F3D0;color:var(--brand-deep);font-size:11px;font-weight:800;display:grid;place-items:center}
+  .frame-head b{display:block;font-size:13px;font-weight:800;line-height:1.35;color:var(--ink)}
+  .frame-head span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;max-width:1060px}
+  .frame .pscreen{padding:14px 16px 16px;border-radius:14px}
+  .frame .ps-top h2{font-size:19px}
+  .frame .pright{min-height:452px}
+  .frame .mascot{width:168px}
+  .frame .recorder{min-height:84px}
+  .frame .mic-btn{width:54px;height:54px}
+  .frame .mic-btn svg{width:21px;height:21px}
+  .frame .question-box{font-size:14px;padding:9px 11px}
+  .frame .frame-head span{max-width:1150px}
+  .mobile-row{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+
+  /* ---------- Specs ---------- */
+  .spec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+  .spec-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px 17px}
+  .spec-card h3{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:13px;font-weight:800}
+  .spec-card p, .spec-card li{font-size:12px;color:var(--muted);line-height:1.6}
+  .spec-card p{margin:0}
+  .spec-card ul{margin:6px 0 0;padding-left:17px}
+  .spec-card li{margin:3px 0}
+  .ictx{width:17px;height:17px;color:var(--brand-deep);flex:none}
+  .trigger-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .trigger-table th{text-align:left;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);padding:10px 12px;font-weight:800}
+  .trigger-table td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top;color:#475569}
+  .trigger-table td:first-child{font-weight:700;color:var(--ink);width:31%}
+  .trigger-table code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--surface-3);border-radius:5px;padding:2px 5px;color:#334155}
+  .spec-row{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:#475569;margin-top:8px}
+  .spec-row b{flex:none;width:112px;color:var(--brand-deep);font-size:11px;padding-top:1px}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .swatches span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:11px;color:#475569;background:#fff}
+  .swatches i{width:11px;height:11px;border-radius:4px;display:block}
+  .footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:center;color:var(--muted);font-size:11.5px}
+  .footer b{color:var(--brand-deep)}
+
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  @keyframes pulseRing{0%{transform:scale(.85);opacity:.7}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (max-width:1100px){.spec-grid,.spec-grid.two,.mobile-grid{grid-template-columns:1fr}.frame .pright{min-height:420px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mockbar">
+    <div class="left"><span class="mock-tag">UI Proposal · v2</span><span class="mock-title">EnglaVox — Luyện nói: tất cả trạng thái Forecast ↔ mascot</span></div>
+    <div class="right">Đề xuất · chưa code · 31/12/2026</div>
+  </div>
+
+  <header class="cover">
+    <h1>Luyện nói — <em>Forecast thu vào,</em><br>mascot xuất hiện. Và mọi trường hợp còn lại.</h1>
+    <p>Mặc định: <b>không mascot</b>, cột phải là Luyện Forecast. Bấm micro → Forecast tự thu, mascot <b>listening</b> hiện thay. Người dùng vẫn có thể <b>mở lại Forecast bất cứ lúc nào</b> — kể cả đang ghi âm hoặc đang chấm. Chấm xong, toàn bộ màn Luyện tập được thay bằng <b>ResultPanel</b>.</p>
+    <div class="cover-pills">
+      <span><b>Mặc định</b> không mascot</span>
+      <span><b>Ghi âm</b> → Forecast tự thu → Listening</span>
+      <span><b>Mở Forecast khi đang ghi âm</b> → được, ghi âm tiếp tục</span>
+      <span><b>Chấm xong</b> → ResultPanel</span>
+      <span><b>Nói lại</b> → về mặc định</span>
+    </div>
+  </header>
+
+  <section class="demo-section">
+    <div class="demo-top">
+      <div>
+        <h2>Thử tương tác</h2>
+        <p>Bản HTML này chạy animation thật. Bấm <b>micro</b>, <b>thanh “Luyện Forecast”</b>, <b>pill “Luyện Forecast ›”</b>, <b>Ghi lại</b>, <b>Gửi bài</b> và <b>Nói lại</b> trong màn hình bên dưới. Hai nút “Lỗi micro / Lỗi chấm” dùng để xem các trạng thái lỗi.</p>
+      </div>
+      <div class="demo-tools">
+        <span class="demo-state" id="demoState">Mặc định: Forecast mở · không mascot</span>
+        <button class="demo-reset" id="simMicError" type="button">Lỗi micro</button>
+        <button class="demo-reset" id="simGradeError" type="button">Lỗi chấm</button>
+        <button class="demo-reset" id="resetDemo" type="button">Reset</button>
+      </div>
+    </div>
+    <ul class="demo-hint">
+      <li><b>1.</b> Bấm micro → Forecast tự thu, mascot <code>listening</code>; ghi âm bắt đầu</li>
+      <li><b>2.</b> Đang ghi âm, bấm pill <b>“Luyện Forecast ›”</b> → Forecast mở lại, ghi âm vẫn tiếp tục</li>
+      <li><b>3.</b> Bấm micro đỏ để dừng → <b>Nghe lại</b> (Ghi lại / Gửi bài); cột phải giữ nguyên lựa chọn</li>
+      <li><b>4.</b> Bấm <b>Gửi bài</b> → đang chấm; chấm xong → <b>ResultPanel</b>; bấm <b>Nói lại</b> → về mặc định</li>
+    </ul>
+    <div id="demoScreen"></div>
+  </section>
+
+  <section class="storyboard">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <div>
+        <h2>Storyboard các trạng thái</h2>
+        <p>Mỗi khung là một thời điểm trong cùng một màn hình. Dấu thời gian bên dưới dùng để duyệt motion; PNG là ảnh tĩnh, HTML/GIF cho thấy chuyển động.</p>
+      </div>
+    </div>
+    <div class="flow-strip">
+      <span class="hot">Mặc định · A</span><i>→</i><span>Ghi âm · C</span><i>→</i><span>Nghe lại · E</span><i>→</i><span>Gửi bài</span><i>→</i><span>Đang chấm · H</span><i>→</i><span>Kết quả · I</span><i>→</i><span>Nói lại</span><i>↺</i><span class="hot">Mặc định · A</span>
+      <span style="margin-left:auto;border-style:dashed">Ở mọi mốc giữa A→I: pill ↔ Forecast là công tắc 2 chiều</span>
+    </div>
+    <div class="frames" id="frames"></div>
+    <div class="sec-head" style="margin-top:26px">
+      <span class="sec-num">M</span>
+      <div>
+        <h2>Mobile &amp; kết quả</h2>
+        <p>Dưới <code>lg</code>, Forecast/mascot nằm dưới Recorder. Cùng một state machine, khác hướng chuyển động: fade + trượt dọc 10px thay vì trượt ngang.</p>
+      </div>
+    </div>
+    <div class="mobile-grid" id="mobileGrid"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="eyebrow" style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Responsive · bàn phím · reduced motion</div>
+      <div class="spec-row"><b>Desktop</b><span>Hai cột giữ nguyên độ rộng. Forecast và mascot stage là hai layer tuyệt đối trong cột phải nên khi đổi qua lại không làm nhảy layout cột trái/Recorder. Chiều cao cột phải cố định theo panel cao nhất.</span></div>
+      <div class="spec-row"><b>Mobile</b><span>Forecast ở dưới Recorder (stack). Khi thu gọn, panel mờ dần và chiều cao co lại; mascot stage hiện tại đúng vị trí đó, fade + trượt lên 10px. Pill “Luyện Forecast ›” vẫn ở góc trên phải của stage. Khi mở Forecast lại, stage thu lại và Forecast trượt xuống từ trên 10px.</span></div>
+      <div class="spec-row"><b>Bàn phím</b><span>Thanh Forecast và pill là <code>&lt;button&gt;</code>: Enter/Space để đổi. Thu gọn xong, focus chuyển sang <code>summary</code>/pill để không bị mất; mở lại, focus trở về <code>summary</code> của Forecast. Khi mascot stage hiện: <code>aria-expanded="false"</code>; khi Forecast hiện: <code>aria-expanded="true"</code>, <code>aria-controls</code> trỏ tới panel tương ứng. Hai layer ẩn dùng <code>inert</code>/<code>aria-hidden</code> để không tab vào nội dung vô hình.</span></div>
+      <div class="spec-row"><b>Reduced motion</b><span><code>prefers-reduced-motion: reduce</code> → đổi layer ngay lập tức, không trượt/fade, không pop; mascot đứng yên. Mọi trạng thái vẫn đọc được bằng copy trong Recorder.</span></div>
+      <div class="spec-row"><b>Không đổi</b><span>Recorder, API chấm điểm, dữ liệu Forecast, lịch sử, Attempts và ResultPanel giữ nguyên. Forecast toggle chỉ là chuyển layer hiển thị ở cột phải.</span></div>
+    </div>
+  </section>
+
+  <section class="specs">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <div>
+        <h2>Ma trận đầy đủ: trạng thái × hành động</h2>
+        <p>Đọc theo hàng. Cột phải luôn là <b>một trong hai layer</b>: Forecast hoặc mascot stage (trừ khi đã có kết quả). Người dùng được phép đổi layer ở mọi trạng thái Luyện tập; chỉ có việc <b>đổi câu/Part</b> bị khoá khi đang ghi âm, nghe lại hoặc đang chấm.</p>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="trigger-table matrix">
+        <thead>
+          <tr><th>Trạng thái hiện tại</th><th>Cột phải</th><th>Bấm micro / Ghi lại / Gửi bài</th><th>Bấm Forecast ↔ pill</th><th>Đổi câu / Part</th><th>Khi chấm xong</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>A · Idle</b><br>Forecast đang mở</td>
+            <td>Forecast · không mascot</td>
+            <td>Bấm micro → <em>ghi âm</em>; Forecast tự thu, mascot <code>listening</code>.</td>
+            <td>Bấm thanh Forecast → thu, mascot <code>sneaky</code> (B); pill → mở lại (A).</td>
+            <td>Được. Chọn câu → vẫn Forecast mở; đổi Part → về mặc định A.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>B · Idle</b><br>Forecast đang thu</td>
+            <td>Mascot <code>sneaky</code> + pill</td>
+            <td>Bấm micro → <em>ghi âm</em> (vẫn mascot, đổi sang <code>listening</code>).</td>
+            <td>Pill (hoặc mở Forecast rồi bấm thanh) → về A.</td>
+            <td>Mở Forecast rồi chọn được; đổi Part trực tiếp → về mặc định A.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>C · Ghi âm</b><br>Forecast thu</td>
+            <td>Mascot <code>listening</code> + pill</td>
+            <td>Bấm micro đỏ → <em>Nghe lại</em> (preview), vẫn thu Forecast, mascot <code>sneaky</code>.</td>
+            <td>Pill → Forecast mở (D); ghi âm vẫn tiếp tục, đồng hồ không dừng.</td>
+            <td>Khoá (câu hỏi, topic, Part mờ).</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>D · Ghi âm</b><br>Forecast mở <span style="color:var(--brand-deep);font-weight:700">(trường hợp bạn hỏi)</span></td>
+            <td>Forecast + banner <b>“Đang ghi âm — dừng ghi âm để đổi câu hỏi.”</b></td>
+            <td>Bấm micro đỏ → <em>Nghe lại</em> (E); Forecast vẫn mở.</td>
+            <td>Free. Bấm thanh Forecast → thu, về C; ghi âm tiếp tục.</td>
+            <td>Khoá; bấm vào câu/Part không có tác dụng, banner giải thích.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>E · Nghe lại</b> (preview)<br>Forecast mở</td>
+            <td>Forecast · không mascot</td>
+            <td>“Ghi lại” → về Idle, Forecast vẫn mở. “Gửi bài” → <em>Đang chấm</em>, Forecast vẫn mở (H).</td>
+            <td>Bấm thanh Forecast → mascot <code>sneaky</code> + pill (F); pill → mở lại.</td>
+            <td>Khoá; bấm “Ghi lại” để mở khoá.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>F · Nghe lại</b> (preview)<br>Forecast thu</td>
+            <td>Mascot <code>sneaky</code> + pill</td>
+            <td>“Ghi lại” → Idle, giữ mascot. “Gửi bài” → <em>Đang chấm</em>, mascot <code>analyzing</code> (G).</td>
+            <td>Pill → Forecast mở (E).</td>
+            <td>Khoá cho tới khi bấm “Ghi lại”.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>G · Đang chấm</b><br>Forecast thu</td>
+            <td>Mascot <code>analyzing</code> + pill</td>
+            <td>Không có nút micro; Recorder hiện tiến trình + thẻ chấm.</td>
+            <td>Pill → Forecast mở trong lúc chấm (H).</td>
+            <td>Khoá.</td>
+            <td>→ <em>ResultPanel</em> (I)</td>
+          </tr>
+          <tr>
+            <td><b>H · Đang chấm</b><br>Forecast mở</td>
+            <td>Forecast + banner <b>“Đang chấm câu trả lời này — chờ kết quả trước khi đổi câu hỏi.”</b></td>
+            <td>Không có nút micro; Recorder + thẻ tiến trình vẫn chạy.</td>
+            <td>Bấm thanh Forecast → thu, về G (mascot <code>analyzing</code>).</td>
+            <td>Khoá.</td>
+            <td>→ <em>ResultPanel</em> (I)</td>
+          </tr>
+          <tr>
+            <td><b>I · Kết quả</b><br>ResultPanel, cột phải là điểm</td>
+            <td>Panel điểm + mascot kết quả (victory/determined/grumpy) + nút “Nói lại”, “Forecast”</td>
+            <td>Không còn micro. Bấm “Nói lại” → về mặc định A (Forecast mở, không mascot).</td>
+            <td>Bấm nút Forecast trong panel điểm → mở QuestionBank bên phải (J); “← Kết quả” để quay lại.</td>
+            <td>Chọn câu trong QuestionBank → thoát kết quả, về Luyện tập mặc định (Forecast mở) cho câu đó; nếu câu đã có bài chấm → ResultPanel của câu đó.</td>
+            <td>Đã có kết quả</td>
+          </tr>
+          <tr>
+            <td><b>J · Kết quả</b><br>Forecast mở trong ResultPanel</td>
+            <td>QuestionBank + nút “← Kết quả”</td>
+            <td>Không có micro.</td>
+            <td>“← Kết quả” → quay lại panel điểm (I).</td>
+            <td>Chọn câu → về Luyện tập mặc định (Forecast mở) hoặc ResultPanel câu đó.</td>
+            <td>Đã có kết quả</td>
+          </tr>
+          <tr>
+            <td><b>K · Lỗi micro</b><br>(bắt đầu ghi thất bại)</td>
+            <td>Mascot <code>audio_error</code> + pill</td>
+            <td>Bấm micro lại → thử lại; nếu thành công vào Ghi âm/<code>listening</code>, nếu vẫn lỗi giữ <code>audio_error</code>.</td>
+            <td>Pill → Forecast mở; Recorder vẫn hiện lỗi.</td>
+            <td>Được (đang idle). Chọn câu khác sẽ xoá lỗi micro.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>L · Lỗi khi gửi / chấm</b><br>(mạng vs server)</td>
+            <td>Lỗi mạng/gửi bài: mascot <code>audio_error</code> + pill, tiêu đề “Kết nối chưa ổn”. Lỗi chấm phía server: mascot <code>determined</code> + pill (tiêu đề “Có lỗi khi chấm bài”). Forecast mở thì giữ nguyên.</td>
+            <td>Thẻ lỗi bên trái; lỗi chấm ghi “Chấm bài thất bại. Lượt chấm đã được hoàn.”, lỗi gửi ghi “Gửi bài thất bại. Vui lòng thử lại.” Bấm micro → ghi lại.</td>
+            <td>Free. Đổi layer không làm mất thẻ lỗi.</td>
+            <td>Được (đang idle).</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>Hết 65 giây</b><br>(mọi trạng thái ghi âm)</td>
+            <td>Giữ nguyên Forecast/mascot đang hiện</td>
+            <td>Recorder tự dừng về <b>Nghe lại</b>; <b>không tự gửi</b> (practice đang để handsFree = false).</td>
+            <td>Vẫn đổi layer được.</td>
+            <td>Khoá cho tới khi “Ghi lại”.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><b>“Ghi lại” từ Nghe lại</b></td>
+            <td>Giữ nguyên layer hiện tại</td>
+            <td>Recorder về Idle, đồng hồ về 00:00. Bấm micro lại mới tự thu Forecast.</td>
+            <td>Vẫn đổi layer được.</td>
+            <td>Mở khoá.</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="spec-grid" style="margin-top:18px">
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Một công tắc, hai layer</h3>
+        <ul>
+          <li>Cột phải luôn có đúng một layer: <b>Forecast</b> hoặc <b>mascot stage</b>.</li>
+          <li>Khi Forecast mở: thanh “Luyện Forecast · Part 1” là nút <b>thu gọn</b>.</li>
+          <li>Khi mascot hiện: pill <b>“Luyện Forecast ›”</b> ở góc trên phải để mở lại Forecast. Pill có ở <b>mọi trạng thái</b> Luyện tập (idle, ghi âm, nghe lại, đang chấm, lỗi).</li>
+          <li>Chỉ có kết quả (ResultPanel) là không còn công tắc này; Forecast chuyển thành nút trong panel điểm.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg> Forecast chỉ tự thu khi bắt đầu ghi</h3>
+        <ul>
+          <li><b>Bấm micro</b> (từ idle): Forecast tự thu, mascot <code>listening</code>; nếu lỗi quyền micro → mascot <code>audio_error</code>.</li>
+          <li>Người dùng chủ động mở Forecast trong lúc ghi âm: giữ nó mở khi dừng (Nghe lại), khi Gửi bài, khi Đang chấm — không tự thu lại.</li>
+          <li>“Ghi lại” giữ nguyên layer; lần bấm micro tiếp theo mới tự thu.</li>
+          <li>Đổi câu/Part khi idle và “Nói lại” từ kết quả → về mặc định: Forecast mở, không mascot.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5z"/></svg> Khoá đổi câu / Part</h3>
+        <ul>
+          <li><b>Được phép</b> khi Recorder idle (kể cả đang có lỗi) và trong kết quả.</li>
+          <li><b>Bị khoá</b> khi <code>recording</code>, <code>preview</code>, <code>uploading/analyzing</code>.</li>
+          <li>Forecast vẫn xem và cuộn được trong lúc khoá; chỉ hàng câu, topic và tab Part mờ đi, có banner giải thích.</li>
+          <li>Muốn đổi: dừng ghi để vào Nghe lại rồi bấm “Ghi lại”, hoặc chờ chấm xong.</li>
+          <li>Đây là guard mới; hiện tại hàng câu/Part đang đổi được kể cả khi đang ghi âm.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Motion: Forecast thu / hiện</h3>
+        <p><b>320ms</b> · <code>cubic-bezier(.4, 0, .2, 1)</code>.</p>
+        <ul>
+          <li>Thu: Forecast <code>translateX(0) → translateX(100% + 14px)</code>, opacity 1 → 0 (260ms).</li>
+          <li>Hiện lại: chạy ngược; Forecast nằm trên (z-index 2) nên trượt vào <b>đè lên</b> mascot stage đang mờ dần.</li>
+          <li>Cột phải <code>overflow: hidden</code>; layer không làm đổi chiều cao cột.</li>
+          <li>Mobile: translateY(10px) + opacity thay cho translateX.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5"/></svg> Motion: mascot stage</h3>
+        <p><b>300ms</b> · trễ <b>120ms</b> sau khi Forecast bắt đầu rời đi.</p>
+        <ul>
+          <li><code>translateX(42px) scale(.98) → none</code>; opacity 0 → 1 (280ms).</li>
+          <li>Đổi state (listening → sneaky → analyzing) chỉ đổi pose + copy, không nhảy vị trí; có thể pop nhẹ 180ms.</li>
+          <li>Mascot float 5s giữ nguyên như hiện tại; <code>prefers-reduced-motion</code> tắt cả float/pop/slide.</li>
+          <li>Mở Forecast khi mascot đang hiện: stage mờ/trượt ra, Forecast trượt vào; focus chuyển như mục Responsive.</li>
+        </ul>
+      </div>
+      <div class="spec-card">
+        <h3><svg class="ictx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Không thay đổi gì khác</h3>
+        <ul>
+          <li>Bỏ mascot mini 148px nằm trong prompt card; prompt card vẫn ở cột trái.</li>
+          <li>Recorder (idle/recording/preview/uploading), API chấm điểm, dữ liệu Forecast, lịch sử và Attempts giữ nguyên.</li>
+          <li>ResultPanel giữ nguyên thiết kế và hành vi; chỉ mô tả ở đây để thấy nó thế chỗ màn Luyện tập khi chấm xong.</li>
+          <li>Không backend/API change; toàn bộ là state UI phía client.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note"><b>Trả lời trực tiếp câu hỏi của bạn:</b> nếu <b>đang ghi âm</b> mà bấm mở lại Forecast → Forecast hiện ở cột phải, mascot ẩn, ghi âm vẫn tiếp tục (khung D). Dừng ghi → Nghe lại, Forecast vẫn mở (E). Bấm Gửi bài → Đang chấm, Forecast vẫn mở (H). Chấm xong → toàn bộ màn Luyện tập được thay bằng <b>ResultPanel</b> (I): không còn Forecast/mascot stage; panel điểm có “Nói lại” và nút “Forecast”. Bấm “Nói lại” → trở về mặc định (A).</div>
+    <div class="note"><b>Cần bạn xác nhận trước khi code:</b> (1) Chỉ tự thu Forecast ở lần bắt đầu ghi âm; nếu người dùng đã chủ động mở lại Forecast thì giữ nó mở qua Nghe lại / Gửi bài / Đang chấm — đúng ý bạn chứ? (2) Khi đang ghi âm / nghe lại / đang chấm: khoá chọn câu và đổi Part, nhưng vẫn xem được Forecast (banner giải thích) — ổn không? (3) Gửi/chấm lỗi: giữ nguyên lựa chọn cột phải, hiện thẻ lỗi, lượt chấm được hoàn — ổn không? (4) Kết quả (ResultPanel) giữ nguyên như hiện tại, chỉ thay đổi màn Luyện tập phía trước — ổn không?</div>
+  </section>
+
+  <div class="footer">
+    <div><b>EnglaVox</b> · UI proposal v2 · mở file HTML để xem animation thật</div>
+    <div>v2 · 12 khung desktop + 4 mobile + ma trận 14 trạng thái</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const POSES = {
+    sneaky:["s1",2,1], listening:["s2",0,0], analyzing:["s2",2,0], audio_error:["s2",2,1],
+    victory:["s1",4,1], determined:["s1",0,1], grumpy:["s1",0,0], coaching:["s2",1,0],
+    farewell:["s2",4,1], shy:["s2",3,1]
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const micSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>';
+  const alertSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></svg>';
+  const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>';
+  const playSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg>';
+  const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const listSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>';
+
+  function mascotHtml(state, size){
+    const p = POSES[state] || POSES.sneaky;
+    return '<span class="mascot '+p[0]+' mascot-float" style="--c:'+p[1]+';--r:'+p[2]+';width:'+(size||196)+'px" aria-hidden="true"></span>';
+  }
+  function waveHtml(live){
+    let bars = "";
+    for (let i=0; i<34; i++) {
+      const h = 5 + Math.round(12 * Math.abs(Math.sin(i * 0.7)));
+      bars += '<i style="height:'+h+'px"></i>';
+    }
+    return '<div class="wave'+(live?' live':'')+'" aria-hidden="true">'+bars+'</div>';
+  }
+  function audioMock(timer){
+    let bars = "";
+    for (let i=0; i<46; i++) {
+      const h = 5 + Math.round(12 * Math.abs(Math.sin(i * 0.67)));
+      bars += '<i style="height:'+h+'px"></i>';
+    }
+    return '<div class="audio-mock"><span class="play-dot" aria-hidden="true">'+playSvg+'</span><span class="audio-wave" aria-hidden="true">'+bars+'</span><span class="audio-time">'+esc(timer)+'</span></div>';
+  }
+  function micCircle(mic){
+    if (mic === "recording") {
+      return '<button type="button" class="mic-btn recording" aria-label="Dừng ghi âm">'+micSvg+'</button>';
+    }
+    if (mic === "uploading") {
+      return '<button type="button" class="mic-btn uploading" aria-label="Đang tải lên" disabled>'+micSvg+'</button>';
+    }
+    if (mic === "preview") {
+      return '<span class="mic-btn done" aria-hidden="true">'+checkSvg+'</span>';
+    }
+    return '<button type="button" class="mic-btn" aria-label="Bắt đầu ghi âm">'+micSvg+'</button>';
+  }
+  function recorderHtml(mic, timer, recError){
+    const circle = micCircle(mic);
+    let copy = "";
+    if (mic === "recording") {
+      copy = '<div class="rec-copy"><b>Đang ghi âm…</b><span><span class="rec-time">'+esc(timer || "00:00")+'</span> / 65s · bấm micro để dừng và nghe lại</span>'+waveHtml(true)+'</div>';
+    } else if (mic === "preview") {
+      copy = '<div class="rec-copy"><b>Nghe lại trước khi gửi</b>'+audioMock((timer || "00:07")+" / 65s")+'<span>'+(timer || "00:07")+' · tối thiểu 3s</span></div>';
+    } else if (mic === "uploading") {
+      copy = '<div class="rec-copy"><b>Đang tải lên và chuẩn bị chấm…</b><span>AI đang nghe lại câu trả lời của bạn</span><div class="progress"><i></i></div></div>';
+    } else {
+      copy = '<div class="rec-copy"><b>Nhấn micro để ghi âm</b><span>Tối đa 65s · tối thiểu 3s</span>'+waveHtml(false)+
+        (recError ? '<div class="rec-error">'+alertSvg+'<span>Không thể truy cập micro. Vui lòng cấp quyền micro và thử lại.</span></div>' : '')+'</div>';
+    }
+    const actions = mic === "preview"
+      ? '<div class="rec-actions"><button type="button" class="btn btn-soft" data-action="rerecord">Ghi lại</button><button type="button" class="btn btn-primary" data-action="submit">Gửi bài</button></div>'
+      : "";
+    return '<div class="rec-row">'+circle+copy+'</div>'+actions;
+  }
+  function waitingHtml(){
+    return '<div class="card waiting">'+
+      '<div class="wait-top"><span class="wait-orb" aria-hidden="true"><i></i><i></i><i></i></span><div><b>Đang chấm bài…</b><span>AI đang nghe lại và chấm 4 tiêu chí IELTS</span></div></div>'+
+      '<div class="wait-steps">'+
+        '<div class="wait-step done"><span class="num">✓</span>Nhận audio</div>'+
+        '<div class="wait-step now"><span class="num">2</span>Xử lý âm thanh</div>'+
+        '<div class="wait-step"><span class="num">3</span>Chấm bằng AI</div>'+
+      '</div>'+
+      '<div class="wait-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>'+
+    '</div>';
+  }
+  function errorCardHtml(kind){
+    const grade = kind === "grade";
+    return '<div class="card error-card"><div class="error-row">'+alertSvg+
+      '<div><b>'+(grade ? "Chấm bài thất bại" : "Gửi bài thất bại")+'</b><span>'+
+      (grade ? "Lượt chấm đã được hoàn. Bạn có thể ghi lại và gửi lại câu trả lời." : "Không thể gửi câu trả lời. Kiểm tra kết nối rồi thử lại.")+
+      '</span></div></div></div>';
+  }
+  function partTabsHtml(locked){
+    return '<div class="part-tabs'+(locked ? " locked" : "")+'">'+
+      '<span class="on">Part 1</span><span>Part 2</span><span>Part 3</span></div>';
+  }
+  function promptHtml(){
+    return '<div class="card prompt">'+
+      '<div class="chips"><span class="chip">Part 1</span><span class="topic">Work &amp; Studies</span></div>'+
+      '<div class="question-box">What do you enjoy most about study or work?</div>'+
+      '<button type="button" class="ghost-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg> Nghe câu hỏi</button>'+
+    '</div>';
+  }
+  const FC_TOPICS_HTML = '<div class="fc-topics">'+
+    '<span class="fc-topic on"><span class="tick">✓</span>Work &amp; Studies<span class="pin">★</span></span>'+
+    '<span class="fc-topic">Hometown<span class="pin">★</span></span>'+
+    '<span class="fc-topic">Friends<span class="pin">★</span></span>'+
+    '<span class="fc-topic">Home &amp; ...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Daily rou...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Music<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Reading<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Weather ...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Food &amp; c...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Sport &amp; ...<span class="pin">☆</span></span>'+
+    '<span class="fc-topic">Technolo...<span class="pin">☆</span></span>'+
+  '</div>';
+  const FC_QS_HTML = '<div class="small"><b>Work &amp; Studies</b><span>Câu 1/4</span></div>'+
+    '<div class="fc-q on"><span class="qn">1.</span><span>What do you enjoy most about study or work?</span></div>'+
+    '<div class="fc-q"><span class="qn">2.</span><span>What do you dislike most about study or work?</span></div>'+
+    '<div class="fc-q"><span class="qn">3.</span><span>Do you work or are you a student?</span></div>'+
+    '<div class="fc-q"><span class="qn">4.</span><span>What kind of job would you like to have in the future?</span></div>';
+  function forecastContent(locked, lockText){
+    return '<button type="button" class="forecast-head" aria-label="Thu gọn Luyện Forecast" aria-expanded="true">'+
+      '<b>Luyện Forecast · Part 1</b><span class="meta">64 câu · 16 chủ đề</span><span class="chev" aria-hidden="true">›</span>'+
+    '</button>'+
+    (locked ? '<div class="fc-lock">'+lockSvg+'<span>'+esc(lockText)+'</span></div>' : '')+
+    '<div class="fc-body'+(locked ? " locked" : "")+'">'+FC_TOPICS_HTML+'<div class="fc-qs">'+FC_QS_HTML+'</div></div>';
+  }
+  function infoFor(s){
+    if (s.error === "mic") return {state:"audio_error", tag:"Chưa nghe được bạn", cap:"Kiểm tra quyền micro hoặc kết nối rồi thử lại"};
+    if (s.error === "grade") return {state:"determined", tag:"Có lỗi khi chấm bài", cap:"Thử lại — lượt chấm đã được hoàn"};
+    if (s.error === "submit") return {state:"audio_error", tag:"Kết nối chưa ổn", cap:"Kiểm tra mạng rồi bấm micro để thử lại."};
+    if (s.mic === "recording") return {state:"listening", tag:"Listening · mic đang bật", cap:"Nhấn micro để dừng khi nói xong"};
+    if (s.mic === "uploading") return {state:"analyzing", tag:"Đang phân tích câu trả lời…", cap:"AI đang nghe lại và chấm điểm"};
+    if (s.mic === "preview") return {state:"sneaky", tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nghe lại rồi bấm Gửi bài"};
+    return {state:"sneaky", tag:"Sẵn sàng khi bạn sẵn sàng", cap:"Nhấn micro để bắt đầu"};
+  }
+  function stageHtml(info){
+    return '<button type="button" class="pill" aria-label="Mở Luyện Forecast">Luyện Forecast ›</button>'+
+      '<span class="stage-halo" aria-hidden="true"></span>'+
+      mascotHtml(info.state, 196)+
+      '<div class="stage-tag"><span class="dot"></span><span>'+esc(info.tag)+'</span></div>'+
+      '<div class="stage-cap">'+esc(info.cap)+'</div>';
+  }
+  function lockTextFor(mic){
+    if (mic === "recording") return "Đang ghi âm — dừng ghi âm để đổi câu hỏi.";
+    if (mic === "preview") return "Câu trả lời đang chờ gửi — bấm Ghi lại nếu muốn đổi câu hỏi.";
+    if (mic === "uploading") return "Đang chấm câu trả lời này — chờ kết quả trước khi đổi câu hỏi.";
+    return "";
+  }
+  function screenHtml(o){
+    const view = o.view || "forecast";
+    const mic = o.mic || "idle";
+    const error = o.error || null;
+    const locked = mic !== "idle";
+    const classes = ["pscreen","view-"+view, view === "mascot" ? "show-pill" : "", o.mobile ? "mobile" : ""].filter(Boolean).join(" ");
+    const timer = o.timer || (mic === "recording" || mic === "preview" ? "00:07" : "00:00");
+    const extra = (error === "grade" || error === "submit" ? errorCardHtml(error) : "") + (mic === "uploading" ? waitingHtml() : "");
+    return '<div class="'+classes+'">'+
+      '<div class="ps-top"><h2>Luyện nói</h2>'+partTabsHtml(locked)+'</div>'+
+      '<div class="pgrid">'+
+        '<div class="pleft">'+promptHtml()+
+          '<div class="card recorder">'+recorderHtml(mic, timer, error === "mic")+'</div>'+
+          '<div class="left-extra">'+extra+'</div>'+
+        '</div>'+
+        '<div class="pright">'+
+          '<div class="forecast">'+forecastContent(locked, lockTextFor(mic))+'</div>'+
+          '<div class="mascot-stage">'+stageHtml(infoFor({mic, error}))+'</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }
+  function resultLeftHtml(){
+    return '<div class="card">'+
+      '<div class="ritem-head"><span class="chip">Part 1</span><span class="topic">What do you enjoy most about study or work?</span><span class="r-live">Lần gần nhất</span></div>'+
+      audioMock("0:00 / 0:07")+
+      '<div class="r-transcript-label">Bản ghi lời nói</div>'+
+      '<div class="r-transcript">I <span class="p">enjoy</span> <span class="g">to study</span> with my <span class="v">mates</span> because I can learn many <span class="g">thing</span> from them. I also like <span class="v">discuss</span> with friends after class.</div>'+
+    '</div>'+
+    '<div class="card r-sample"><b>Câu trả lời mẫu</b><p>I really enjoy studying with my classmates. We discuss new ideas after class, and that makes even difficult subjects easier to understand.</p></div>';
+  }
+  function resultGradeCard(){
+    return '<div class="card rgrade">'+
+      '<div class="rgrade-top"><div><div class="rsmall">Overall score</div><div class="rscore">6.5<small>±0.5</small></div></div>'+
+        '<button type="button" class="r-fc-btn" data-action="result-forecast">'+listSvg+' Forecast</button></div>'+
+      '<div class="rcrit"><span>Fluency<b>6.5</b></span><span>Lexical<b>6.5</b></span><span>Grammar<b>6.0</b></span><span>Pronunciation<b>7.0</b></span></div>'+
+      '<div class="rresult-box">'+mascotHtml("determined", 78)+
+        '<div class="rresult-copy"><b>Bạn đã hoàn thành câu trả lời này</b><p>Nghe lại, xem gợi ý sửa rồi thử nói tốt hơn.</p>'+
+        '<button type="button" class="btn btn-primary" data-action="again">Nói lại</button></div></div>'+
+      '<div class="result-note">Mô phỏng rút gọn <b>ResultPanel</b> hiện có (tab Nhận xét/Sửa, transcript tương tác, điểm 4 tiêu chí, mascot kết quả). Không có Forecast/mascot stage của màn Luyện tập; Forecast là nút trong panel điểm.</div>'+
+    '</div>';
+  }
+  function resultForecastCard(){
+    return '<div class="card rfc-card">'+
+      '<div class="rfc-top"><button type="button" class="btn btn-soft" data-action="result-back">← Kết quả</button><span class="rfc-title">Luyện Forecast · Part 1</span></div>'+
+      '<div class="rfc-topics"><span class="on">✓ Work &amp; Studies ★</span><span>Hometown ★</span><span>Friends ★</span><span>Home &amp; garden</span><span>Daily routine</span><span>Music</span></div>'+
+      '<div class="fc-qs" style="padding:0">'+FC_QS_HTML+'</div>'+
+      '<div class="result-note">Đây là <b>QuestionBank</b> hiện có được ResultPanel hiển thị ở cột phải khi bấm Forecast. “← Kết quả” quay lại panel điểm. Chọn câu khác → thoát kết quả về Luyện tập mặc định (Forecast mở) cho câu đó; nếu câu đã có bài chấm → ResultPanel của câu đó hiện ngay.</div>'+
+    '</div>';
+  }
+  function resultHtml(o){
+    const classes = ["pscreen","resultview", o.mobile ? "mobile" : ""].filter(Boolean).join(" ");
+    return '<div class="'+classes+'">'+
+      '<div class="ps-top"><h2>Luyện nói</h2>'+partTabsHtml(false)+'</div>'+
+      '<div class="pgrid">'+
+        '<div class="pleft rleft">'+resultLeftHtml()+'</div>'+
+        '<div class="rcol">'+(o.resultForecast ? resultForecastCard() : resultGradeCard())+'</div>'+
+      '</div>'+
+    '</div>';
+  }
+
+  const params = new URLSearchParams(location.search);
+  if (params.has("static")) document.body.classList.add("static");
+  if (params.has("demo")) document.body.classList.add("demo-only");
+
+  /* ---------- Live demo ---------- */
+  const demoScreen = document.getElementById("demoScreen");
+  const demoStateEl = document.getElementById("demoState");
+  let demoState = null;
+  let demoTimer = null;
+  let gradeTimer = null;
+
+  function defaultState(){
+    return {mode:"practice", mic:"idle", view:"forecast", error:null, timer:"00:00", elapsed:0, resultForecast:false};
+  }
+  function clearTimers(){
+    if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+    if (gradeTimer) { clearTimeout(gradeTimer); gradeTimer = null; }
+  }
+  function startRecTimer(){
+    if (demoTimer) clearInterval(demoTimer);
+    demoTimer = setInterval(() => {
+      if (demoState.mode !== "practice" || demoState.mic !== "recording") return;
+      demoState.elapsed += 1;
+      const mm = String(Math.floor(demoState.elapsed/60)).padStart(2,"0");
+      const ss = String(demoState.elapsed%60).padStart(2,"0");
+      demoState.timer = mm+":"+ss;
+      const el = demoScreen.querySelector(".rec-time");
+      if (el) el.textContent = demoState.timer;
+      if (demoState.elapsed >= 65) {
+        if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+        demoState.mic = "preview";
+        demoApply();
+      }
+    }, 1000);
+  }
+  function startGradeTimer(){
+    if (gradeTimer) clearTimeout(gradeTimer);
+    gradeTimer = setTimeout(() => {
+      if (demoState.mode !== "practice" || demoState.mic !== "uploading") return;
+      demoState.mode = "result";
+      demoState.resultForecast = false;
+      demoApply();
+    }, 2400);
+  }
+  function demoLabel(s){
+    if (s.mode === "result") return "Kết quả chấm · ResultPanel" + (s.resultForecast ? " · Forecast đang mở" : " · panel điểm");
+    if (s.error === "mic") return "Lỗi micro · Forecast tự thu · mascot audio_error";
+    const names = {idle:"Chưa ghi âm", recording:"Đang ghi âm", preview:"Nghe lại", uploading:"Đang chấm"};
+    const right = s.view === "forecast" ? "Forecast mở · không mascot" : "Forecast thu · mascot " + infoFor(s).state;
+    const err = s.error === "grade" ? " · lỗi chấm" : s.error === "submit" ? " · lỗi gửi/mạng" : "";
+    if (s.mic === "idle" && s.view === "forecast" && !s.error) return "Mặc định: Forecast mở · không mascot";
+    return names[s.mic] + " · " + right + err;
+  }
+  function demoApply(){
+    if (demoState.mode === "result") {
+      demoStateEl.textContent = demoLabel(demoState);
+      demoScreen.innerHTML = resultHtml({resultForecast: demoState.resultForecast});
+      return;
+    }
+    const root = demoScreen.querySelector(".pscreen");
+    if (!root || root.classList.contains("resultview")) {
+      demoScreen.innerHTML = screenHtml({view: demoState.view, mic: demoState.mic, error: demoState.error, timer: demoState.timer});
+    } else {
+      root.classList.toggle("view-forecast", demoState.view === "forecast");
+      root.classList.toggle("view-mascot", demoState.view === "mascot");
+      root.classList.toggle("show-pill", demoState.view === "mascot");
+      const locked = demoState.mic !== "idle";
+      const tabs = root.querySelector(".part-tabs");
+      if (tabs) tabs.classList.toggle("locked", locked);
+      const forecast = root.querySelector(".forecast");
+      if (forecast) forecast.innerHTML = forecastContent(locked, lockTextFor(demoState.mic));
+      const stage = root.querySelector(".mascot-stage");
+      if (stage) stage.innerHTML = stageHtml(infoFor(demoState));
+      const recorder = root.querySelector(".recorder");
+      if (recorder) recorder.innerHTML = recorderHtml(demoState.mic, demoState.timer, demoState.error === "mic");
+      const extra = root.querySelector(".left-extra");
+      if (extra) extra.innerHTML = (demoState.error === "grade" || demoState.error === "submit" ? errorCardHtml(demoState.error) : "") + (demoState.mic === "uploading" ? waitingHtml() : "");
+    }
+    demoStateEl.textContent = demoLabel(demoState);
+  }
+  function resetDemo(){
+    clearTimers();
+    demoState = defaultState();
+    demoApply();
+  }
+
+  demoScreen.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || btn.disabled) return;
+    const action = btn.dataset.action;
+    if (action === "rerecord") {
+      clearTimers();
+      demoState = Object.assign({}, demoState, {mic:"idle", error:null, timer:"00:00", elapsed:0});
+      demoApply();
+      return;
+    }
+    if (action === "submit") {
+      if (demoState.mode !== "practice" || demoState.mic !== "preview") return;
+      if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+      demoState = Object.assign({}, demoState, {mic:"uploading", error:null});
+      demoApply();
+      startGradeTimer();
+      return;
+    }
+    if (action === "again") { resetDemo(); return; }
+    if (action === "result-forecast") {
+      if (demoState.mode !== "result") return;
+      demoState.resultForecast = true;
+      demoApply();
+      return;
+    }
+    if (action === "result-back") {
+      if (demoState.mode !== "result") return;
+      demoState.resultForecast = false;
+      demoApply();
+      return;
+    }
+    if (btn.classList.contains("mic-btn")) {
+      if (demoState.mode !== "practice" || demoState.mic === "uploading") return;
+      if (demoState.mic === "idle") {
+        clearTimers();
+        demoState.error = null;
+        demoState.mic = "recording";
+        demoState.view = "mascot";
+        demoState.elapsed = 0;
+        demoState.timer = "00:00";
+        demoApply();
+        startRecTimer();
+      } else if (demoState.mic === "recording") {
+        if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+        demoState.mic = "preview";
+        demoApply();
+      }
+      return;
+    }
+    if (btn.classList.contains("pill") || btn.closest(".forecast-head")) {
+      if (demoState.mode !== "practice") return;
+      demoState.view = demoState.view === "forecast" ? "mascot" : "forecast";
+      demoApply();
+    }
+  });
+  document.getElementById("resetDemo").addEventListener("click", resetDemo);
+  document.getElementById("simMicError").addEventListener("click", () => {
+    resetDemo();
+    demoState.view = "mascot";
+    demoState.error = "mic";
+    demoApply();
+  });
+  document.getElementById("simGradeError").addEventListener("click", () => {
+    resetDemo();
+    demoState.view = "mascot";
+    demoState.error = "grade";
+    demoApply();
+  });
+
+  /* ---------- Storyboard frames ---------- */
+  const frames = [
+    {
+      letter:"A",
+      title:"Mặc định — không mascot",
+      desc:"Vào trang / sau “Nói lại” / sau khi chọn câu hoặc đổi Part khi idle: cột phải là Luyện Forecast; prompt card chiếm trọn cột trái; KHÔNG mascot.",
+      opts:{view:"forecast", mic:"idle"}
+    },
+    {
+      letter:"B",
+      title:"Idle — bấm thanh Forecast: Forecast thu, mascot Sneaky",
+      desc:"Forecast trượt sang phải & mờ dần (320ms); mascot sneaky hiện ở cùng cột; pill “Luyện Forecast ›” ở góc trên phải để mở lại. Bấm pill → về A. Ghi âm chưa bắt đầu.",
+      opts:{view:"mascot", mic:"idle"}
+    },
+    {
+      letter:"C",
+      title:"Ghi âm — bấm micro: Forecast TỰ thu, mascot Listening",
+      desc:"Recorder chuyển sang đang ghi (nút đỏ, waveform động, đồng hồ). Forecast tự thu, mascot listening hiện thay; pill vẫn có để mở lại Forecast. Nếu Forecast đang thu sẵn thì giữ nguyên layer.",
+      opts:{view:"mascot", mic:"recording", timer:"00:07"}
+    },
+    {
+      letter:"D",
+      title:"Đang ghi âm + mở lại Forecast — ghi âm vẫn tiếp tục (đúng trường hợp bạn hỏi)",
+      desc:"Bấm pill “Luyện Forecast ›” khi đang ghi âm: Forecast trượt vào, mascot ẩn, đồng hồ và waveform vẫn chạy. Hàng câu/topic và tab Part bị khoá (mờ) kèm banner “Đang ghi âm — dừng ghi âm để đổi câu hỏi.” Bấm thanh Forecast lần nữa → về C.",
+      opts:{view:"forecast", mic:"recording", timer:"00:07"}
+    },
+    {
+      letter:"E",
+      title:"Nghe lại (preview) — Forecast vẫn mở",
+      desc:"Bấm micro đỏ hoặc hết 65s: Recorder chuyển sang Nghe lại với audio + “Ghi lại” / “Gửi bài”; không tự gửi. Cột phải giữ nguyên lựa chọn trước đó — ở đây Forecast đang mở, không mascot.",
+      opts:{view:"forecast", mic:"preview", timer:"00:07"}
+    },
+    {
+      letter:"F",
+      title:"Nghe lại + Forecast thu — mascot Sneaky",
+      desc:"Nếu Forecast đang thu (hoặc bấm thu ngay lúc preview): mascot sneaky hiện, pill vẫn mở lại được. “Ghi lại” → Idle, giữ layer; “Gửi bài” → Đang chấm, mascot analyzing (G).",
+      opts:{view:"mascot", mic:"preview", timer:"00:07"}
+    },
+    {
+      letter:"G",
+      title:"Đang chấm + Forecast thu — mascot Analyzing",
+      desc:"Gửi bài khi Forecast đang thu: Recorder chuyển Đang chấm, thẻ tiến trình hiện bên trái; mascot analyzing bên phải; pill vẫn mở được Forecast. Không còn nút micro.",
+      opts:{view:"mascot", mic:"uploading", timer:"00:07"}
+    },
+    {
+      letter:"H",
+      title:"Đang chấm + Forecast mở — Forecast vẫn mở",
+      desc:"Đúng luồng D → E → H: người dùng mở Forecast khi đang ghi và giữ nó mở qua lúc gửi. Recorder + thẻ tiến trình vẫn chạy; cột phải vẫn là Forecast, không mascot; đổi câu/Part bị khoá kèm banner. Bấm thanh Forecast → G. Chấm xong → I bất kể layer đang là gì.",
+      opts:{view:"forecast", mic:"uploading", timer:"00:07"}
+    },
+    {
+      letter:"I",
+      title:"Chấm xong — ResultPanel thế chỗ toàn bộ màn Luyện tập",
+      desc:"Kết quả hiện: prompt, Recorder, Forecast/mascot stage đều biến mất. Panel điểm có mascot kết quả, nút “Nói lại” và “Forecast”. Bấm “Nói lại” → về mặc định A (Forecast mở, không mascot).",
+      result:false
+    },
+    {
+      letter:"J",
+      title:"Trong kết quả — bấm Forecast",
+      desc:"ResultPanel chuyển cột phải sang QuestionBank hiện có, nút “← Kết quả” quay lại panel điểm. Chọn câu khác → về Luyện tập mặc định (Forecast mở) cho câu đó; nếu câu đã có bài chấm → ResultPanel câu đó hiện ngay.",
+      result:true
+    },
+    {
+      letter:"K",
+      title:"Lỗi micro — mascot Audio error",
+      desc:"Quyền micro bị từ chối hoặc lỗi audio khi bắt đầu ghi: Forecast tự thu, Recorder báo lỗi, mascot audio_error + pill. Bấm micro lại để thử; Forecast vẫn mở được, Recorder giữ thông báo lỗi tới lần thử tiếp theo.",
+      opts:{view:"mascot", mic:"idle", error:"mic"}
+    },
+    {
+      letter:"L",
+      title:"Lỗi chấm phía server — giữ nguyên lựa chọn cột phải",
+      desc:"Lỗi chấm (LLM/worker): thẻ lỗi bên trái, lượt chấm được hoàn; mascot đang hiện → determined (“Có lỗi khi chấm bài”), Forecast đang mở → vẫn mở. Lỗi mạng khi gửi bài dùng pose audio_error (tiêu đề “Kết nối chưa ổn”) nhưng cũng không tự đổi layer. Bấm micro để ghi lại.",
+      opts:{view:"mascot", mic:"idle", error:"grade"}
+    }
+  ];
+  const framesEl = document.getElementById("frames");
+  framesEl.innerHTML = frames.map(f => (
+    '<div class="frame">'+
+      '<div class="frame-head"><span class="frame-letter">'+f.letter+'</span><div><b>'+f.title+'</b><span>'+f.desc+'</span></div></div>'+
+      (f.result !== undefined ? resultHtml({resultForecast:f.result}) : screenHtml(f.opts))+
+    '</div>'
+  )).join("");
+
+  const mobileCases = [
+    {
+      letter:"Md1",
+      title:"Mobile · mặc định",
+      desc:"Recorder ở trên, Forecast ở dưới; không mascot. Đây là trạng thái sau “Nói lại” và sau khi đổi câu/Part khi idle.",
+      opts:{view:"forecast", mic:"idle", mobile:true}
+    },
+    {
+      letter:"Md2",
+      title:"Mobile · đang ghi âm + mở Forecast",
+      desc:"Forecast nằm dưới Recorder, có banner khoá chọn câu; ghi âm vẫn chạy. Mở/đóng Forecast trên mobile dùng fade + trượt dọc 10px.",
+      opts:{view:"forecast", mic:"recording", timer:"00:07", mobile:true}
+    },
+    {
+      letter:"Md3",
+      title:"Mobile · nghe lại + Forecast thu",
+      desc:"Mascot stage + pill hiện ngay dưới Recorder, thay vị trí Forecast. “Ghi lại” / “Gửi bài” vẫn trong Recorder phía trên.",
+      opts:{view:"mascot", mic:"preview", timer:"00:07", mobile:true}
+    },
+    {
+      letter:"Md4",
+      title:"Mobile · chấm xong",
+      desc:"ResultPanel xếp dọc: transcript → panel điểm. Không còn công tắc Forecast/mascot của màn Luyện tập.",
+      result:false,
+      mobile:true
+    }
+  ];
+  const mobileGrid = document.getElementById("mobileGrid");
+  mobileGrid.innerHTML = mobileCases.map(f => (
+    '<div class="frame">'+
+      '<div class="frame-head"><span class="frame-letter">'+f.letter+'</span><div><b>'+f.title+'</b><span>'+f.desc+'</span></div></div>'+
+      (f.result !== undefined ? resultHtml({resultForecast:f.result, mobile:true}) : screenHtml(f.opts))+
+    '</div>'
+  )).join("");
+
+  resetDemo();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Card, PageTitle } from "@/components/ui";
+import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
+import {
+  AlertTriangleIcon,
+  HeadphonesIcon,
+  MicIcon,
+  PhoneOffIcon,
+  SendIcon,
+  Volume2Icon,
+  VolumeXIcon,
+} from "@/components/Icons";
+import {
+  ROLEPLAY_SCENARIOS,
+  offlineRoleplayReply,
+  type RoleplayMessage,
+  type RoleplayScenario,
+} from "@/lib/roleplay";
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  0: { transcript: string };
+}
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+interface SpeechRecognitionLike {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+type Phase = "pick" | "active" | "ended";
+
+export default function RoleplayPage() {
+  const [phase, setPhase] = useState<Phase>("pick");
+  const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
+  const [messages, setMessages] = useState<RoleplayMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  const messagesRef = useRef<RoleplayMessage[]>([]);
+  const scenarioRef = useRef<RoleplayScenario | null>(null);
+  const sendingRef = useRef(false);
+  const mutedRef = useRef(false);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    setSpeechSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+  }, []);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  useEffect(() => {
+    scenarioRef.current = scenario;
+  }, [scenario]);
+
+  useEffect(() => {
+    if (phase !== "active") return;
+    const t = window.setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "active") return;
+    transcriptEndRef.current?.scrollIntoView({ block: "nearest" });
+  }, [messages, phase]);
+
+  useEffect(
+    () => () => {
+      try {
+        recognitionRef.current?.abort();
+      } catch {
+        /* ignore */
+      }
+      if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+    },
+    []
+  );
+
+  const stopSpeaking = useCallback(() => {
+    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+    setSpeaking(false);
+  }, []);
+
+  const speakReply = useCallback((text: string) => {
+    if (mutedRef.current || typeof window === "undefined" || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = 0.95;
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
+  const stopListening = useCallback(() => {
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      /* ignore */
+    }
+    setListening(false);
+  }, []);
+
+  const sendMessage = useCallback(
+    async (raw: string) => {
+      const text = raw.trim();
+      if (!text || !scenarioRef.current || sendingRef.current) return;
+      stopSpeaking();
+      setVoiceMsg(null);
+      sendingRef.current = true;
+      setSending(true);
+      const nextHistory: RoleplayMessage[] = [
+        ...messagesRef.current,
+        { role: "user", content: text },
+      ];
+      messagesRef.current = nextHistory;
+      setMessages(nextHistory);
+      setDraft("");
+      try {
+        // Frontend-first phase: replace this block with the roleplay API call
+        // once the backend endpoint is available. The message shape is already
+        // compatible with role/content chat history.
+        await new Promise((resolve) => window.setTimeout(resolve, 550));
+        const reply = offlineRoleplayReply(scenarioRef.current.id, nextHistory);
+        const withReply: RoleplayMessage[] = [
+          ...nextHistory,
+          { role: "assistant", content: reply },
+        ];
+        messagesRef.current = withReply;
+        setMessages(withReply);
+        speakReply(reply);
+      } catch {
+        setVoiceMsg("Không gửi được câu trả lời. Vui lòng thử lại.");
+      } finally {
+        sendingRef.current = false;
+        setSending(false);
+      }
+    },
+    [speakReply, stopSpeaking]
+  );
+
+  const startListening = useCallback(() => {
+    if (!speechSupported) {
+      setVoiceMsg("Trình duyệt này không hỗ trợ nhận diện giọng nói — bạn có thể nhập câu trả lời.");
+      return;
+    }
+    if (listening) {
+      stopListening();
+      return;
+    }
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Ctor) return;
+    try {
+      const rec = new Ctor();
+      rec.lang = "en-US";
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.onresult = (event) => {
+        let text = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          const result = event.results[i];
+          if (result.isFinal && result[0]?.transcript) text += result[0].transcript;
+        }
+        if (text.trim()) {
+          setListening(false);
+          void sendMessage(text);
+        }
+      };
+      rec.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setVoiceMsg("Không thể truy cập micro. Hãy cấp quyền micro và thử lại.");
+        } else if (event.error === "no-speech") {
+          setVoiceMsg("Chưa nghe thấy bạn nói. Hãy thử lại.");
+        } else if (event.error === "network") {
+          setVoiceMsg("Lỗi mạng khi nhận diện giọng nói. Bạn có thể nhập câu trả lời.");
+        } else {
+          setVoiceMsg("Không nhận diện được giọng nói. Bạn có thể nhập câu trả lời.");
+        }
+        setListening(false);
+      };
+      rec.onend = () => setListening(false);
+      recognitionRef.current = rec;
+      rec.start();
+      setListening(true);
+      setVoiceMsg(null);
+    } catch {
+      setVoiceMsg("Không thể bật micro. Bạn có thể nhập câu trả lời.");
+      setListening(false);
+    }
+  }, [speechSupported, listening, sendMessage, stopListening]);
+
+  const startSession = useCallback(
+    (next: RoleplayScenario) => {
+      stopSpeaking();
+      stopListening();
+      const opening: RoleplayMessage = { role: "assistant", content: next.opening };
+      setScenario(next);
+      scenarioRef.current = next;
+      setMessages([opening]);
+      messagesRef.current = [opening];
+      setDraft("");
+      setVoiceMsg(null);
+      setElapsed(0);
+      setPhase("active");
+      speakReply(next.opening);
+    },
+    [speakReply, stopListening, stopSpeaking]
+  );
+
+  const endSession = useCallback(() => {
+    stopListening();
+    stopSpeaking();
+    setPhase("ended");
+  }, [stopListening, stopSpeaking]);
+
+  const resetToPicker = useCallback(() => {
+    stopListening();
+    stopSpeaking();
+    setScenario(null);
+    setMessages([]);
+    messagesRef.current = [];
+    setVoiceMsg(null);
+    setPhase("pick");
+  }, [stopListening, stopSpeaking]);
+
+  const toggleMute = () => {
+    const next = !mutedRef.current;
+    mutedRef.current = next;
+    setMuted(next);
+    if (next) stopSpeaking();
+  };
+
+  const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+  const userTurns = messages.filter((m) => m.role === "user").length;
+  const status = sending ? "AI đang trả lời…" : listening ? "Đang nghe bạn nói…" : speaking ? "AI đang nói…" : "AI đang chờ bạn…";
+
+  const demoNote = (
+    <div className="mb-4 rounded-xl border border-[#A7F3D0] bg-brand-soft px-4 py-2.5 text-[12px] leading-relaxed text-brand-deep">
+      <b>Bản frontend trước:</b> hội thoại dùng phản hồi mô phỏng phía trình duyệt. Khi backend AI được nối, chỉ cần
+      thay hàm trả lời — voice, text và state hội thoại đã sẵn sàng.
+    </div>
+  );
+
+  if (phase === "pick") {
+    return (
+      <div className="max-w-6xl">
+        <div className="mb-4">
+          <PageTitle
+            title="Live AI Roleplay"
+            sub="Gọi thoại nhập vai bằng tiếng Anh — chọn tình huống, nói hoặc nhập câu trả lời."
+          />
+        </div>
+        {demoNote}
+        <div className="relative mb-5 overflow-hidden rounded-card border border-[#A7F3D0] bg-gradient-to-r from-brand-soft via-surface to-surface p-5">
+          <div className="relative z-10 max-w-full sm:max-w-[70%]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-surface px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
+              <HeadphonesIcon size={13} /> Live AI call · frontend
+            </span>
+            <h2 className="mt-2 text-xl font-extrabold text-ink">Luyện hội thoại thật, không sợ sai.</h2>
+            <p className="mt-1 text-sm text-muted">
+              Chọn một tình huống quen thuộc rồi trả lời bằng tiếng Anh — AI sẽ hỏi tiếp như người bản xứ.
+            </p>
+          </div>
+          <EnglaVoxMascot
+            state="roleplay_call"
+            size={120}
+            motion="float"
+            className="pointer-events-none absolute bottom-1 right-4 hidden sm:block"
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {ROLEPLAY_SCENARIOS.map((s) => (
+            <Card key={s.id} className="flex flex-col p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
+                  CEFR {s.level}
+                </span>
+                <span className="text-[10.5px] font-semibold text-muted">Roleplay</span>
+              </div>
+              <h3 className="mt-2 text-[15px] font-extrabold text-ink">{s.title}</h3>
+              <p className="mt-1 min-h-[38px] text-[12px] leading-relaxed text-muted">{s.subtitle}</p>
+              <button
+                type="button"
+                onClick={() => startSession(s)}
+                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-semibold text-white"
+              >
+                <HeadphonesIcon size={15} /> Bắt đầu gọi
+              </button>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "ended" && scenario) {
+    return (
+      <div className="max-w-4xl">
+        {demoNote}
+        <Card className="relative overflow-hidden p-6">
+          <div className="flex flex-col items-center py-6 text-center">
+            <EnglaVoxMascot state="farewell" size={150} motion="float" decorative={false} />
+            <h1 className="mt-2 text-xl font-extrabold text-ink">Phiên luyện kết thúc</h1>
+            <p className="mt-1 text-sm text-muted">
+              Bạn đã trao đổi {userTurns} lượt trong {mmss} với {scenario.title}.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => startSession(scenario)}
+                className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white"
+              >
+                Luyện lại tình huống này
+              </button>
+              <button
+                type="button"
+                onClick={resetToPicker}
+                className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink"
+              >
+                Chọn tình huống khác
+              </button>
+            </div>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!scenario) return null;
+
+  return (
+    <div className="max-w-6xl">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">Live AI call</div>
+          <h1 className="mt-1 text-2xl font-extrabold text-ink">{scenario.title}</h1>
+          <p className="mt-1 text-sm text-muted">{scenario.subtitle}</p>
+        </div>
+        <button
+          type="button"
+          onClick={resetToPicker}
+          className="rounded-xl border border-line bg-surface px-3.5 py-2 text-[12.5px] font-bold text-ink hover:bg-surface-3"
+        >
+          Đổi tình huống
+        </button>
+      </div>
+      {demoNote}
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:items-start">
+        <div className="space-y-4">
+          <div className="relative min-h-[280px] overflow-hidden rounded-card border border-[#A7F3D0] bg-[linear-gradient(135deg,#053B2C_0%,#065F46_42%,#059669_78%,#10B981_110%)] p-5 text-white">
+            <div
+              className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(110,231,183,.36),transparent_65%)]"
+              aria-hidden
+            />
+            <div className="relative z-10 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.1em] text-white/80">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#F87171]" aria-hidden />
+              Đang diễn ra
+              <span className="ml-auto rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-bold normal-case tracking-normal tabular">
+                {mmss}
+              </span>
+            </div>
+            <div className="relative z-10 mt-2 max-w-[70%]">
+              <div className="text-[20px] font-extrabold">{scenario.title}</div>
+              <div className="mt-0.5 text-[12px] text-white/80">{scenario.subtitle}</div>
+            </div>
+            <div className="pointer-events-none absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 sm:block">
+              <div className="grid h-[168px] w-[168px] place-items-center overflow-hidden rounded-[30px] border border-white/40 bg-gradient-to-b from-[#ECFDF5] to-[#D1FAE5] shadow-[0_22px_38px_-18px_rgba(0,0,0,.4)]">
+                <EnglaVoxMascot state="roleplay_call" size={140} motion="float" />
+              </div>
+            </div>
+            <div className="absolute inset-x-5 bottom-5 z-10 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={startListening}
+                aria-pressed={listening}
+                aria-label={listening ? "Dừng nghe" : "Bắt đầu nói"}
+                title={speechSupported ? (listening ? "Dừng nghe" : "Nói câu trả lời") : "Trình duyệt không hỗ trợ nhận diện giọng nói"}
+                disabled={sending}
+                className={`grid h-10 w-10 place-items-center rounded-full border transition-colors disabled:opacity-40 ${
+                  listening
+                    ? "border-brand bg-brand text-white"
+                    : "border-white/25 bg-white/10 text-white hover:bg-white/20"
+                }`}
+              >
+                <MicIcon size={17} />
+              </button>
+              <button
+                type="button"
+                onClick={endSession}
+                aria-label="Kết thúc cuộc gọi"
+                title="Kết thúc cuộc gọi"
+                className="grid h-10 w-10 place-items-center rounded-full border border-danger bg-danger text-white shadow-[0_10px_20px_-8px_rgba(244,63,94,.65)]"
+              >
+                <PhoneOffIcon size={17} />
+              </button>
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+                aria-pressed={muted}
+                title={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+                className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20"
+              >
+                {muted ? <VolumeXIcon size={17} /> : <Volume2Icon size={17} />}
+              </button>
+              {listening && (
+                <span className="wavebar text-[#A7F3D0]" aria-hidden>
+                  <i /><i /><i /><i /><i />
+                </span>
+              )}
+              <span className="ml-auto text-[11px] text-white/80" aria-live="polite">
+                {status}
+              </span>
+            </div>
+          </div>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void sendMessage(draft);
+            }}
+            className="flex gap-2 rounded-card border border-line bg-surface p-2.5"
+          >
+            <label htmlFor="roleplay-draft" className="sr-only">
+              Câu trả lời của bạn
+            </label>
+            <input
+              id="roleplay-draft"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={scenario.placeholder}
+              autoComplete="off"
+              disabled={sending}
+              className="min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm"
+            />
+            <button
+              type="submit"
+              disabled={sending || !draft.trim()}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {sending ? "Đang gửi…" : (
+                <>
+                  <SendIcon size={15} /> Gửi
+                </>
+              )}
+            </button>
+          </form>
+
+          {!speechSupported && (
+            <p className="text-[11.5px] text-muted">
+              Trình duyệt này không hỗ trợ nhận diện giọng nói — bạn vẫn có thể nhập câu trả lời.
+            </p>
+          )}
+          {voiceMsg && (
+            <p className="flex items-start gap-1.5 text-[12px] text-amber-deep">
+              <AlertTriangleIcon size={14} className="mt-0.5 shrink-0" /> {voiceMsg}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11.5px] font-semibold text-muted">Gợi ý:</span>
+            {scenario.hints.map((hint) => (
+              <button
+                key={hint}
+                type="button"
+                onClick={() => void sendMessage(hint)}
+                disabled={sending}
+                className="rounded-full border border-line bg-surface px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-surface-3 disabled:opacity-50"
+              >
+                {hint}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <aside className="rounded-card border border-line bg-surface p-4">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-[.08em] text-muted">Transcript</div>
+              <div className="mt-0.5 text-[11.5px] text-muted">AI trả lời bằng tiếng Anh · bạn có thể nói hoặc gõ</div>
+            </div>
+            <span className="shrink-0 rounded-full border border-[#A7F3D0] bg-brand-soft px-2.5 py-1 text-[10px] font-extrabold text-brand-deep">
+              Frontend preview
+            </span>
+          </div>
+          <div className="max-h-[440px] space-y-2.5 overflow-y-auto pr-1" aria-live="polite">
+            {messages.map((m, i) =>
+              m.role === "assistant" ? (
+                <div key={i} className="flex items-start gap-2">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-brand-soft text-[10px] font-extrabold text-brand-deep">
+                    AI
+                  </span>
+                  <p className="max-w-[85%] rounded-xl border border-line bg-surface-2 px-3 py-2 text-[12.5px] leading-relaxed text-ink">
+                    {m.content}
+                  </p>
+                </div>
+              ) : (
+                <div key={i} className="flex items-start justify-end gap-2">
+                  <p className="max-w-[85%] rounded-xl border border-[#A7F3D0] bg-brand-soft px-3 py-2 text-[12.5px] leading-relaxed text-brand-deep">
+                    {m.content}
+                  </p>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-surface-3 text-[10px] font-extrabold text-muted">
+                    You
+                  </span>
+                </div>
+              )
+            )}
+            <div ref={transcriptEndRef} />
+          </div>
+          {sending && (
+            <div className="mt-3 flex items-center gap-2 text-[11.5px] text-muted">
+              <EnglaVoxMascot state="analyzing" size={38} motion="float" />
+              AI đang soạn câu trả lời…
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ import { ApiError, createDiscount, deleteDiscount, getDiscounts, toggleDiscount,
 import type { DiscountInfo } from "@/lib/types";
 import { Card, PageTitle } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { CheckIcon } from "@/components/Icons";
 
 const PACKAGES = [
   { code: "PRO_WEEKLY", name: "Pro Tuần" },
@@ -125,6 +126,7 @@ export default function DiscountsPage() {
                 type="button"
                 onClick={() => setEnabled((v) => !v)}
                 aria-pressed={enabled}
+                aria-label={enabled ? "Tắt chương trình khuyến mãi" : "Bật chương trình khuyến mãi"}
                 className={`relative h-6 w-[42px] rounded-full transition-colors ${enabled ? "bg-brand" : "bg-line"}`}
               >
                 <i className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white transition-all ${enabled ? "left-[21px]" : "left-[3px]"}`} />
@@ -132,8 +134,9 @@ export default function DiscountsPage() {
             </div>
           </div>
 
-          <label className="mb-1 block text-xs font-bold text-muted">Tên chương trình</label>
+          <label htmlFor="discount-name" className="mb-1 block text-xs font-bold text-muted">Tên chương trình</label>
           <input
+            id="discount-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="mb-3 w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13.5px] text-ink outline-none focus:border-brand"
@@ -158,6 +161,7 @@ export default function DiscountsPage() {
               Giá trị
               <div className="mt-1 flex items-center gap-1">
                 <input
+                  aria-label="Giá trị giảm giá"
                   value={value}
                   onChange={(e) => setValue(e.target.value.replace(/[^0-9.]/g, ""))}
                   inputMode="decimal"
@@ -179,7 +183,7 @@ export default function DiscountsPage() {
                   pkg === p.code ? "border-brand bg-brand-soft text-brand-deep ring-2 ring-brand/15" : "border-line bg-surface text-muted"
                 }`}
               >
-                {pkg === p.code ? "✓ " : ""}
+                {pkg === p.code ? <CheckIcon size={13} className="mr-1 inline" /> : null}
                 {p.name}
               </button>
             ))}
@@ -190,28 +194,28 @@ export default function DiscountsPage() {
                 pkg === "ALL" ? "border-brand bg-brand-soft text-brand-deep ring-2 ring-brand/15" : "border-line bg-surface text-muted"
               }`}
             >
-              {pkg === "ALL" ? "✓ " : ""}Tất cả gói
+              {pkg === "ALL" ? <CheckIcon size={13} className="mr-1 inline" /> : null}Tất cả gói
             </button>
           </div>
 
           <div className="mb-3 grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted">Bắt đầu</label>
-              <input type="datetime-local" value={starts} onChange={(e) => setStarts(e.target.value)} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink" />
+              <label htmlFor="discount-starts" className="mb-1 block text-xs font-bold text-muted">Bắt đầu</label>
+              <input id="discount-starts" type="datetime-local" value={starts} onChange={(e) => setStarts(e.target.value)} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted">Kết thúc</label>
-              <input type="datetime-local" value={ends} onChange={(e) => setEnds(e.target.value)} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink" />
+              <label htmlFor="discount-ends" className="mb-1 block text-xs font-bold text-muted">Kết thúc</label>
+              <input id="discount-ends" type="datetime-local" value={ends} onChange={(e) => setEnds(e.target.value)} className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink" />
             </div>
           </div>
           <div className="mb-3 grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted">Giới hạn lượt dùng</label>
-              <input value={maxUses} onChange={(e) => setMaxUses(e.target.value.replace(/[^0-9]/g, ""))} placeholder="Không giới hạn" className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink placeholder:text-muted/60" />
+              <label htmlFor="discount-max-uses" className="mb-1 block text-xs font-bold text-muted">Giới hạn lượt dùng</label>
+              <input id="discount-max-uses" value={maxUses} onChange={(e) => setMaxUses(e.target.value.replace(/[^0-9]/g, ""))} placeholder="Không giới hạn" className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink placeholder:text-muted/60" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted">Mã coupon (tuỳ chọn)</label>
-              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Không dùng mã" className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink placeholder:text-muted/60" />
+              <label htmlFor="discount-code" className="mb-1 block text-xs font-bold text-muted">Mã coupon (tuỳ chọn)</label>
+              <input id="discount-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Không dùng mã" className="w-full rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[13px] text-ink placeholder:text-muted/60" />
             </div>
           </div>
 
@@ -225,7 +229,7 @@ export default function DiscountsPage() {
         </Card>
 
         <div className="space-y-3.5">
-          <Card className="border-dashed border-[#BCE5CC] bg-brand-soft p-4">
+          <Card className="border-dashed border-[#A7F3D0] bg-brand-soft p-4">
             <div className="text-xs font-extrabold uppercase tracking-[.06em] text-brand-deep">DANH SÁCH KHUYẾN MÃI</div>
             {q.isLoading ? (
               <p className="mt-2 text-sm text-muted">Đang tải…</p>

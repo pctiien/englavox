@@ -9,9 +9,10 @@ import type {
   SubmissionResult,
   UsefulPhrase,
 } from "@/lib/types";
-import { MicIcon, PauseIcon, PlayIcon } from "./Icons";
+import { ListIcon, MicIcon, PauseIcon, PlayIcon } from "./Icons";
 import { PronunciationModal } from "./PronunciationModal";
 import { SavePhrasePopover } from "./SavePhrasePopover";
+import { EnglaVoxMascot, type EnglaVoxMascotState } from "./EnglaVoxMascot";
 import { loadVocabWithMigration, saveEntries, loadEntries, saveNotebooks, loadNotebooks, type VocabEntry, type VocabNotebook } from "@/lib/vocab";
 import { getSubmissionAudio } from "@/lib/api";
 
@@ -436,7 +437,12 @@ function ScanResult({
 }: {
   result: SubmissionResult;
   selectedFix: string | null;
-  onSelectFix: (id: string | null) => void;
+  /**
+   * `clickedId` is always the error that was clicked, even when the click
+   * clears the selection (id === null), so the parent can keep the correction
+   * in view for both states.
+   */
+  onSelectFix: (id: string | null, clickedId?: string) => void;
   onSelectPron: (word: string, at?: number) => void;
   grammarChanges: GrammarChange[];
 }) {
@@ -806,13 +812,13 @@ function ScanResult({
           tabIndex={0}
           onClick={(e) => {
             e.stopPropagation();
-            onSelectFix(selectedFix === d.id ? null : d.id);
+            onSelectFix(selectedFix === d.id ? null : d.id, d.id);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               e.stopPropagation();
-              onSelectFix(selectedFix === d.id ? null : d.id);
+              onSelectFix(selectedFix === d.id ? null : d.id, d.id);
             }
           }}
           title="Bấm để xem gợi ý sửa từ vựng"
@@ -899,11 +905,11 @@ function ScanResult({
               key={i}
               role="button"
               tabIndex={0}
-              onClick={() => onSelectFix(selectedFix === seg.id ? null : seg.id)}
+              onClick={() => onSelectFix(selectedFix === seg.id ? null : seg.id, seg.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  onSelectFix(selectedFix === seg.id ? null : seg.id);
+                  onSelectFix(selectedFix === seg.id ? null : seg.id, seg.id);
                 }
               }}
               title="Bấm để xem gợi ý sửa"
@@ -1106,8 +1112,8 @@ function Waveform({
     const n = data.length;
     const gap = 2;
     const barW = Math.max(1.5, (w - gap * (n - 1)) / n);
-    const brand = "#16A34A";
-    const idle = "rgba(148,163,152,0.45)";
+    const brand = "#10B981";
+    const idle = "rgba(148,163,184,0.45)";
     const mid = h / 2;
     for (let i = 0; i < n; i++) {
       const ratio = n > 1 ? i / (n - 1) : 0;
@@ -1221,6 +1227,12 @@ export function ResultPanel(
   const scores = grading.scores;
   const sample = grading.sample_answer;
   const corrected = grading.corrected_answer;
+  const resultMascotState: EnglaVoxMascotState =
+    (metrics?.average_pronunciation_score ?? 0) >= 85 || (scores?.overall ?? 0) >= 7.5
+      ? "victory"
+      : (scores?.overall ?? 0) >= 6
+        ? "determined"
+        : "grumpy";
 
   const [criterion, setCriterion] = useState<CriterionKey>("fluency_coherence");
   const [panelTab, setPanelTab] = useState<PanelTab>("feedback");
@@ -1364,26 +1376,100 @@ export function ResultPanel(
 
   const totalFixes = grammarFixes.length + vocabFixes.length + priority.length;
 
+  // ---- reveal correction card / return to default view -----------------
+  // Scrolling used to happen in a fixed 60ms timeout fired from the click
+  // handler. When the click also switched tab/criterion, the card could still
+  // be unmounted at that moment, so the first click did not scroll. Requests
+  // now stay pending until the card exists in the rendered DOM. Selecting an
+  // inline error reveals its correction card; selecting the same error again
+  // (deselect) returns the page to the scroll position it had before the first
+  // selection.
+  const [fixScrollRequest, setFixScrollRequest] = useState<{ id: string; seq: number } | null>(null);
+  const fixScrollSeq = useRef(0);
+  const fixScrollGeneration = useRef(0);
+  const defaultScrollRef = useRef<number | null>(null);
+  const requestFixScroll = useCallback((cardId: string) => {
+    fixScrollSeq.current += 1;
+    setFixScrollRequest({ id: cardId, seq: fixScrollSeq.current });
+  }, []);
+  const restoreDefaultScroll = useCallback(() => {
+    const targetY = defaultScrollRef.current;
+    defaultScrollRef.current = null;
+    // Invalidate any reveal that may still be waiting for its card to render.
+    fixScrollGeneration.current += 1;
+    setFixScrollRequest(null);
+    if (targetY == null) return;
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: reduceMotion ? "auto" : "smooth" });
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!fixScrollRequest) return;
+    let cancelled = false;
+    let raf = 0;
+    let attempts = 0;
+    const generation = fixScrollGeneration.current;
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tick = () => {
+      if (cancelled || fixScrollGeneration.current !== generation) return;
+      const el = document.querySelector(`[data-fix-card="${fixScrollRequest.id}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+        setFixScrollRequest((cur) => (cur && cur.seq === fixScrollRequest.seq ? null : cur));
+        return;
+      }
+      // Wait up to ~2s for the tab/criterion change to render the card.
+      if (attempts++ < 120) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [fixScrollRequest, panelTab, criterion]);
+
+  // A selection made from a correction card does not scroll, so forget any
+  // saved "default" position once the selection is cleared by other paths.
+  useEffect(() => {
+    if (selectedFix === null) defaultScrollRef.current = null;
+  }, [selectedFix]);
+
   // Clicking a highlighted error in the transcript jumps to the "Sửa" tab and
-  // highlights the matching fix card; clicking a pronunciation word also opens
-  // the per-word practice modal (handled inside ScanResult).
+  // highlights the matching fix card. Clicking the same error again clears the
+  // highlight and scrolls back to where the user was before selecting it.
   const selectFixFromTranscript = useCallback(
-    (id: string | null) => {
+    (id: string | null, clickedId?: string) => {
       setSelectedFix(id);
-      if (id) {
-        // Match the criterion to the clicked fix so the "Sửa" tab filters correctly.
-        if (id.startsWith("g")) setCriterion("grammatical_range_accuracy");
-        else if (id.startsWith("v")) setCriterion("lexical_resource");
-        else if (id.startsWith("p")) setCriterion("pronunciation");
-        setPanelTab("fixes");
-        // Scroll the corresponding fix card into view once the tab renders.
-        setTimeout(() => {
-          const el = document.querySelector(`[data-fix-card="${id}"]`);
-          el?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 60);
+      const target = clickedId ?? id;
+      if (!target) return;
+      const isDeselecting = id === null;
+      if (isDeselecting) {
+        restoreDefaultScroll();
+      } else if (defaultScrollRef.current == null) {
+        // Remember where the user was before the first error was selected.
+        defaultScrollRef.current = window.scrollY;
+      }
+      // Match the criterion to the clicked fix so the "Sửa" tab filters correctly.
+      if (target.startsWith("g")) setCriterion("grammatical_range_accuracy");
+      else if (target.startsWith("v")) setCriterion("lexical_resource");
+      else if (target.startsWith("p")) setCriterion("pronunciation");
+      setPanelTab("fixes");
+      if (!isDeselecting) {
+        // Pronunciation selection ids carry the clicked character offset
+        // (`p{idx}@{start}`); the card itself is keyed `p{idx}`.
+        const cardId = target.startsWith("p")
+          ? `p${target.slice(1).split("@")[0]}`
+          : target;
+        requestFixScroll(cardId);
       }
     },
-    []
+    [requestFixScroll, restoreDefaultScroll]
   );
   const byWordScoreFor = useCallback(
     (word: string) => {
@@ -1399,18 +1485,25 @@ export function ResultPanel(
       const idx = priority.findIndex((w) => normalizeWord(w.word) === normalizeWord(word));
       if (idx >= 0) {
         const nextId = pronFixId(idx, at);
+        const isDeselecting = selectedFix === nextId;
         setCriterion("pronunciation");
-        // Clicking the exact occurrence that is already selected clears it
-        // (same toggle behavior as grammar/vocabulary errors).
-        setSelectedFix((cur) => (cur === nextId ? null : nextId));
         setPanelTab("fixes");
-        setTimeout(() => {
-          const el = document.querySelector(`[data-fix-card="p${idx}"]`);
-          el?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 60);
+        if (isDeselecting) {
+          // Clicking the exact occurrence that is already selected clears it
+          // (same toggle behavior as grammar/vocabulary errors) and returns to
+          // the pre-selection scroll position.
+          setSelectedFix(null);
+          restoreDefaultScroll();
+        } else {
+          if (defaultScrollRef.current == null) {
+            defaultScrollRef.current = window.scrollY;
+          }
+          setSelectedFix(nextId);
+          requestFixScroll(`p${idx}`);
+        }
       }
     },
-    [priority]
+    [priority, requestFixScroll, restoreDefaultScroll, selectedFix]
   );
 
   const fixCountByCriterion: Record<CriterionKey, number> = {
@@ -1492,15 +1585,25 @@ export function ResultPanel(
                 <div className="mt-1 text-[12px] text-muted">{context.createdAt}</div>
               )}
             </div>
-            {onRetry && (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="shrink-0 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-deep"
-              >
-                Nói lại
-              </button>
-            )}
+            <div className="flex shrink-0 items-center gap-2">
+              <EnglaVoxMascot
+                key={resultMascotState}
+                state={resultMascotState}
+                size={84}
+                motion="pop"
+                decorative={false}
+                className="hidden sm:block"
+              />
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="shrink-0 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-deep"
+                >
+                  Nói lại
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 lg:px-5">
@@ -1596,7 +1699,7 @@ export function ResultPanel(
                 onClick={onOpenForecast}
                 className="inline-flex items-center gap-1.5 rounded-[10px] border border-brand/30 bg-brand-soft px-2.5 py-1.5 text-[12.5px] font-extrabold text-brand-deep hover:bg-brand/15"
               >
-                ☰ Forecast
+                <ListIcon size={14} /> Forecast
               </button>
             )}
           </div>

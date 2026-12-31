@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglaVox — Thay mascot vào UI hiện có</title>
+<style>
+  :root{
+    --brand:#10B981; --brand-deep:#059669; --brand-soft:#ECFDF5; --mint:#6EE7B7;
+    --amber:#F97316; --amber-soft:#FFF7ED; --amber-deep:#C2410C;
+    --danger:#F43F5E;
+    --page:#F8FAFC; --surface:#FFFFFF; --line:#E2E8F0; --surface-2:#F8FAFC; --surface-3:#F1F5F9;
+    --ink:#0F172A; --muted:#64748B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  img{display:block}
+  .wrap{max-width:1400px;margin:0 auto;padding:26px 28px 76px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .topbar .left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tag{display:inline-flex;align-items:center;border:1px solid #A7F3D0;border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);padding:5px 10px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .top-title{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .topbar .right{font-size:11.5px;color:var(--muted);text-align:right}
+  .cover{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:24px;align-items:center;overflow:hidden;border-radius:28px;padding:34px 40px;color:#fff;background:radial-gradient(900px 460px at 90% -20%,rgba(110,231,183,.28),transparent 60%),linear-gradient(135deg,#053B2C 0%,#065F46 42%,#059669 78%,#10B981 110%);box-shadow:0 26px 54px -28px rgba(5,150,105,.55)}
+  .cover-copy{position:relative;z-index:1}
+  .cover-kicker{display:inline-flex;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E7FFF5}
+  .cover h1{margin:14px 0 0;max-width:700px;font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+  .cover h1 em{font-style:normal;color:var(--mint)}
+  .cover p{max-width:760px;margin:12px 0 0;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.82)}
+  .cover-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cover-pills span{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);border-radius:999px;padding:7px 11px;font-size:11.5px;font-weight:600;color:#fff}
+  .cover-pills b{color:var(--mint)}
+  .cover-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:250px}
+  .cover-halo{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(110,231,183,.42),transparent 66%)}
+  .cover-art img{position:relative;height:228px;width:auto;filter:drop-shadow(0 22px 28px rgba(0,0,0,.28))}
+  section{margin-top:32px}
+  .sec-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .sec-num{flex:none;display:grid;place-items:center;width:32px;height:32px;border:1px solid #A7F3D0;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);font-size:11.5px;font-weight:800}
+  .sec-head h2{margin:0;font-size:23px;line-height:1.25;letter-spacing:-.02em;font-weight:800}
+  .sec-head p{margin:4px 0 0;max-width:1060px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .note{margin-top:12px;padding:11px 14px;border-left:3px solid var(--brand);border-radius:0 12px 12px 0;background:var(--brand-soft);font-size:12px;line-height:1.6;color:#065F46}
+  .note b{font-weight:800}
+  .note.warm{border-left-color:var(--amber);background:var(--amber-soft);color:#7C2D12}
+  .note.gray{border-left-color:#CBD5E1;background:#F1F5F9;color:#475569}
+
+  /* swap grid */
+  .swap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .swap-card{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 16px 32px -30px rgba(15,23,42,.35)}
+  .swap-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .swap-head b{font-size:13.5px;line-height:1.35}
+  .kind{flex:none;border:1px solid #A7F3D0;border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);padding:3px 8px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .kind.add{border-color:#FED7AA;background:var(--amber-soft);color:var(--amber-deep)}
+  .swap-block{display:grid;gap:6px}
+  .block-label{font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--brand-deep)}
+  .swap-line{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:8px}
+  .side{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .side-label{font-size:9px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .side.new .side-label{color:var(--brand-deep)}
+  .thumbs{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+  .thumb{display:grid;place-items:center;width:112px;height:94px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+  .thumb.new{border-color:#A7F3D0;background:radial-gradient(circle at 50% 35%,#D1FAE5 0%,var(--surface) 72%)}
+  .thumb img{width:auto;height:auto;max-width:100%;max-height:82px;object-fit:contain}
+  .thumb.small{width:62px;height:70px;padding:3px;border-radius:11px}
+  .thumb.small img{max-height:62px}
+  .mascot-name{min-height:16px;font-size:10.5px;font-weight:700;line-height:1.35;text-align:center}
+  .swap-arrow{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font-size:14px;font-weight:800}
+  .swap-note{margin:0;padding-top:8px;border-top:1px dashed var(--line);font-size:10.8px;line-height:1.55;color:var(--muted)}
+
+  /* comp labels */
+  .comp-item{margin-top:20px}
+  .comp-item:first-of-type{margin-top:0}
+  .comp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:10px}
+  .comp-title > b{display:block;font-size:13.5px;font-weight:800}
+  .comp-title span{display:block;margin-top:2px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  .comp-poses{flex:none;border:1px solid #A7F3D0;border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);padding:5px 10px;font-size:10.5px;font-weight:800;white-space:nowrap}
+  .comp-poses.add{border-color:#FED7AA;background:var(--amber-soft);color:var(--amber-deep)}
+
+  /* screen shell */
+  .screen{overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 24px 46px -34px rgba(15,23,42,.35)}
+
+  /* landing */
+  .screen.landing{color:#fff;background:radial-gradient(900px 420px at 88% -20%,rgba(110,231,183,.28),transparent 60%),linear-gradient(135deg,#053B2C 0%,#065F46 42%,#059669 78%,#10B981 110%)}
+  .lh-inner{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:28px;align-items:center;max-width:1160px;margin:0 auto;padding:38px 40px 32px}
+  .lh-eyebrow{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.1);padding:7px 12px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.9)}
+  .lh-copy h1{margin:15px 0 0;font-size:41px;line-height:1.1;font-weight:800;letter-spacing:-.028em}
+  .lh-copy h1 em{font-style:normal;color:#A7F3D0}
+  .lh-copy p{max-width:500px;margin:13px 0 0;font-size:13.5px;line-height:1.65;color:rgba(255,255,255,.8)}
+  .lh-btns{display:flex;flex-wrap:wrap;gap:11px;margin-top:21px}
+  .lh-btn{padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700}
+  .lh-btn.primary{background:#fff;color:#065F46;box-shadow:0 14px 28px -14px rgba(0,0,0,.45)}
+  .lh-btn.ghost{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+  .lh-note{margin-top:11px;font-size:11.5px;color:rgba(255,255,255,.75)}
+  .lh-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:260px}
+  .lh-halo{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(110,231,183,.45),transparent 68%)}
+  .lh-art img{position:relative;height:232px;width:auto;filter:drop-shadow(0 22px 30px rgba(0,0,0,.28))}
+  .lh-caption{position:absolute;bottom:0;left:50%;transform:translate(-50%,10px);border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.1);padding:6px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap}
+  .lh-stats{border-top:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1)}
+  .lh-stats-inner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1160px;margin:0 auto;padding:15px 40px}
+  .lh-stats b{display:block;font-size:21px;font-weight:800;color:#fff}
+  .lh-stats span{display:block;font-size:11.5px;color:rgba(255,255,255,.7)}
+
+  /* dashboard */
+  .screen.dash{background:var(--page);padding:24px 28px 28px}
+  .dash-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;max-width:1120px;margin:0 auto 18px}
+  .dash-kicker{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+  .dash-greeting{margin:4px 0 0;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+  .dash-sub{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .dash-btn{flex:none;border-radius:12px;background:var(--brand);color:#fff;padding:10px 16px;font-size:13px;font-weight:700;box-shadow:0 12px 24px -14px rgba(5,150,105,.7);white-space:nowrap}
+  .dash-inner{max-width:1120px;margin:0 auto}
+  .dash-row{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+  .dash-card{position:relative;overflow:hidden;min-height:196px;border-radius:16px;padding:18px}
+  .dash-card.continue{border:1px solid #A7F3D0;background:linear-gradient(135deg,var(--brand-soft),var(--surface))}
+  .dash-card.streak{border:1px solid #FED7AA;background:linear-gradient(135deg,var(--amber-soft),var(--surface))}
+  .dash-chip{display:inline-flex;border:1px solid #A7F3D0;border-radius:999px;background:var(--surface);padding:4px 10px;font-size:11px;font-weight:800;color:var(--brand-deep)}
+  .dash-card h3{max-width:66%;margin:12px 0 0;font-size:17px;line-height:1.3;font-weight:800}
+  .dash-card .meta{margin:6px 0 0;font-size:12px;color:var(--muted)}
+  .dash-card .cta{display:inline-flex;margin-top:16px;border-radius:12px;background:var(--brand);color:#fff;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 12px 24px -14px rgba(5,150,105,.7)}
+  .dash-card .mascot-bottom{position:absolute;right:6px;bottom:0;height:150px;width:auto;filter:drop-shadow(0 12px 18px rgba(5,150,105,.16))}
+  .dash-streak-label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--amber-deep)}
+  .dash-streak-num{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+  .dash-streak-num b{font-size:36px;line-height:1;font-weight:800;color:var(--amber-deep)}
+  .dash-streak-num span{padding-bottom:4px;font-size:14px;font-weight:600;color:var(--amber-deep)}
+  .dash-streak-hint{max-width:66%;margin:8px 0 0;font-size:12px;line-height:1.5;color:rgba(194,65,12,.8)}
+  .dash-card.streak .mascot-bottom{right:6px;bottom:0;height:118px}
+  .dash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+  .dash-stat{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px 16px}
+  .dash-stat span{display:block;font-size:11.5px;color:var(--muted)}
+  .dash-stat b{display:block;margin-top:2px;font-size:26px;line-height:1.15;font-weight:800}
+  .dash-stat small{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+
+  /* pricing */
+  .screen.pricing{background:var(--page);padding:24px 28px}
+  .pr-inner{max-width:1120px;margin:0 auto}
+  .pr-hero{position:relative;overflow:hidden;min-height:182px;border-radius:24px;padding:28px 32px;color:#fff;background:linear-gradient(90deg,#064E3B,#065F46 55%,var(--brand))}
+  .pr-hero h3{margin:0;font-size:28px;line-height:1.25;font-weight:800;letter-spacing:-.02em}
+  .pr-hero p{max-width:620px;margin:6px 0 0;font-size:13px;color:rgba(255,255,255,.85)}
+  .pr-tabs{display:inline-flex;gap:4px;margin-top:18px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.15);padding:4px;font-size:12px;font-weight:700}
+  .pr-tab{padding:7px 16px;border-radius:8px;color:rgba(255,255,255,.85)}
+  .pr-tab.on{background:#fff;color:#064E3B}
+  .pr-hero img{position:absolute;right:26px;bottom:0;height:136px;width:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
+  .pr-hero::before{content:"";position:absolute;right:-42px;top:-70px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.09)}
+  .pr-hero::after{content:"";position:absolute;right:235px;top:28px;width:54px;height:54px;border-radius:50%;background:rgba(249,115,22,.2)}
+  .pr-foot{margin-top:12px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;font-size:11px;line-height:1.55;color:var(--muted)}
+
+  /* mini row */
+  .mini-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+  .mini{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:330px;border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:20px;text-align:center;box-shadow:0 24px 46px -34px rgba(15,23,42,.35)}
+  .mini h4{margin:8px 0 0;font-size:19px;line-height:1.25;font-weight:800}
+  .mini p{margin:5px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+  .success-check{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--brand);color:#fff;box-shadow:0 10px 20px -10px rgba(16,185,129,.55)}
+  .success-check svg{width:25px;height:25px}
+  .success-mascot{height:88px;width:auto;margin:7px auto 3px}
+  .mini-primary{display:inline-flex;justify-content:center;width:100%;max-width:250px;margin-top:10px;border-radius:12px;background:var(--brand);color:#fff;padding:10px 14px;font-size:12.5px;font-weight:700}
+  .mini-link{display:inline-flex;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--brand-deep)}
+  .empty-mascot{height:136px;width:auto;margin:0 auto 2px}
+  .mini.empty-mini{background:linear-gradient(180deg,#fff,#F8FAFC)}
+  .mini.login-mini{position:relative;align-items:stretch;justify-content:flex-start;text-align:left;padding:18px 18px 116px;background:var(--page);overflow:hidden}
+  .login-brand{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .login-brand img{height:28px;width:auto}
+  .login-brand b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .login-card{width:100%;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:18px;box-shadow:0 14px 30px -26px rgba(15,23,42,.35)}
+  .login-card h4{margin:0;font-size:17px;font-weight:800}
+  .login-card p{margin:6px 0 12px;font-size:11.5px}
+  .google-btn{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 10px;font-size:11.5px;font-weight:700;color:var(--ink)}
+  .google-btn b{color:#4285F4;font-size:15px;font-weight:800}
+  .login-card small{display:block;margin-top:12px;font-size:9.5px;line-height:1.5;color:var(--muted);text-align:center}
+  .login-mascot{position:absolute;right:8px;bottom:4px;height:108px;width:auto;filter:drop-shadow(0 14px 18px rgba(5,150,105,.16))}
+
+  /* roleplay */
+  .screen.rp-screen{background:var(--page);padding:24px 28px}
+  .rp-inner{max-width:1120px;margin:0 auto}
+  .rp-page{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .rp-sub{margin:3px 0 16px;font-size:12px;color:var(--muted)}
+  .rp-hero{position:relative;overflow:hidden;min-height:162px;border:1px solid #A7F3D0;border-radius:16px;background:linear-gradient(90deg,var(--brand-soft),var(--surface) 68%,var(--surface));padding:20px 24px}
+  .rp-chip{display:inline-flex;align-items:center;border:1px solid #A7F3D0;border-radius:999px;background:var(--surface);padding:4px 10px;font-size:10.5px;font-weight:800;color:var(--brand-deep)}
+  .rp-hero h3{margin:10px 0 0;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.02em}
+  .rp-hero p{max-width:600px;margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .rp-hero img{position:absolute;right:24px;bottom:0;height:132px;width:auto;filter:drop-shadow(0 14px 18px rgba(5,150,105,.14))}
+  .rp-scenarios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+  .rp-scenario{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:13px}
+  .rp-scenario .cefr{display:inline-flex;border-radius:999px;background:var(--brand-soft);padding:3px 7px;font-size:9px;font-weight:800;color:var(--brand-deep)}
+  .rp-scenario .role{margin-left:auto;float:right;font-size:9.5px;color:var(--muted)}
+  .rp-scenario b{display:block;margin-top:11px;font-size:14px;font-weight:800}
+  .rp-scenario span.desc{display:block;margin-top:4px;min-height:34px;font-size:11px;line-height:1.5;color:var(--muted)}
+  .rp-start{display:flex;align-items:center;justify-content:center;margin-top:10px;border-radius:10px;background:var(--brand);color:#fff;padding:8px 10px;font-size:11.5px;font-weight:700}
+
+  /* additions */
+  .add-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .add-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:16px;box-shadow:0 16px 32px -30px rgba(15,23,42,.35)}
+  .add-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .add-head b{font-size:13px;font-weight:800}
+  .add-label{display:block;margin-top:2px;font-size:10.5px;line-height:1.5;color:var(--muted)}
+  .promo-strip{display:flex;align-items:center;gap:12px;min-height:126px;border:1px dashed #A7F3D0;border-radius:14px;background:linear-gradient(90deg,var(--brand-soft),#fff);padding:12px}
+  .promo-strip img{height:84px;width:auto;flex:none}
+  .mini-chip{display:inline-flex;border-radius:999px;background:var(--surface);padding:3px 8px;font-size:9.5px;font-weight:800;color:var(--brand-deep)}
+  .promo-strip b{display:block;margin-top:6px;font-size:13px;font-weight:800}
+  .promo-strip small{display:block;margin-top:3px;font-size:10.5px;line-height:1.5;color:var(--muted)}
+  .trust-strip{display:flex;align-items:center;gap:12px;min-height:126px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:12px}
+  .trust-strip img{height:66px;width:auto;flex:none}
+  .trust-strip b{display:block;font-size:13px}
+  .trust-strip small{display:block;margin-top:4px;font-size:10.5px;line-height:1.5;color:var(--muted)}
+  .how-card{display:flex;align-items:center;gap:10px;min-height:126px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#F0FDF9,#fff);padding:10px 14px}
+  .how-card img{height:112px;width:auto;flex:none}
+  .how-card b{display:block;font-size:13px}
+  .how-card small{display:block;margin-top:4px;font-size:10.5px;line-height:1.5;color:var(--muted)}
+
+  /* tet */
+  .screen.tet-screen{color:#fff;background:radial-gradient(700px 360px at 92% -30%,rgba(226,160,42,.32),transparent 60%),radial-gradient(800px 420px at 4% 120%,rgba(193,18,31,.38),transparent 60%),linear-gradient(135deg,#053B2C 0%,#065F46 42%,#059669 78%,#10B981 110%)}
+  .tet-ribbon{display:flex;align-items:center;gap:14px;min-height:86px;padding:0 26px;background:linear-gradient(90deg,#7F1015,#B91C1C 52%,#7F1015);color:#FFF4D6}
+  .tet-ribbon b{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .tet-ribbon span{display:block;margin-top:2px;font-size:11px;color:rgba(255,244,214,.82)}
+  .tet-ribbon img{height:86px;width:auto;margin-left:auto;flex:none}
+  .tet-screen .lh-copy h1 em{color:#FDE68A}
+  .tet-screen .lh-art img{height:224px}
+  .tet-screen .lh-caption{border-color:rgba(255,244,214,.35);background:rgba(127,16,21,.42);color:#FFF4D6}
+  .tet-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+  .tet-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:16px}
+  .tet-card .promo-strip{border-color:#F3D19C;background:linear-gradient(90deg,#FFF7E8,#fff)}
+  .tet-card .success-mini{min-height:0;box-shadow:none;border:0;padding:10px 0 0}
+  .tet-mini-inner{display:flex;align-items:center;gap:12px;min-height:126px;border:1px solid #F3D19C;border-radius:14px;background:linear-gradient(90deg,#FFF7E8,#fff);padding:12px}
+  .tet-mini-inner img{height:88px;width:auto;flex:none}
+  .tet-mini-inner h4{margin:0;font-size:14px;font-weight:800}
+  .tet-mini-inner p{margin:4px 0 0;font-size:10.8px;line-height:1.5;color:var(--muted)}
+  .tet-mini-inner .mini-chip{background:var(--surface)}
+  .tet-callout{display:inline-flex;align-items:center;gap:6px;border:1px solid #F3D19C;border-radius:999px;background:#FFF7E8;padding:4px 9px;font-size:10px;font-weight:800;color:#8A5A00}
+  .tet-colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tet-colors span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:5px 9px;font-size:10.5px;color:#475569}
+  .tet-colors i{display:block;width:11px;height:11px;border-radius:4px}
+
+  /* keep + deferred */
+  .keep-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  .keep-card{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:12px 8px;text-align:center}
+  .keep-thumb{display:grid;place-items:center;width:100%;height:92px;margin-bottom:8px;border-radius:12px;background:var(--surface-2)}
+  .keep-thumb img{max-height:80px;max-width:90%;width:auto}
+  .keep-card b{font-size:11px;font-weight:800}
+  .keep-card span{display:block;margin-top:3px;font-size:10px;line-height:1.45;color:var(--muted)}
+  .defer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .defer-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:12px 14px}
+  .defer-thumb{display:grid;place-items:center;flex:none;width:100px;height:100px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 35%,#F1F5F9,var(--surface) 75%)}
+  .defer-thumb img{max-height:88px;max-width:94%;width:auto}
+  .defer-card b{display:block;font-size:12.5px;font-weight:800}
+  .defer-card span{display:block;margin-top:3px;font-size:10.7px;line-height:1.5;color:var(--muted)}
+
+  .footer{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
+  .footer b{color:var(--brand-deep)}
+  @media (max-width:1150px){
+    .cover{grid-template-columns:1fr}
+    .swap-grid,.mini-row,.tet-row,.add-grid,.dash-stats{grid-template-columns:1fr}
+    .keep-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .defer-grid{grid-template-columns:1fr 1fr}
+    .lh-inner{grid-template-columns:1fr}
+    .dash-row{grid-template-columns:1fr}
+    .rp-scenarios{grid-template-columns:1fr 1fr}
+    .cover-art{min-height:200px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="left"><span class="tag">UI Mockup · Mascot swap</span><span class="top-title">EnglaVox — Thay mascot vào UI hiện có</span></div>
+    <div class="right">Chỉ giao diện · không thêm tính năng · chưa sửa code app</div>
+  </div>
+
+  <header class="cover">
+    <div class="cover-copy">
+      <span class="cover-kicker">Core pack 12 + Tết 2027 pack 8</span>
+      <h1>Thay mascot mới vào <em>UI hiện có.</em></h1>
+      <p>Chọn đúng pose cho đúng màn hình: <b>mascot nào thay mascot nào</b>, ở màn nào, vùng nào. Chỉ thay hình ảnh mascot; không thêm tính năng, không đổi luồng, không đụng code.</p>
+      <div class="cover-pills">
+        <span><b>12</b> pose core</span>
+        <span><b>8</b> pose Tết</span>
+        <span><b>0</b> tính năng mới</span>
+        <span><b>UI only</b></span>
+      </div>
+    </div>
+    <div class="cover-art">
+      <span class="cover-halo" aria-hidden="true"></span>
+      <img src="mascot-ui-swap-assets/new/core/c09_wave.png" alt="Mascot EnglaVox vẫy tay">
+    </div>
+  </header>
+
+  <section id="swap">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <div>
+        <h2>Bảng thay thế nhanh</h2>
+        <p>Mỗi thẻ là một vị trí đang có mascot trong app. Bên trái là pose hiện tại (story pack), bên phải là pose đề xuất (core pack mới). Cỡ và chuyển động giữ theo hành vi hiện tại; kích thước là gợi ý để canh lại khi thay ảnh.</p>
+      </div>
+    </div>
+    <div class="swap-grid" id="swapGrid"></div>
+
+    <div class="note gray"><b>Giữ story pack, chưa thay:</b> Listening / Analyzing / Audio error / Coaching trong Luyện nói và Pronunciation; mascot kết quả trong ResultPanel; trạng thái “đang chờ thanh toán” ở Checkout; Flashcard / Sổ từ vựng. Bộ core mới không có các pose chức năng này nên không thay để tránh sai trạng thái. <b>Tài khoản · “Sắp áp dụng”</b> vẫn không có mascot.</div>
+  </section>
+
+  <section id="comps">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <div>
+        <h2>UI sau khi thay</h2>
+        <p>Minh hoạ bố cục hiện có với pose mới. Nội dung, nút và giá trị trong màn hình là của app hiện tại; một số phần không liên quan được lược bớt để tập trung vào vùng mascot.</p>
+      </div>
+    </div>
+
+    <article class="comp-item">
+      <div class="comp-head">
+        <div class="comp-title"><b>Landing · hero</b><span>C9 thay <b>farewell</b>; hero, halo, CTA và stats giữ nguyên.</span></div>
+        <span class="comp-poses">C9 · Vẫy chào</span>
+      </div>
+      <section class="screen landing">
+        <div class="lh-inner">
+          <div class="lh-copy">
+            <span class="lh-eyebrow">AI English speaking &amp; pronunciation</span>
+            <h1>Luyện nói tiếng Anh,<br><em>sửa đến từng âm.</em></h1>
+            <p>Ghi âm một câu trả lời để xem band ước tính, nghe lại từng từ và biết nên sửa gì ở lần nói tiếp theo.</p>
+            <div class="lh-btns"><span class="lh-btn primary">Luyện miễn phí</span><span class="lh-btn ghost">Xem bảng giá</span></div>
+            <div class="lh-note">7 lượt miễn phí mỗi ngày · không cần thẻ</div>
+          </div>
+          <div class="lh-art">
+            <span class="lh-halo" aria-hidden="true"></span>
+            <img src="mascot-ui-swap-assets/new/core/c09_wave.png" alt="Mascot vẫy tay">
+            <span class="lh-caption">Nghe · chấm · sửa</span>
+          </div>
+        </div>
+        <div class="lh-stats">
+          <div class="lh-stats-inner">
+            <div><b>7</b><span>lượt chấm miễn phí / ngày</span></div>
+            <div><b>4</b><span>tiêu chí IELTS</span></div>
+            <div><b>65‒185s</b><span>giới hạn theo gói</span></div>
+            <div><b>AI</b><span>chấm điểm tức thì</span></div>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <article class="comp-item">
+      <div class="comp-head">
+        <div class="comp-title"><b>Dashboard · thẻ “Tiếp tục luyện nói” + “Chuỗi luyện tập”</b><span>C12 thay <b>sneaky</b> khi có lịch sử; C6 thay <b>mind_blown</b> cho chuỗi ≥7 ngày. Dashboard giữ mascot tĩnh, không float.</span></div>
+        <span class="comp-poses">C12 · C6</span>
+      </div>
+      <section class="screen dash">
+        <div class="dash-top">
+          <div>
+            <div class="dash-kicker">HÔM NAY</div>
+            <div class="dash-greeting">Chào buổi sáng 👋</div>
+            <div class="dash-sub">Hôm nay nói thử bạn muốn — AI sẽ chỉ chỗ cần sửa.</div>
+          </div>
+          <span class="dash-btn">Luyện ngay</span>
+        </div>
+        <div class="dash-inner">
+          <div class="dash-row">
+            <div class="dash-card continue">
+              <span class="dash-chip">Tiếp tục luyện nói</span>
+              <h3>What do you enjoy most about study or work?</h3>
+              <p class="meta">Gần nhất · Part 1 · 29/12/2026</p>
+              <span class="cta">Tiếp tục luyện nói</span>
+              <img class="mascot-bottom" src="mascot-ui-swap-assets/new/core/c12_peek.png" alt="Mascot nấp sau đuôi">
+            </div>
+            <div class="dash-card streak">
+              <div class="dash-streak-label">Chuỗi luyện tập</div>
+              <div class="dash-streak-num"><b>7</b><span>ngày liên tiếp</span></div>
+              <p class="dash-streak-hint">Chuỗi bùng nổ — bạn đang giữ phong độ tuyệt vời!</p>
+              <img class="mascot-bottom" src="mascot-ui-swap-assets/new/core/c06_streak_big.png" alt="Mascot cầm ngọn lửa lớn">
+            </div>
+          </div>
+          <div class="dash-stats">
+            <div class="dash-stat"><span>Lượt miễn phí hôm nay</span><b>0/7</b><small>lượt đã dùng hôm nay</small></div>
+            <div class="dash-stat"><span>Band gần nhất</span><b>6.5</b><small>Part 1 · 29/12/2026</small></div>
+            <div class="dash-stat"><span>Gói</span><b>Free</b><small>dùng thử đến 1/1/2027</small></div>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <article class="comp-item">
+      <div class="comp-head">
+        <div class="comp-title"><b>Pricing · hero</b><span>C1 thay <b>sneaky</b>. Khu vực hero và tab kỳ hạn giữ nguyên; nhích mascot lên một chút để không cắt vương miện.</span></div>
+        <span class="comp-poses">C1 · Vương miện VIP</span>
+      </div>
+      <section class="screen pricing">
+        <div class="pr-inner">
+          <div class="pr-hero">
+            <h3>Bảng giá luyện IELTS Speaking</h3>
+            <p>Chọn gói phù hợp — thanh toán qua VietQR, kích hoạt tự động trong vài giây.</p>
+            <div class="pr-tabs"><span class="pr-tab">Tuần</span><span class="pr-tab on">Tháng</span><span class="pr-tab">Năm</span></div>
+            <img src="mascot-ui-swap-assets/new/core/c01_vip_crown.png" alt="Mascot đội vương miện cầm thẻ VIP">
+          </div>
+          <div class="pr-foot">Chỉ minh hoạ vùng hero. Danh sách gói, giá, tab kỳ hạn và các hiệu ứng thẻ đang chọn giữ nguyên theo app.</div>
+        </div>
+      </section>
+    </article>
+
+    <div class="mini-row">
+      <article class="comp-item">
+        <div class="comp-head">
+          <div class="comp-title"><b>Checkout · Thành công</b><span>C1 thay <b>victory</b>; 88px.</span></div>
+          <span class="comp-poses">C1</span>
+        </div>
+        <div class="mini">
+          <div class="success-check" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 25l7 7 14-15" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h4>Thanh toán thành công!</h4>
+          <p>Pro Năm đã được kích hoạt vào tài khoản của bạn.</p>
+          <img class="success-mascot" src="mascot-ui-swap-assets/new/core/c01_vip_crown.png" alt="Mascot VIP">
+          <span class="mini-primary">Tiếp tục luyện nói →</span>
+          <span class="mini-link">Xem lịch sử thanh toán</span>
+        </div>
+      </article>
+      <article class="comp-item">
+        <div class="comp-head">
+          <div class="comp-title"><b>Payments · Chưa có đơn</b><span>C4 thay <b>disappointed</b>; 136px.</span></div>
+          <span class="comp-poses">C4</span>
+        </div>
+        <div class="mini empty-mini">
+          <img class="empty-mascot" src="mascot-ui-swap-assets/new/core/c04_sad_hanky.png" alt="Mascot buồn cầm khăn tay">
+          <p>Bạn chưa có đơn thanh toán nào.</p>
+          <span class="mini-link">Xem bảng giá →</span>
+        </div>
+      </article>
+      <article class="comp-item">
+        <div class="comp-head">
+          <div class="comp-title"><b>Login</b><span>C9 thay <b>shy</b>; giữ form đăng nhập.</span></div>
+          <span class="comp-poses">C9</span>
+        </div>
+        <div class="mini login-mini">
+          <div class="login-brand"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"><b>EnglaVox</b></div>
+          <div class="login-card">
+            <h4>Đăng nhập để luyện</h4>
+            <p>Đăng nhập Google để nhận 7 lượt chấm miễn phí mỗi ngày.</p>
+            <div class="google-btn"><b>G</b> Đăng nhập bằng Google</div>
+            <small>Tiếp tục đồng nghĩa với việc đồng ý Điều khoản.</small>
+          </div>
+          <img class="login-mascot" src="mascot-ui-swap-assets/new/core/c09_wave.png" alt="Mascot vẫy tay">
+        </div>
+      </article>
+    </div>
+
+    <article class="comp-item">
+      <div class="comp-head">
+        <div class="comp-title"><b>Roleplay · hero + call</b><span>C11 thay <b>roleplay_call</b>. Hero giữ size 120px; khung gọi 140px trong hộp 168px. Nếu tai nghe/tay bị cắt, giảm còn ~128px.</span></div>
+        <span class="comp-poses">C11 · Tai nghe</span>
+      </div>
+      <section class="screen rp-screen">
+        <div class="rp-inner">
+          <div class="rp-page">Live AI Roleplay</div>
+          <div class="rp-sub">Gọi thoại nhập vai bằng tiếng Anh — chọn tình huống, nói hoặc nhập câu trả lời.</div>
+          <div class="rp-hero">
+            <span class="rp-chip">Live AI call · frontend</span>
+            <h3>Luyện hội thoại thật, không sợ sai.</h3>
+            <p>Chọn một tình huống quen thuộc rồi trả lời bằng tiếng Anh — AI sẽ hỏi tiếp như người bản xứ.</p>
+            <img src="mascot-ui-swap-assets/new/core/c11_headset.png" alt="Mascot đeo tai nghe">
+          </div>
+          <div class="rp-scenarios">
+            <div class="rp-scenario"><span class="cefr">CEFR B1</span><span class="role">Roleplay</span><b>AI Receptionist</b><span class="desc">Nhận phòng khách sạn · nói tiếng Anh tự nhiên</span><span class="rp-start">Bắt đầu gọi</span></div>
+            <div class="rp-scenario"><span class="cefr">CEFR B1–B2</span><span class="role">Roleplay</span><b>AI Interviewer</b><span class="desc">Phỏng vấn xin việc · trả lời tự tin, rõ ý</span><span class="rp-start">Bắt đầu gọi</span></div>
+            <div class="rp-scenario"><span class="cefr">CEFR A2–B1</span><span class="role">Roleplay</span><b>AI Waiter</b><span class="desc">Gọi món ở nhà hàng · hỏi món, gọi đồ uống</span><span class="rp-start">Bắt đầu gọi</span></div>
+            <div class="rp-scenario"><span class="cefr">CEFR A2–B1</span><span class="role">Roleplay</span><b>Helpful Local</b><span class="desc">Hỏi đường đến ga tàu · hỏi lại cho rõ</span><span class="rp-start">Bắt đầu gọi</span></div>
+          </div>
+        </div>
+      </section>
+    </article>
+  </section>
+
+  <section id="additions">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <div>
+        <h2>Bổ sung — không thay thế</h2>
+        <p>Ba pose này không có mascot cũ tương ứng. Có thể thêm vào UI hiện có mà không cần tính năng mới; đây là phần tuỳ chọn.</p>
+      </div>
+    </div>
+    <div class="add-grid">
+      <article class="add-card">
+        <div class="add-head"><div><b>Pricing / landing · dải ưu đãi</b><span class="add-label">C2 · Hộp quà — chỉ hiện khi có discount thật.</span></div><span class="kind add">Bổ sung</span></div>
+        <div class="promo-strip">
+          <img src="mascot-ui-swap-assets/new/core/c02_gift.png" alt="Mascot cầm hộp quà">
+          <div><span class="mini-chip">Ưu đãi đang áp dụng</span><b>Giảm giá gói Pro</b><small>Không đổi logic giá/khuyến mãi hiện có.</small></div>
+        </div>
+      </article>
+      <article class="add-card">
+        <div class="add-head"><div><b>Pricing / Checkout · trust strip</b><span class="add-label">C3 · Cúi chào — đặt cạnh thông tin thanh toán.</span></div><span class="kind add">Bổ sung</span></div>
+        <div class="trust-strip">
+          <img src="mascot-ui-swap-assets/new/core/c03_bow_trust.png" alt="Mascot cúi chào">
+          <div><b>Thanh toán an toàn, kích hoạt tự động</b><small>Chỉ là minh hoạ; không thêm cam kết hay chính sách mới.</small></div>
+        </div>
+      </article>
+      <article class="add-card">
+        <div class="add-head"><div><b>Landing · Cách hoạt động</b><span class="add-label">C10 · Nói + sóng âm — minh hoạ bước luyện phát âm.</span></div><span class="kind add">Bổ sung</span></div>
+        <div class="how-card">
+          <img src="mascot-ui-swap-assets/new/core/c10_speak.png" alt="Mascot nói với sóng âm">
+          <div><b>Nghe mẫu, nhắc lại</b><small>Xem điểm từng âm và biết chỗ cần sửa.<br>Không thêm mascot vào màn Luyện tập.</small></div>
+        </div>
+      </article>
+    </div>
+    <div class="note">C2, C3 và C10 chỉ là hình minh hoạ cho vùng đã có sẵn (ưu đãi, thanh toán, giới thiệu tính năng). Chúng không cần thay đổi logic, API hay thêm màn hình.</div>
+  </section>
+
+  <section id="tet">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <div>
+        <h2>Tết Đinh Mùi 2027 — xem trước UI mùa (tuỳ chọn)</h2>
+        <p>Chỉ là lớp giao diện theo mùa: đổi pose ở các vị trí đã có, thêm accent đỏ son/vàng cho ribbon và badge. Chưa làm logic bật/tắt theo thời gian, ưu đãi hay nội dung Tết.</p>
+      </div>
+    </div>
+
+    <article class="comp-item">
+      <div class="comp-head">
+        <div class="comp-title"><b>Landing · Tết mode</b><span>T1 thay C9 trong hero; T2 nằm ở ribbon mùa. Copy và nút giữ nguyên.</span></div>
+        <span class="comp-poses">T1 · T2</span>
+      </div>
+      <section class="screen tet-screen">
+        <div class="tet-ribbon">
+          <div><b>Tết Đinh Mùi 2027</b><span>Chúc mừng năm mới — một năm nói tiếng Anh thật tự tin.</span></div>
+          <img src="mascot-ui-swap-assets/new/tet/t02_lantern.png" alt="Mascot cầm đèn lồng">
+        </div>
+        <div class="lh-inner">
+          <div class="lh-copy">
+            <span class="lh-eyebrow">Tết Đinh Mùi 2027 · Lunar New Year</span>
+            <h1>Luyện nói tiếng Anh,<br><em>sửa đến từng âm.</em></h1>
+            <p>Ghi âm một câu trả lời để xem band ước tính, nghe lại từng từ và biết nên sửa gì ở lần nói tiếp theo.</p>
+            <div class="lh-btns"><span class="lh-btn primary">Luyện miễn phí</span><span class="lh-btn ghost">Xem bảng giá</span></div>
+            <div class="lh-note">7 lượt miễn phí mỗi ngày · không cần thẻ</div>
+          </div>
+          <div class="lh-art">
+            <span class="lh-halo" aria-hidden="true"></span>
+            <img src="mascot-ui-swap-assets/new/tet/t01_aodai_lixi.png" alt="Mascot mặc áo dài cầm lì xì">
+            <span class="lh-caption">Chúc mừng năm mới</span>
+          </div>
+        </div>
+        <div class="lh-stats">
+          <div class="lh-stats-inner">
+            <div><b>7</b><span>lượt chấm miễn phí / ngày</span></div>
+            <div><b>4</b><span>tiêu chí IELTS</span></div>
+            <div><b>65‒185s</b><span>giới hạn theo gói</span></div>
+            <div><b>AI</b><span>chấm điểm tức thì</span></div>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <div class="tet-row">
+      <article class="tet-card">
+        <div class="comp-head" style="margin-bottom:0">
+          <div class="comp-title"><b>Pricing · ưu đãi Tết</b><span>T8 thay vị trí C2 khi có sale Tết; chỉ hiện khi ưu đãi tồn tại.</span></div>
+          <span class="comp-poses">T8</span>
+        </div>
+        <div class="promo-strip">
+          <img src="mascot-ui-swap-assets/new/tet/t08_ingot.png" alt="Mascot cầm vàng và túi lộc">
+          <div><span class="mini-chip">Lộc Tết cho Pro</span><b>Ưu đãi Tết 2027</b><small>Giữ nguyên logic giá; đây chỉ là minh hoạ vị trí mascot.</small></div>
+        </div>
+      </article>
+      <article class="tet-card">
+        <div class="comp-head" style="margin-bottom:0">
+          <div class="comp-title"><b>Checkout · Thành công</b><span>T5 thay C1 trong mùa Tết; 88px, bắn pháo hoa một lần.</span></div>
+          <span class="comp-poses">T5</span>
+        </div>
+        <div class="tet-mini-inner">
+          <img src="mascot-ui-swap-assets/new/tet/t05_fireworks.png" alt="Mascot xem pháo hoa">
+          <div><span class="mini-chip">Thanh toán thành công!</span><h4>Chúc mừng năm mới!</h4><p>Pro Năm đã được kích hoạt vào tài khoản của bạn.</p></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="tet-colors">
+      <span><i style="background:#10B981"></i> Emerald CTA — giữ nguyên</span>
+      <span><i style="background:#C1121F"></i> Đỏ son — ribbon / badge</span>
+      <span><i style="background:#E2A02A"></i> Vàng — accent Tết</span>
+      <span><i style="background:#FFF4D6"></i> Kem — nền dịu</span>
+    </div>
+    <div class="note warm"><b>Chờ tính năng/nội dung:</b> T3 (chủ đề Tết), T4 (huy hiệu Dê 2027), T6 (thiệp chúc Tết), T7 (bảng xếp hạng / thử thách Tết) chưa đưa vào UI vì cần tính năng mới — xem mục 06.</div>
+  </section>
+
+  <section id="keep">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <div>
+        <h2>Giữ nguyên — chưa thay</h2>
+        <p>Các trạng thái chức năng vẫn dùng story pack vì bộ core mới không có pose tương ứng. Không thay bằng pose “gần giống” để tránh sai nghĩa.</p>
+      </div>
+    </div>
+    <div class="keep-grid" id="keepGrid"></div>
+    <div class="note gray"><b>Không dùng mascot:</b> Tài khoản · mục “Sắp áp dụng / gói đang chờ” (giữ quyết định trước đó).</div>
+  </section>
+
+  <section id="deferred">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <div>
+        <h2>Chờ tính năng / nội dung</h2>
+        <p>Sáu pose này đã có trong 2 sheet nhưng chưa nên xuất hiện như một phần của UI hiện tại, vì chúng gắn với trạng thái hoặc tính năng chưa tồn tại.</p>
+      </div>
+    </div>
+    <div class="defer-grid" id="deferGrid"></div>
+  </section>
+
+  <div class="footer">
+    <div><b>EnglaVox</b> · UI mockup — thay mascot, chưa sửa code app</div>
+    <div>Core 12 · Tết 2027 · 8 · UI only</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const A = 'mascot-ui-swap-assets/';
+  const oldSrc = (k) => A + 'old/' + k + '.png';
+  const newSrc = (p) => A + 'new/' + p + '.png';
+
+  const cards = [
+    {
+      title: 'Landing hero', kind: 'Thay thế',
+      rows: [{ old: ['farewell'], oldName: 'farewell', src: newSrc('core/c09_wave'), newName: 'C9 · Vẫy chào' }],
+      note: '236px desktop / 160–172px mobile · thay mascot chào tạm biệt; giữ halo, CTA và bố cục.'
+    },
+    {
+      title: 'Login', kind: 'Thay thế',
+      rows: [{ old: ['shy'], oldName: 'shy', src: newSrc('core/c09_wave'), newName: 'C9 · Vẫy chào' }],
+      note: '140px desktop · góc phải màn hình; form đăng nhập giữ nguyên.'
+    },
+    {
+      title: 'Dashboard · thẻ “Tiếp tục luyện nói”', kind: 'Thay thế',
+      rows: [
+        { label: 'Đã có lịch sử', old: ['sneaky'], oldName: 'sneaky', src: newSrc('core/c12_peek'), newName: 'C12 · Nấp sau đuôi' },
+        { label: 'Chưa có bài', old: ['sneaky'], oldName: 'sneaky', src: newSrc('core/c09_wave'), newName: 'C9 · Vẫy chào' }
+      ],
+      note: '150px desktop · tĩnh (không float theo quy ước dashboard); mobile giữ ẩn như hiện tại.'
+    },
+    {
+      title: 'Dashboard · Chuỗi 0–2 ngày', kind: 'Thay tier',
+      rows: [{ old: ['sneaky', 'determined'], oldName: 'sneaky / determined', src: newSrc('core/c05_streak_small'), newName: 'C5 · Lửa nhỏ' }],
+      note: '118px desktop · tĩnh. 0 ngày dùng C5 kèm copy “Bắt đầu hôm nay”; 1–2 ngày dùng cùng pose.'
+    },
+    {
+      title: 'Dashboard · Chuỗi 3–6 ngày', kind: 'Thay tier',
+      rows: [{ old: ['victory'], oldName: 'victory', src: newSrc('core/c05_streak_small'), newName: 'C5 · Lửa nhỏ' }],
+      note: '118px desktop · tĩnh; thay pose victory hiện tại. Nếu muốn giữ 4 tier, cần vẽ thêm 1 pose lửa vừa.'
+    },
+    {
+      title: 'Dashboard · Chuỗi ≥7 ngày', kind: 'Thay tier',
+      rows: [{ old: ['mind_blown'], oldName: 'mind_blown', src: newSrc('core/c06_streak_big'), newName: 'C6 · Lửa lớn' }],
+      note: '118px desktop · tĩnh; thay pose mind_blown hiện tại.'
+    },
+    {
+      title: 'Pricing · hero', kind: 'Thay thế',
+      rows: [{ old: ['sneaky'], oldName: 'sneaky', src: newSrc('core/c01_vip_crown'), newName: 'C1 · Vương miện VIP' }],
+      note: '≈128–132px desktop · giữ sheen/glow; nhích lên một chút để không cắt vương miện khi đổi ảnh.'
+    },
+    {
+      title: 'Các mốc Pro', kind: 'Thay thế',
+      rows: [
+        { label: 'Tài khoản · Gói hiện tại (Pro)', old: ['sneaky'], oldName: 'sneaky', src: newSrc('core/c01_vip_crown'), newName: 'C1 · Vương miện VIP' },
+        { label: 'Checkout · Thanh toán thành công', old: ['victory'], oldName: 'victory', src: newSrc('core/c01_vip_crown'), newName: 'C1 · Vương miện VIP' }
+      ],
+      note: 'Account 108px · tĩnh. Checkout success 88px · pop một lần. Cùng pose C1 cho đúng ngữ cảnh Pro/VIP.'
+    },
+    {
+      title: 'Payments · chưa có đơn', kind: 'Thay thế',
+      rows: [{ old: ['disappointed'], oldName: 'disappointed', src: newSrc('core/c04_sad_hanky'), newName: 'C4 · Khăn tay buồn' }],
+      note: '136px · giữ float hiện tại; chỉ dùng cho empty state lịch sử thanh toán, không dùng cho lỗi thanh toán.'
+    },
+    {
+      title: 'Roleplay · hero + call', kind: 'Thay thế',
+      rows: [{ old: ['roleplay_call'], oldName: 'roleplay_call', src: newSrc('core/c11_headset'), newName: 'C11 · Tai nghe' }],
+      note: 'Hero 120px (giữ size sau khi canh lỗi cắt); khung gọi 140px trong hộp 168px. Nếu tai nghe/tay bị cắt, giảm còn ~128px.'
+    }
+  ];
+
+  const thumbHTML = (kind, src, small) =>
+    '<div class="thumb ' + kind + (small ? ' small' : '') + '"><img src="' + src + '" alt=""></div>';
+
+  const sideHTML = (kind, srcs, name, small) =>
+    '<div class="side ' + kind + '">' +
+      '<span class="side-label">' + (kind === 'old' ? 'Hiện tại' : 'Đề xuất') + '</span>' +
+      '<div class="thumbs">' + srcs.map(function(s){ return thumbHTML(kind, s, small); }).join('') + '</div>' +
+      '<span class="mascot-name">' + name + '</span>' +
+    '</div>';
+
+  const cardHTML = (c) =>
+    '<div class="swap-card">' +
+      '<div class="swap-head"><b>' + c.title + '</b><span class="kind">' + c.kind + '</span></div>' +
+      c.rows.map(function(r){
+        const small = r.old.length > 1;
+        const row = '<div class="swap-line">' +
+          sideHTML('old', r.old.map(oldSrc), r.oldName, small) +
+          '<span class="swap-arrow" aria-hidden="true">→</span>' +
+          sideHTML('new', [r.src], r.newName, small) +
+        '</div>';
+        return r.label ? '<div class="swap-block"><span class="block-label">' + r.label + '</span>' + row + '</div>' : row;
+      }).join('') +
+      '<p class="swap-note">' + c.note + '</p>' +
+    '</div>';
+
+  document.getElementById('swapGrid').innerHTML = cards.map(cardHTML).join('');
+
+  const keep = [
+    { key: 'listening', title: 'Luyện nói · đang nghe', sub: 'listening' },
+    { key: 'analyzing', title: 'Luyện nói / Checkout · đang chấm, chờ', sub: 'analyzing' },
+    { key: 'audio_error', title: 'Luyện nói · lỗi micro / mạng', sub: 'audio_error' },
+    { key: 'coaching', title: 'Pronunciation modal', sub: 'coaching' },
+    { key: 'vocab_review', title: 'Flashcard / Sổ từ vựng', sub: 'vocab_review' },
+    { key: 'victory', title: 'ResultPanel · kết quả tốt', sub: 'victory' }
+  ];
+  document.getElementById('keepGrid').innerHTML = keep.map(function(k){
+    return '<div class="keep-card"><div class="keep-thumb"><img src="' + oldSrc(k.key) + '" alt=""></div><b>' + k.title + '</b><span>' + k.sub + '</span></div>';
+  }).join('');
+
+  const deferred = [
+    { path: 'core/c07_freeze', title: 'C7 · Khiên băng', why: 'Streak Freeze chưa có. Chỉ dùng khi tính năng bảo vệ chuỗi được làm.' },
+    { path: 'core/c08_broken', title: 'C8 · Sốc + khói tắt', why: 'Chưa có trạng thái “vừa đứt chuỗi”. Không dùng cho người mới chưa từng có chuỗi.' },
+    { path: 'tet/t03_banhchung', title: 'T3 · Bánh chưng + trà', why: 'Cần bộ chủ đề / nội dung Tết. Không thêm mục luyện tập mới lúc này.' },
+    { path: 'tet/t04_goat_hood', title: 'T4 · Mũ Dê 2027', why: 'Cần hệ thống huy hiệu / phần thưởng Tết thì pose mới có ý nghĩa.' },
+    { path: 'tet/t06_blossoms', title: 'T6 · Hoa mai + hoa đào', why: 'Cần tính năng thiệp chúc Tết / chia sẻ ảnh.' },
+    { path: 'tet/t07_lion', title: 'T7 · Múa lân', why: 'Cần bảng xếp hạng hoặc thử thách Tết.' }
+  ];
+  document.getElementById('deferGrid').innerHTML = deferred.map(function(d){
+    return '<div class="defer-card"><div class="defer-thumb"><img src="' + newSrc(d.path) + '" alt=""></div><div><b>' + d.title + '</b><span>' + d.why + '</span></div></div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
