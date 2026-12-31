@@ -217,12 +217,15 @@ curl -s http://localhost:8080/api/v1/roleplay/reply \
       ]}'
 ```
 
-Expected: `200` with a JSON body containing an English `reply`. Valid scenario ids are
+Expected: `200` with a JSON body containing an English `reply`, plus `daily_limit` and
+`remaining_today` (both `null` for Pro/unlimited). Valid scenario ids are
 `hotel_checkin`, `job_interview`, `restaurant`, and `asking_directions`; the history must end with
 a `user` message. The endpoint requires a valid JWT and returns `400` for invalid input,
-`503` when the provider is unreachable or not configured, and `502` for other provider failures.
-It reads `DEEPSEEK_API_KEY` from the backend environment, so start the backend after sourcing
-`.env`. Roleplay does not consume the daily 7-turn speaking grading quota.
+`402` when the user has used today's free roleplay turns, `503` when the provider is unreachable or
+not configured, and `502` for other provider failures. Free and trial users get **2 roleplay turns
+per Vietnam calendar day**; Pro is unlimited. Roleplay has its own counter and never consumes the
+daily 7-turn speaking grading quota. It reads `DEEPSEEK_API_KEY` from the backend environment, so
+start the backend after sourcing `.env`.
 
 ---
 
@@ -234,8 +237,9 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 35 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
-roleplay validation/prompting, and the DeepSeek roleplay client).
+Expected: 47 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+roleplay validation/prompting/quota, account roleplay quota fields, and the DeepSeek roleplay
+client).
 
 ---
 

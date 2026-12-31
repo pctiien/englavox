@@ -7,6 +7,8 @@ public record AccountQuotaDto(
         int free_remaining_today,
         boolean trial_active,
         boolean pro_active,
-        int max_duration_seconds
+        int max_duration_seconds,
+        Integer roleplay_daily_limit,
+        Integer roleplay_remaining_today
 ) {
 }

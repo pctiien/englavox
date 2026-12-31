@@ -238,6 +238,8 @@ export function getHistory() {
 // ---- Roleplay ----
 export interface RoleplayReplyResponse {
   reply: string;
+  daily_limit?: number | null;
+  remaining_today?: number | null;
 }
 
 export function getRoleplayReply(

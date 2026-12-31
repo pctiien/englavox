@@ -32,4 +32,7 @@ public class DailyUsageQuota {
     @Column(name = "free_seconds_used", nullable = false)
     private Integer freeSecondsUsed = 0;
 
+    @Column(name = "roleplay_used_count", nullable = false)
+    private Integer roleplayUsedCount = 0;
+
 }
