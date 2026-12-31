@@ -126,37 +126,38 @@ Authenticated via `X-Internal-Api-Key` header matching `app.internal.api-key`:
 - **Small fixes / updates / chores (bug fixes, wording tweaks, small UI changes, docs, log entries):**
   the agent may open a feature branch, push it, open a Pull Request to `main`, and **merge it into
   `main` without waiting for the owner**. Report the result briefly afterwards (what merged, PR/commit).
-- **New features or important changes (new module/endpoint/schema/payment/AI grading contract, UX
-  redesigns, dependency upgrades):** still open a branch + PR first and **wait for the owner to
-  review/approve** before merging.
+- **High-risk, side-effect-prone or extremely important changes (see §5.1):** still open a
+  branch + PR first and **wait for the owner to review/approve** before merging.
+- **Owner Instruction 2026-12-31:** ordinary new features and other changes that are isolated,
+  fully verified and have no meaningful side-effect or regression risk may be auto-merged and
+  reported. Only the critical cases in §5.1 require owner review.
 - Always: never commit directly on `main`; merge through a PR; keep `.env` and secrets out of git.
 - If unsure whether a change is "small" or "important", treat it as important and ask the owner.
 
-### 5.1 Owner PR Review Gate (Owner Instruction — 2026-12-31)
+### 5.1 Owner PR Review Gate (Owner Instruction — 2026-12-31, narrowed)
 
-- **Important features and changes require owner review before merge.** Examples: new
-  modules/endpoints/tables/migrations, payment flow changes, AI provider or prompt-contract
-  changes, quotas/limits, config/automation systems, major UX redesigns, dependency
-  upgrades, security changes, and any other non-trivial behaviour change.
-- **A request to implement is not approval to merge an important PR.** When the owner says
-  "add…", "build…", "fix…", "continue…", or gives a numbered plan, the agent does the work,
-  verifies it, opens the PR, and **leaves it open for owner review** if the change is
-  important.
-- **Only explicit merge approval authorises merging an important PR.** Merge it only after the
+- **Owner review is required only for changes that can cause side effects, need careful
+  re-testing, or are extremely important.** Examples:
+  - authentication, JWT, permissions, security or privacy-sensitive data;
+  - payments, refunds, subscriptions, pricing, credits, or quotas/limits that affect users;
+  - database schema changes, migrations, or data that is hard to restore;
+  - AI grading contracts, scoring rules, provider cost/behaviour changes, or prompt contracts
+    that materially change results;
+  - infrastructure, deployment, broad dependency upgrades, or large/architectural refactors.
+- **Everything else may auto-merge after proper verification, then be reported:** docs-only
+  changes, copy/UI tweaks, small fixes, ordinary new features that are isolated and low-risk,
+  self-contained additions, and config changes with no effect on core flows/data. Still run
+  the tests/checks required by Section 6 and report what merged (PR/commit).
+- **A request to implement is not approval to merge a high-risk PR.** When the owner says
+  "add…", "build…", "fix…", "continue…", or gives a numbered plan, do the work, verify it, open
+  the PR, and **leave it open for owner review** if it is high-risk. Merge it only after the
   owner explicitly approves the current PR head in the conversation (for example
-  "merge it" / "approved") or via a GitHub review approval. If new commits are pushed after
-  review, wait for fresh approval unless the owner explicitly said to merge once checks pass.
-- **Docs-only and genuinely small changes may still auto-merge.** Per Section 5, PRs that
-  are unambiguously docs-only (documentation, memory notes, comments) or small
-  features/fixes/chores (copy or wording tweaks, small UI adjustments, minor bug fixes,
-  small self-contained features with no schema, API-contract, quota, AI-behaviour,
-  dependency or security impact) may be merged without waiting, then reported. Recent
-  examples accepted under this exception: the pronunciation wording fix (#14) and the
-  plain sample-answer text (#15).
-- **When in doubt, wait.** If you cannot confidently classify a change as docs-only or
-  small, treat it as important and leave the PR open.
-- **Do not hide an auto-merged PR.** If an important PR was merged prematurely, report it,
-  offer post-hoc review or a revert PR, and never silently rewrite `main`.
+  "merge it" / "approved") or via a GitHub review approval. New commits after review need
+  fresh approval unless the owner said to merge once checks pass.
+- **When in doubt, treat it as high-risk.** If there is a realistic chance of side effects or
+  regression to core flows, data, security or revenue, leave the PR open for owner review.
+- **Never hide a premature merge.** If a high-risk PR was merged prematurely, report it, offer
+  post-hoc review or a revert PR, and never silently rewrite `main`.
 
 ---
 
@@ -185,13 +186,14 @@ include all of the following in the goal objective/acceptance criteria and MUST 
    every acceptance check passes with recorded evidence. If any check fails or remains
    unverified, keep the goal active (or blocked, when waiting on the owner) instead of
    claiming completion. Never report success for an unverified change.
-7. **Owner review gate.** Every important new feature or change (for example new
-   endpoints, migrations, payment flow, AI/prompt contracts, quotas/limits, config systems
-   or major UX changes) must be delivered as an **open PR waiting for the owner's review**.
-   "Implement", "add", "build", "fix" or "continue" is not approval to merge an important
-   PR. Merge an important PR only after the owner explicitly approves the final PR head.
-   **Docs-only changes and genuinely small features/fixes/chores may auto-merge under the
-   Section 5 exception**, then be reported.
+7. **Owner review gate.** Only changes that can cause side effects, need careful re-testing,
+   or are extremely important (for example auth/security, payments/refunds, user-affecting
+   quotas/limits, schema/data migrations, AI grading or prompt contracts, broad dependency/
+   infrastructure changes) must be delivered as an **open PR waiting for the owner's review**.
+   For those, "implement", "add", "build", "fix" or "continue" is not approval to merge; merge
+   only after the owner explicitly approves the final PR head. **All other changes may be
+   auto-merged after verification and reported.** When in doubt about side-effect/regression
+   risk, treat it as high-risk and wait.
 
 When the owner says "set a goal for …", the agent automatically adds this standard to the
 goal and follows the order above unless the owner explicitly overrides it.
