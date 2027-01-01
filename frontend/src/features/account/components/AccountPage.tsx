@@ -180,6 +180,13 @@ export default function AccountPage() {
           </Card>
         )}
         <Card className="p-4">
+          <h3 className="mb-2 text-xs font-semibold text-muted">Dữ liệu học tập</h3>
+          <Link href="/account/data" className="text-sm font-bold text-brand-deep">
+            Dữ liệu học tập của bạn →
+          </Link>
+          <div className="mt-1 text-xs text-muted">Xem thống kê và quản lý bản ghi âm.</div>
+        </Card>
+        <Card className="p-4">
           <h3 className="mb-2 text-xs font-semibold text-muted">Phiên</h3>
           <button type="button" onClick={() => void logout()} className="rounded-xl border border-line px-4 py-2 text-sm font-semibold">
             Đăng xuất

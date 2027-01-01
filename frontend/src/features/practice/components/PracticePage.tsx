@@ -427,7 +427,7 @@ function RecentAttempts({
                 >
                   {done ? "Xem kết quả" : "Xem chi tiết"}
                 </button>
-                {done && (
+                {done && h.has_audio && (
                   <button
                     type="button"
                     onClick={() => onPlay(h)}
@@ -520,13 +520,15 @@ function AttemptsBlock({
                       Xem kết quả
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => onPlay(h)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
-                  >
-                    <PlayIcon size={12} /> Nghe
-                  </button>
+                  {h.has_audio && (
+                    <button
+                      type="button"
+                      onClick={() => onPlay(h)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink"
+                    >
+                      <PlayIcon size={12} /> Nghe
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -918,6 +920,9 @@ export default function PracticePage() {
     question: question || current?.question,
     createdAt: result ? new Date().toLocaleString("vi-VN", { hour12: false }) : undefined,
     audioJobId: jobId ?? undefined,
+    hasAudio: jobId
+      ? (historyQuery.data?.find((entry) => entry.job_id === jobId)?.has_audio ?? true)
+      : undefined,
   };
 
   // When a result is available the grading layout takes over the page
