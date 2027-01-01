@@ -115,9 +115,23 @@ Starting a call opens a full-viewport focus room (the regular app chrome is cove
 returns to the in-page call layout without ending the session; browser Back closes the call's
 temporary history entry and returns to the scenario picker. The call's camera is an optional,
 default-off local self-view from `getUserMedia`; it is not uploaded, sent to the AI provider or
-used for grading. The microphone still uses Web Speech API with `continuous=false` and
-auto-sends a final utterance; `interimResults=true` streams the learner's partial words into a
-live caption on the desktop main stage (mobile keeps the live strip in the transcript sheet).
+used for grading. The microphone uses Web Speech API with `interimResults=true`; partial words
+stream into a live caption on the desktop main stage (mobile keeps the live strip in the
+transcript sheet). The app accumulates recognized fragments and sends them after its own grace
+period rather than on the browser's immediate `isFinal` flag.
+
+Voice auto-send now uses `continuous=true` with `interimResults=true`. The app accumulates final
+and interim fragments instead of sending on the browser's `isFinal` flag. After a final fragment,
+the caption shows "Đang chờ bạn nói tiếp" with a 1.5-second countdown; a new interim or final
+fragment resets the countdown. When the countdown expires, the accumulated sentence is sent. The
+composer switch "Tự động gửi khi hết câu" (default ON) controls that last step: when OFF, the
+same grace period moves the sentence into the editable draft and shows a review notice instead of
+sending. "Gửi ngay" still sends the current text immediately. Because some engines (notably
+Android Chrome) end a continuous session after each utterance, `onend` commits the session text
+and restarts recognition while the turn is active; four consecutive empty sessions stop the
+retry loop. Aborts, errors and late `onend` callbacks from a finished recognizer cannot send a
+second time. This timer is app-level: the browser's own endpointing latency is additional and
+not configurable through the Web Speech API.
 The speaker/mute, text input, quota handling and transcript avatar (EnglaVox) remain browser-side.
 The speed control changes `SpeechSynthesisUtterance.rate` for the AI voice (0.75×-1.5×, default 1.0×)
 and applies to the next utterance; it does not alter the learner's microphone or recognition.

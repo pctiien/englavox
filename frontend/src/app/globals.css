@@ -236,6 +236,20 @@ body {
   }
 }
 
+@keyframes voiceWaitBar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.voice-wait-bar {
+  transform-origin: left;
+  animation: voiceWaitBar 1.5s linear forwards;
+}
+
 /* reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,

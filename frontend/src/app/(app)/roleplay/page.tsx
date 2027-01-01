@@ -15,6 +15,8 @@ import { useHistoryLayer } from "@/lib/useHistoryLayer";
 import {
   DEFAULT_ROLEPLAY_SPEECH_RATE,
   ROLEPLAY_HISTORY_LIMIT,
+  ROLEPLAY_VOICE_GRACE_MS,
+  ROLEPLAY_VOICE_MAX_EMPTY_ENDS,
   type RoleplayMessage,
   type RoleplayScenario,
 } from "@/lib/roleplay";
@@ -40,6 +42,14 @@ interface SpeechRecognitionLike {
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
 type Phase = "pick" | "active" | "ended";
+
+/** Join finalized/interim speech fragments without leaving stray spaces. */
+function joinSpeech(...parts: Array<string | null | undefined>): string {
+  return parts
+    .map((part) => (part ?? "").trim())
+    .filter(Boolean)
+    .join(" ");
+}
 
 function roleplayReplyError(error: unknown): string {
   if (error instanceof ApiError) {
@@ -131,6 +141,10 @@ export default function RoleplayPage() {
   const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState("");
+  const [autoSend, setAutoSend] = useState(true);
+  const [voiceWaiting, setVoiceWaiting] = useState(false);
+  const [voiceWaitKey, setVoiceWaitKey] = useState(0);
+  const [voiceDraftNotice, setVoiceDraftNotice] = useState(false);
   const [speechRate, setSpeechRate] = useState<number>(DEFAULT_ROLEPLAY_SPEECH_RATE);
   const [elapsed, setElapsed] = useState(0);
   const [roleplayQuota, setRoleplayQuota] = useState<{
@@ -146,7 +160,15 @@ export default function RoleplayPage() {
   const mutedRef = useRef(false);
   const speechRateRef = useRef<number>(DEFAULT_ROLEPLAY_SPEECH_RATE);
   const liveTranscriptRef = useRef("");
-  const manualVoiceSendRef = useRef(false);
+  const autoSendRef = useRef(true);
+  const voiceActiveRef = useRef(false);
+  const finishingRef = useRef(false);
+  const baseFinalRef = useRef("");
+  const sessionFinalRef = useRef("");
+  const sessionInterimRef = useRef("");
+  const emptyEndCountRef = useRef(0);
+  const graceTimerRef = useRef<number | null>(null);
+  const restartTimerRef = useRef<number | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
@@ -184,6 +206,9 @@ export default function RoleplayPage() {
 
   useEffect(
     () => () => {
+      voiceActiveRef.current = false;
+      if (graceTimerRef.current !== null) window.clearTimeout(graceTimerRef.current);
+      if (restartTimerRef.current !== null) window.clearTimeout(restartTimerRef.current);
       try {
         recognitionRef.current?.abort();
       } catch {
@@ -249,19 +274,6 @@ export default function RoleplayPage() {
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
-  }, []);
-
-  const stopListening = useCallback(() => {
-    manualVoiceSendRef.current = true;
-    try {
-      recognitionRef.current?.abort();
-    } catch {
-      /* ignore */
-    }
-    recognitionRef.current = null;
-    liveTranscriptRef.current = "";
-    setLiveTranscript("");
-    setListening(false);
   }, []);
 
   const sendMessage = useCallback(
@@ -333,46 +345,149 @@ export default function RoleplayPage() {
     [quotaExhausted, speakReply, stopSpeaking]
   );
 
-  const startListening = useCallback(() => {
-    if (!speechSupported) {
-      setVoiceMsg("Trình duyệt này không hỗ trợ nhận diện giọng nói — bạn có thể nhập câu trả lời.");
-      return;
+  const clearVoiceTimers = useCallback(() => {
+    if (graceTimerRef.current !== null) {
+      window.clearTimeout(graceTimerRef.current);
+      graceTimerRef.current = null;
     }
+    if (restartTimerRef.current !== null) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+  }, []);
+
+  const finishVoiceTurn = useCallback(
+    (mode: "send" | "draft" | "cancel") => {
+      if (finishingRef.current) return;
+      finishingRef.current = true;
+      voiceActiveRef.current = false;
+      clearVoiceTimers();
+      const text = joinSpeech(
+        baseFinalRef.current,
+        sessionFinalRef.current,
+        sessionInterimRef.current
+      );
+      const current = recognitionRef.current;
+      recognitionRef.current = null;
+      if (current) {
+        try {
+          current.abort();
+        } catch {
+          /* ignore */
+        }
+      }
+      baseFinalRef.current = "";
+      sessionFinalRef.current = "";
+      sessionInterimRef.current = "";
+      emptyEndCountRef.current = 0;
+      liveTranscriptRef.current = "";
+      setLiveTranscript("");
+      setListening(false);
+      setVoiceWaiting(false);
+      if (mode === "cancel") {
+        setVoiceDraftNotice(false);
+        finishingRef.current = false;
+        return;
+      }
+      if (!text) {
+        if (mode === "send") setVoiceMsg("Chưa nghe thấy bạn nói. Hãy thử lại.");
+        setVoiceDraftNotice(false);
+        finishingRef.current = false;
+        return;
+      }
+      if (mode === "send" && !sendingRef.current && !quotaExhausted) {
+        setVoiceDraftNotice(false);
+        setVoiceMsg(null);
+        void sendMessage(text);
+      } else {
+        setDraft((previous) => joinSpeech(previous, text));
+        setVoiceDraftNotice(true);
+      }
+      finishingRef.current = false;
+    },
+    [clearVoiceTimers, quotaExhausted, sendMessage]
+  );
+
+  const armGraceTimer = useCallback(() => {
+    if (graceTimerRef.current !== null) window.clearTimeout(graceTimerRef.current);
+    setVoiceWaiting(true);
+    setVoiceWaitKey((key) => key + 1);
+    graceTimerRef.current = window.setTimeout(() => {
+      graceTimerRef.current = null;
+      finishVoiceTurn(autoSendRef.current ? "send" : "draft");
+    }, ROLEPLAY_VOICE_GRACE_MS);
+  }, [finishVoiceTurn]);
+
+  const startRecognition = useCallback(() => {
     const w = window as unknown as {
       SpeechRecognition?: SpeechRecognitionCtor;
       webkitSpeechRecognition?: SpeechRecognitionCtor;
     };
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Ctor) return;
+    let rec: SpeechRecognitionLike;
     try {
-      const rec = new Ctor();
+      rec = new Ctor();
+    } catch {
+      voiceActiveRef.current = false;
+      setListening(false);
+      setVoiceMsg("Không thể bật micro. Bạn có thể nhập câu trả lời.");
+      return;
+    }
+    try {
       rec.lang = "en-US";
-      rec.continuous = false;
+      // Continuous sessions keep listening through short thinking pauses so the
+      // app can apply its own grace period instead of the browser's fast cutoff.
+      rec.continuous = true;
       rec.interimResults = true;
-      let finalized = false;
       rec.onresult = (event) => {
-        if (manualVoiceSendRef.current || finalized) return;
-        let finalText = "";
-        let interimText = "";
+        if (recognitionRef.current !== rec || !voiceActiveRef.current) return;
+        let finals = "";
+        let interims = "";
         for (let i = 0; i < event.results.length; i += 1) {
           const result = event.results[i];
           const piece = result[0]?.transcript ?? "";
-          if (result.isFinal) finalText += piece;
-          else interimText += piece;
+          if (result.isFinal) finals += ` ${piece}`;
+          else interims += ` ${piece}`;
         }
-        const combined = (finalText + interimText).trim();
+        const previousFinal = sessionFinalRef.current;
+        sessionFinalRef.current = finals.trim();
+        sessionInterimRef.current = interims.trim();
+        const combined = joinSpeech(
+          baseFinalRef.current,
+          sessionFinalRef.current,
+          sessionInterimRef.current
+        );
+        if (combined) {
+          emptyEndCountRef.current = 0;
+          setVoiceMsg(null);
+        }
         liveTranscriptRef.current = combined;
         setLiveTranscript(combined);
-        if (finalText.trim()) {
-          finalized = true;
-          setListening(false);
-          setVoiceMsg(null);
-          liveTranscriptRef.current = "";
-          setLiveTranscript("");
-          void sendMessage(finalText.trim());
+        if (!combined) return;
+        if (sessionInterimRef.current) {
+          // The learner resumed speaking: cancel the countdown and keep the
+          // session open. A later final result will arm it again.
+          if (graceTimerRef.current !== null) {
+            window.clearTimeout(graceTimerRef.current);
+            graceTimerRef.current = null;
+          }
+          setVoiceWaiting(false);
+        } else if (
+          sessionFinalRef.current &&
+          sessionFinalRef.current !== previousFinal
+        ) {
+          armGraceTimer();
         }
       };
       rec.onerror = (event) => {
+        if (recognitionRef.current !== rec || !voiceActiveRef.current) return;
+        if (event.error === "aborted") return;
+        const heard = joinSpeech(
+          baseFinalRef.current,
+          sessionFinalRef.current,
+          sessionInterimRef.current
+        );
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           setVoiceMsg("Không thể truy cập micro. Hãy cấp quyền micro và thử lại.");
         } else if (event.error === "no-speech") {
@@ -382,43 +497,105 @@ export default function RoleplayPage() {
         } else {
           setVoiceMsg("Không nhận diện được giọng nói. Bạn có thể nhập câu trả lời.");
         }
-        liveTranscriptRef.current = "";
-        setLiveTranscript("");
-        setListening(false);
+        // Preserve anything already heard instead of dropping the learner's
+        // words; an empty turn is simply cancelled.
+        finishVoiceTurn(heard ? "draft" : "cancel");
       };
       rec.onend = () => {
-        setListening(false);
-        liveTranscriptRef.current = "";
-        setLiveTranscript("");
-        if (recognitionRef.current === rec) recognitionRef.current = null;
+        if (recognitionRef.current !== rec || !voiceActiveRef.current) return;
+        recognitionRef.current = null;
+        const sessionText = joinSpeech(
+          sessionFinalRef.current,
+          sessionInterimRef.current
+        );
+        sessionFinalRef.current = "";
+        sessionInterimRef.current = "";
+        if (sessionText) {
+          baseFinalRef.current = joinSpeech(baseFinalRef.current, sessionText);
+          emptyEndCountRef.current = 0;
+        } else {
+          emptyEndCountRef.current += 1;
+        }
+        const combined = baseFinalRef.current;
+        liveTranscriptRef.current = combined;
+        setLiveTranscript(combined);
+        if (!combined && emptyEndCountRef.current >= ROLEPLAY_VOICE_MAX_EMPTY_ENDS) {
+          clearVoiceTimers();
+          voiceActiveRef.current = false;
+          setListening(false);
+          setVoiceWaiting(false);
+          setVoiceMsg("Chưa nghe thấy bạn nói. Hãy thử lại.");
+          return;
+        }
+        // Android and some engines end a continuous session after an utterance.
+        // Keep the same grace period and restart until the learner is done.
+        if (combined && graceTimerRef.current === null) armGraceTimer();
+        restartTimerRef.current = window.setTimeout(() => {
+          restartTimerRef.current = null;
+          if (voiceActiveRef.current && recognitionRef.current === null) {
+            startRecognition();
+          }
+        }, 220);
       };
-      manualVoiceSendRef.current = false;
       recognitionRef.current = rec;
-      setLiveTranscript("");
-      liveTranscriptRef.current = "";
       rec.start();
-      setListening(true);
-      setVoiceMsg(null);
     } catch {
-      setVoiceMsg("Không thể bật micro. Bạn có thể nhập câu trả lời.");
+      recognitionRef.current = null;
+      voiceActiveRef.current = false;
+      clearVoiceTimers();
       setListening(false);
+      setVoiceWaiting(false);
+      setVoiceMsg("Không thể bật micro. Bạn có thể nhập câu trả lời.");
       liveTranscriptRef.current = "";
       setLiveTranscript("");
     }
-  }, [sendMessage, speechSupported]);
+  }, [armGraceTimer, clearVoiceTimers, finishVoiceTurn]);
+
+  const startListening = useCallback(() => {
+    if (sendingRef.current || quotaExhausted) return;
+    if (!speechSupported) {
+      setVoiceMsg("Trình duyệt này không hỗ trợ nhận diện giọng nói — bạn vẫn có thể nhập câu trả lời.");
+      return;
+    }
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    if (!(w.SpeechRecognition || w.webkitSpeechRecognition)) return;
+    clearVoiceTimers();
+    voiceActiveRef.current = false;
+    const previous = recognitionRef.current;
+    recognitionRef.current = null;
+    if (previous) {
+      try {
+        previous.abort();
+      } catch {
+        /* ignore */
+      }
+    }
+    baseFinalRef.current = "";
+    sessionFinalRef.current = "";
+    sessionInterimRef.current = "";
+    emptyEndCountRef.current = 0;
+    liveTranscriptRef.current = "";
+    setLiveTranscript("");
+    setVoiceDraftNotice(false);
+    setVoiceWaiting(false);
+    setListening(true);
+    setVoiceMsg(null);
+    voiceActiveRef.current = true;
+    startRecognition();
+  }, [clearVoiceTimers, quotaExhausted, speechSupported, startRecognition]);
+
+  const stopListening = useCallback(() => {
+    finishVoiceTurn("cancel");
+  }, [finishVoiceTurn]);
 
   const sendVoiceNow = useCallback(() => {
     if (sendingRef.current || quotaExhausted) return;
-    const text = liveTranscriptRef.current.trim();
-    manualVoiceSendRef.current = true;
-    stopListening();
-    if (text) {
-      setVoiceMsg(null);
-      void sendMessage(text);
-    } else {
-      setVoiceMsg("Chưa nghe thấy bạn nói. Hãy thử lại.");
-    }
-  }, [quotaExhausted, sendMessage, stopListening]);
+    setVoiceMsg(null);
+    finishVoiceTurn("send");
+  }, [finishVoiceTurn, quotaExhausted]);
 
   const handleVoice = useCallback(() => {
     if (listening) {
@@ -428,6 +605,12 @@ export default function RoleplayPage() {
       startListening();
     }
   }, [listening, sendVoiceNow, startListening]);
+
+  const handleToggleAutoSend = useCallback((next: boolean) => {
+    autoSendRef.current = next;
+    setAutoSend(next);
+    if (next) setVoiceDraftNotice(false);
+  }, []);
 
   const startSession = useCallback(
     (next: RoleplayScenario, chosenLevel?: string) => {
@@ -690,9 +873,13 @@ export default function RoleplayPage() {
       messages={messages}
       liveTranscript={liveTranscript}
       draft={draft}
-      onDraftChange={setDraft}
+      onDraftChange={(value) => {
+        setDraft(value);
+        if (voiceDraftNotice) setVoiceDraftNotice(false);
+      }}
       onSend={(event) => {
         event.preventDefault();
+        setVoiceDraftNotice(false);
         void sendMessage(draft);
       }}
       onQuickReply={(text) => void sendMessage(text)}
@@ -701,6 +888,11 @@ export default function RoleplayPage() {
       speaking={speaking}
       speechSupported={speechSupported}
       voiceMsg={voiceMsg}
+      autoSend={autoSend}
+      onToggleAutoSend={handleToggleAutoSend}
+      voiceWaiting={voiceWaiting}
+      voiceWaitKey={voiceWaitKey}
+      voiceDraftNotice={voiceDraftNotice}
       muted={muted}
       onToggleMute={toggleMute}
       onVoice={handleVoice}

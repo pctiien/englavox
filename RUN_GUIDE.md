@@ -249,6 +249,13 @@ independent of the backend roleplay API or quota. A camera error is shown inline
 action. The same history behavior is used by Practice results, History results, Mock test setup
 and Vocabulary modals: browser Back closes the open layer first.
 
+The composer switch "Tự động gửi khi hết câu" is ON by default. With it ON, the app waits 1.5
+seconds after the last recognition fragment ("Đang chờ bạn nói tiếp" plus a countdown) before
+sending; speaking again resets the countdown. With it OFF, the same silence moves the sentence
+into the input for review and the user presses Send. "Gửi ngay" always sends immediately. Keep
+the microphone permission granted; if the browser ends continuous recognition early (common on
+Android), the app restarts it while the turn is active, up to four consecutive empty sessions.
+
 ### 6c. Edit the roleplay scenarios
 
 The single source of truth is
