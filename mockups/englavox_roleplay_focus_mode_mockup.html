@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglaVox — Roleplay focus mode & voice controls (mockup v1)</title>
+<style>
+  :root{
+    --page:#EEF3F8; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0;
+    --brand:#10B981; --deep:#059669; --mint:#6EE7B7; --mint-tint:#ECFDF5;
+    --coral:#F43F5E; --tangerine:#F97316; --amber-tint:#FFF7ED;
+    --room:#04130F; --room-2:#06251C; --room-line:rgba(167,243,208,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--page); color:var(--ink); -webkit-font-smoothing:antialiased;
+    font-size:14px; line-height:1.5;
+  }
+  button{font:inherit}
+  .wrap{max-width:1544px;margin:0 auto;padding:30px 36px 86px}
+  .mock-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .mock-bar .left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .mock-tag{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);background:var(--mint-tint);border:1px solid #A7F3D0;padding:5px 10px;border-radius:999px}
+  .mock-title{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .mock-bar .right{font-size:11.5px;color:var(--muted);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--brand);display:inline-block;margin-right:6px}
+
+  .cover{
+    position:relative;overflow:hidden;border-radius:28px;padding:38px 42px 34px;color:#fff;
+    background:radial-gradient(900px 480px at 90% -20%,rgba(110,231,183,.30),transparent 62%),
+               linear-gradient(135deg,#053B2C 0%,#065F46 42%,#059669 78%,#10B981 112%);
+    box-shadow:0 28px 60px -34px rgba(5,150,105,.7);
+  }
+  .cover:after{content:"";position:absolute;right:-150px;top:-190px;width:540px;height:540px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(110,231,183,.28),transparent 64%);pointer-events:none}
+  .cover-top{position:relative;z-index:1;display:flex;justify-content:space-between;gap:30px;align-items:flex-start}
+  .cover h1{font-size:42px;line-height:1.04;letter-spacing:-.035em;margin:14px 0 0;max-width:760px}
+  .cover h1 em{font-style:normal;color:var(--mint)}
+  .cover p{font-size:14px;line-height:1.65;color:rgba(255,255,255,.82);max-width:720px;margin:14px 0 0}
+  .cover-kicker{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#D1FAE5;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:7px 11px}
+  .cover-brand{display:flex;align-items:center;gap:12px;flex:none}
+  .cover-brand img{width:42px;height:42px;border-radius:13px;box-shadow:0 10px 20px rgba(0,0,0,.22);background:#059669}
+  .cover-brand b{font-size:22px;letter-spacing:-.03em}
+  .cover-chips{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .cover-chip{font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);border-radius:999px;padding:7px 11px;color:#F0FDF4}
+  .cover-chip i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mint);margin-right:7px;vertical-align:1px}
+  .cover-note{position:relative;z-index:1;margin-top:18px;font-size:11.5px;color:rgba(255,255,255,.65)}
+
+  .flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 2px 0}
+  .flow-step{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:#475569;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:700;box-shadow:0 8px 20px -16px rgba(15,23,42,.4)}
+  .flow-step b{color:var(--deep);font-weight:800}
+  .flow-arrow{color:#94A3B8;font-weight:800}
+
+  section{margin-top:34px;scroll-margin-top:20px}
+  .sec-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .sec-num{flex:none;width:32px;height:32px;border-radius:11px;background:var(--mint-tint);border:1px solid #A7F3D0;color:var(--deep);font-size:11.5px;font-weight:800;display:grid;place-items:center;letter-spacing:.02em}
+  .sec-head h2{font-size:22px;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.2}
+  .sec-head p{margin:4px 0 0;color:var(--muted);font-size:13px;max-width:920px}
+  .frame{border-radius:30px;box-shadow:0 30px 70px -40px rgba(4,19,15,.65);overflow:hidden;width:max-content;max-width:100%}
+  .frame-mobile{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+
+  /* =========================================================
+     Focus room (desktop artboards)
+     ========================================================= */
+  .focus{
+    position:relative;width:1440px;height:900px;overflow:hidden;border-radius:30px;color:#EAF7F0;
+    background:
+      radial-gradient(900px 650px at 82% 0%,rgba(16,185,129,.19),transparent 62%),
+      radial-gradient(760px 500px at 12% 100%,rgba(5,150,105,.16),transparent 64%),
+      linear-gradient(145deg,#03110D 0%,#041A14 48%,#05261D 100%);
+  }
+  .focus *{min-width:0}
+  .focus-top{
+    position:relative;z-index:3;height:70px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;
+    border-bottom:1px solid rgba(255,255,255,.075);background:rgba(3,17,13,.42);
+  }
+  .focus-brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .fm-logo{width:34px;height:34px;border-radius:11px;overflow:hidden;background:#059669;box-shadow:0 8px 18px -8px rgba(16,185,129,.8);flex:none}
+  .fm-logo img{width:100%;height:100%;display:block}
+  .fm-wordmark{font-size:18px;font-weight:800;letter-spacing:-.03em;color:#F5FFF9;white-space:nowrap}
+  .fm-wordmark em{font-style:normal;color:var(--mint)}
+  .top-divider{width:1px;height:22px;background:rgba(255,255,255,.13);margin:0 3px}
+  .top-scenario{font-size:13px;font-weight:700;color:#D7EDE2;white-space:nowrap}
+  .pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;font-size:11px;font-weight:800;padding:6px 10px;white-space:nowrap}
+  .pill-level{border:1px solid rgba(167,243,208,.26);background:rgba(16,185,129,.14);color:#C9FBE5}
+  .focus-top-right{display:flex;align-items:center;gap:10px;flex:none}
+  .quota-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);color:#B7D4C7;border-radius:999px;padding:7px 11px;font-size:10.5px;font-weight:700;white-space:nowrap}
+  .timer{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045);border-radius:999px;padding:7px 11px;font-size:11.5px;font-weight:800;color:#EFFBF5;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .timer i{width:7px;height:7px;border-radius:50%;background:#F87171;display:block;box-shadow:0 0 0 4px rgba(248,113,113,.11)}
+  .min-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:#D5EADF;border-radius:999px;padding:7px 11px;font-size:10.5px;font-weight:700;cursor:pointer}
+  .min-btn:hover{background:rgba(255,255,255,.1)}
+
+  .focus-main{
+    position:absolute;left:0;right:0;top:70px;bottom:0;z-index:2;
+    display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;
+    padding:18px 28px 110px;
+  }
+  .stage{
+    position:relative;overflow:hidden;border-radius:28px;isolation:isolate;
+    border:1px solid rgba(167,243,208,.22);
+    background:linear-gradient(135deg,#064D3B 0%,#047857 35%,#059669 68%,#10B981 116%);
+    box-shadow:0 26px 54px -30px rgba(16,185,129,.45);
+  }
+  .stage:before{content:"";position:absolute;inset:0;background:radial-gradient(650px 440px at 82% 45%,rgba(167,243,208,.28),transparent 64%);z-index:-1}
+  .stage:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,24,18,.06),rgba(2,24,18,.28));z-index:-1}
+  .stage-copy{position:absolute;left:38px;top:34px;max-width:560px;z-index:2}
+  .live-line{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:rgba(236,255,247,.9)}
+  .live-line i{width:8px;height:8px;border-radius:50%;background:#F87171;display:block;box-shadow:0 0 0 5px rgba(248,113,113,.12);animation:livePulse 1.8s ease-in-out infinite}
+  .stage h1{font-size:52px;line-height:1.02;letter-spacing:-.04em;margin:16px 0 0;color:#fff;font-weight:800}
+  .stage-sub{font-size:15px;color:rgba(240,253,244,.86);margin:10px 0 0;line-height:1.45}
+  .stage-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .stage-tag{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.11);border-radius:999px;padding:6px 10px;font-size:10.5px;font-weight:800;color:#F0FDF4}
+  .stage-tag.level{background:rgba(236,253,245,.16);border-color:rgba(167,243,208,.3)}
+  .ai-mascot{position:absolute;right:18px;bottom:8px;width:430px;height:auto;z-index:1;filter:drop-shadow(0 30px 26px rgba(0,0,0,.2));animation:floatY 5.5s ease-in-out infinite}
+  .stage-status{position:absolute;left:38px;bottom:32px;z-index:2;display:flex;align-items:center;gap:14px}
+  .stage-live{position:absolute;left:38px;bottom:28px;z-index:3;width:520px;padding:13px 15px;border-radius:18px;border:1px solid rgba(167,243,208,.24);background:linear-gradient(180deg,rgba(2,27,19,.75),rgba(2,19,14,.88));box-shadow:0 18px 40px -24px rgba(0,0,0,.65);backdrop-filter:blur(14px)}
+  .stage-live .sl-head{display:flex;align-items:center;gap:8px;font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#B7F7D9}
+  .stage-live .sl-badge{margin-left:auto;border:1px solid rgba(167,243,208,.22);border-radius:999px;padding:4px 7px;font-size:8px;letter-spacing:.08em;color:#D1FBEA}
+  .stage-live .sl-text{margin-top:7px;font-size:15px;line-height:1.45;font-weight:700;color:#F3FFF9}
+  .stage-live .sl-hint{margin-top:5px;font-size:10px;color:rgba(213,242,226,.68)}
+  .sl-wave{display:flex;align-items:center;gap:3px;height:15px}
+  .sl-wave i{display:block;width:3px;border-radius:999px;background:#A7F3D0;animation:waveBar 1.05s ease-in-out infinite}
+  .sl-wave i:nth-child(1){height:6px;animation-delay:-.4s}
+  .sl-wave i:nth-child(2){height:13px;animation-delay:-.15s}
+  .sl-wave i:nth-child(3){height:9px;animation-delay:-.55s}
+  .sl-wave i:nth-child(4){height:15px;animation-delay:-.3s}
+  .sl-wave i:nth-child(5){height:8px;animation-delay:-.7s}
+  .wave{display:flex;align-items:center;gap:4px;height:30px}
+  .wave i{display:block;width:4px;border-radius:999px;background:#B9F8DA;opacity:.95;animation:waveBar 1.05s ease-in-out infinite}
+  .wave i:nth-child(1){height:10px;animation-delay:-.4s}
+  .wave i:nth-child(2){height:22px;animation-delay:-.15s}
+  .wave i:nth-child(3){height:14px;animation-delay:-.55s}
+  .wave i:nth-child(4){height:28px;animation-delay:-.3s}
+  .wave i:nth-child(5){height:17px;animation-delay:-.7s}
+  .wave i:nth-child(6){height:11px;animation-delay:-.05s}
+  .status-copy b{display:block;font-size:12.5px;font-weight:800;color:#F4FFF9}
+  .status-copy span{display:block;font-size:11px;color:rgba(224,248,235,.67);margin-top:2px}
+
+  .side-col{display:flex;flex-direction:column;gap:14px;height:100%;min-height:0}
+  .panel{
+    flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid rgba(255,255,255,.1);border-radius:26px;
+    background:linear-gradient(180deg,rgba(8,31,24,.88),rgba(4,21,16,.83));
+    box-shadow:0 24px 50px -30px rgba(0,0,0,.7);backdrop-filter:blur(16px);
+  }
+  .panel-head{padding:19px 20px 14px;border-bottom:1px solid rgba(255,255,255,.075);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .panel-kicker{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9EBFAF}
+  .panel-head b{display:block;font-size:14px;font-weight:800;color:#F1FFF7;margin-top:3px}
+  .panel-head small{display:block;font-size:10.5px;color:#8EAA9C;margin-top:3px}
+  .live-caption{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#A7F3D0;border:1px solid rgba(167,243,208,.18);background:rgba(16,185,129,.08);border-radius:999px;padding:5px 8px;white-space:nowrap}
+  .live-caption i{width:5px;height:5px;border-radius:50%;background:#34D399;display:block}
+  .messages{flex:1;padding:13px 18px 2px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .msg{display:flex;align-items:flex-start;gap:9px}
+  .msg.user{justify-content:flex-end}
+  .msg-av{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:9px;font-weight:800;color:#BFF7DF;background:rgba(16,185,129,.16);border:1px solid rgba(167,243,208,.16);margin-top:2px}
+  .msg.user .msg-av{background:rgba(255,255,255,.07);color:#B8CDBF;border-color:rgba(255,255,255,.1)}
+  .msg-av.engl{overflow:hidden;padding:0;background:#059669;border-color:rgba(167,243,208,.25)}
+  .msg-av.engl img{width:100%;height:100%;display:block;object-fit:cover}
+  .bubble{max-width:84%;padding:9px 11px;border-radius:15px;font-size:12px;line-height:1.45;color:#EAF8F0;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.075);border-top-left-radius:5px}
+  .msg.user .bubble{background:rgba(16,185,129,.15);border-color:rgba(110,231,183,.22);border-top-left-radius:15px;border-top-right-radius:5px;color:#D7FCEB}
+  .interim{align-self:flex-end;display:inline-flex;align-items:center;gap:8px;border:1px dashed rgba(167,243,208,.24);background:rgba(16,185,129,.05);border-radius:13px;padding:7px 10px;font-size:10.5px;color:#BCDCCB;margin-top:0}
+  .interim b{color:#98F2CC;font-size:9.5px;text-transform:uppercase;letter-spacing:.08em}
+  .interim span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .live-strip{margin:0 16px 7px;padding:10px 12px;border:1px dashed rgba(167,243,208,.25);border-radius:14px;background:linear-gradient(180deg,rgba(16,185,129,.09),rgba(16,185,129,.035))}
+  .live-strip-head{display:flex;align-items:center;gap:6px;font-size:8.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#A7F3D0}
+  .live-strip-head .dot{width:5px;height:5px;border-radius:50%;background:#34D399;display:block;box-shadow:0 0 0 4px rgba(52,211,153,.1);animation:livePulse 1.4s ease-in-out infinite}
+  .live-strip-head .live-badge{margin-left:auto;border:1px solid rgba(167,243,208,.2);border-radius:999px;padding:3px 6px;font-size:8px;letter-spacing:.08em;color:#C9FBE5}
+  .live-strip-text{margin-top:5px;font-size:12px;line-height:1.5;color:#E8FFF4;font-weight:600}
+  .live-caret{display:inline-block;width:2px;height:13px;margin-left:2px;border-radius:1px;background:#6EE7B7;vertical-align:-2px;animation:blink 1s step-end infinite}
+  .hints{padding:10px 18px 8px;border-top:1px solid rgba(255,255,255,.065)}
+  .hints-label{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8FAEA0;margin-bottom:7px}
+  .hint-list{display:flex;gap:6px;flex-wrap:wrap}
+  .hint{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.04);border-radius:999px;padding:5px 8px;font-size:9.5px;font-weight:600;color:#C7DED2;white-space:nowrap}
+  .composer{padding:7px 12px 12px;display:flex;gap:7px}
+  .composer .field{flex:1;min-width:0;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);border-radius:13px;padding:10px 12px;font-size:11px;color:#95AFA3}
+  .composer .send{width:38px;flex:none;border:0;border-radius:13px;background:rgba(16,185,129,.2);border:1px solid rgba(167,243,208,.16);color:#A7F3D0;display:grid;place-items:center}
+
+  .camera-tile{position:relative;flex:none;height:190px;border-radius:23px;overflow:hidden;border:1px solid rgba(167,243,208,.22);background:#10231C;box-shadow:0 20px 40px -24px rgba(0,0,0,.8)}
+  .cam-bg{position:absolute;inset:0;background:radial-gradient(360px 220px at 68% 25%,rgba(120,113,108,.66),transparent 64%),linear-gradient(155deg,#1B3029 0%,#13251F 46%,#0C1B16 100%)}
+  .cam-bg:before{content:"";position:absolute;left:-30px;top:16px;width:190px;height:170px;border-radius:22px;background:linear-gradient(135deg,rgba(222,184,135,.22),rgba(222,184,135,.04));filter:blur(2px);transform:rotate(-12deg)}
+  .cam-bg:after{content:"";position:absolute;right:16px;top:12px;width:92px;height:124px;border:7px solid rgba(220,241,230,.10);border-radius:8px;background:linear-gradient(180deg,rgba(231,249,240,.12),rgba(255,255,255,.02))}
+  .cam-person{position:absolute;left:50%;bottom:-18px;width:190px;height:200px;transform:translateX(-50%)}
+  .cam-head{position:absolute;left:50%;top:24px;width:66px;height:76px;margin-left:-33px;border-radius:48% 48% 44% 44%;background:linear-gradient(140deg,#EDC6A6,#C68C69);box-shadow:0 8px 16px rgba(0,0,0,.22);z-index:2}
+  .cam-head:before{content:"";position:absolute;left:5px;right:5px;top:-6px;height:35px;border-radius:50% 50% 30% 30%;background:linear-gradient(150deg,#1B1716,#332824)}
+  .cam-shoulders{position:absolute;left:50%;bottom:-24px;width:170px;height:105px;margin-left:-85px;border-radius:54% 54% 16% 16%;background:linear-gradient(140deg,#285444,#12372B);box-shadow:0 -8px 28px rgba(0,0,0,.2);z-index:1}
+  .cam-initial{position:absolute;left:50%;top:80px;transform:translateX(-50%);font-size:13px;font-weight:800;letter-spacing:.02em;color:#725038;z-index:3}
+  .cam-top{position:absolute;left:11px;right:11px;top:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:4}
+  .cam-lock{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:999px;background:rgba(3,15,11,.68);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(9px);font-size:8.5px;font-weight:700;color:#D9F2E6}
+  .cam-actions{display:flex;gap:6px}
+  .cam-actions span{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:rgba(3,15,11,.68);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(9px);color:#EBF8F1}
+  .cam-meta{position:absolute;left:14px;right:14px;bottom:12px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cam-meta b{font-size:10.5px;font-weight:800;color:#F4FFF8;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .cam-meta b i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#34D399;margin-right:5px;vertical-align:1px}
+
+  .dock{
+    position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;
+    display:flex;align-items:center;gap:13px;height:74px;padding:8px 16px;border-radius:27px;
+    border:1px solid rgba(167,243,208,.18);background:rgba(3,17,13,.9);
+    box-shadow:0 24px 50px -20px rgba(0,0,0,.72);backdrop-filter:blur(18px);
+  }
+  .ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:#D7ECE1;cursor:pointer;padding:0;min-width:58px}
+  .ctl .circle{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.065);color:#E5F5ED;transition:background .15s ease}
+  .ctl:hover .circle{background:rgba(255,255,255,.11)}
+  .ctl .lbl{font-size:9.5px;font-weight:800;letter-spacing:.01em;color:#D2E8DB;white-space:nowrap}
+  .ctl.speed .circle{font-size:11px;font-weight:800;letter-spacing:-.02em;color:#DDF7EA}
+  .ctl.speed.active .circle{background:rgba(16,185,129,.24);border-color:rgba(110,231,183,.4);color:#F4FFF9}
+  .ctl.primary .circle{width:50px;height:50px;border-color:rgba(167,243,208,.3);background:linear-gradient(145deg,#10B981,#059669);color:#F5FFF9;box-shadow:0 10px 22px -10px rgba(16,185,129,.6)}
+  .ctl.primary .lbl{color:#DFFBEC}
+  .ctl.rec .circle{background:linear-gradient(145deg,#34D399,#059669);position:relative}
+  .ctl.rec .circle:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(52,211,153,.5);animation:pulseRing 1.4s ease-out infinite}
+  .ctl.rec .lbl{color:#98F2CC}
+  .dock-sep{width:1px;height:35px;background:rgba(255,255,255,.12);margin:0 3px}
+  .ctl.end .circle{width:46px;height:46px;border-color:rgba(255,228,230,.22);background:linear-gradient(145deg,#FB7185,#E11D48);color:#FFF5F6;box-shadow:0 10px 22px -12px rgba(244,63,94,.7)}
+  .ctl.end .lbl{color:#FFE1E5}
+  .dock-hint{font-size:9px;color:#88A49A;margin-left:2px;max-width:92px;line-height:1.35}
+  .speed-pop{position:absolute;right:58px;bottom:calc(100% + 14px);z-index:20;width:324px;padding:16px;border-radius:22px;border:1px solid rgba(167,243,208,.2);background:linear-gradient(180deg,rgba(8,34,26,.985),rgba(4,20,15,.985));box-shadow:0 26px 60px -20px rgba(0,0,0,.8);backdrop-filter:blur(18px)}
+  .speed-pop:after{content:"";position:absolute;right:84px;bottom:-7px;width:14px;height:14px;transform:rotate(45deg);background:#041A14;border-right:1px solid rgba(167,243,208,.2);border-bottom:1px solid rgba(167,243,208,.2)}
+  .sp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .sp-head b{display:block;font-size:13px;color:#F3FFF9}
+  .sp-head small{display:block;font-size:10px;color:#8BA99B;margin-top:3px}
+  .sp-current{flex:none;border:1px solid rgba(167,243,208,.24);background:rgba(16,185,129,.14);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;color:#C9FBE5}
+  .sp-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+  .sp-opt{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:13px;padding:9px 4px;color:#C4D8CE;cursor:pointer}
+  .sp-opt b{font-size:12px;font-weight:800}
+  .sp-opt small{font-size:9px;color:#8EA89B}
+  .sp-opt.on{background:linear-gradient(145deg,#10B981,#059669);border-color:rgba(167,243,208,.35);color:#F5FFF9;box-shadow:0 10px 22px -14px rgba(16,185,129,.7)}
+  .sp-opt.on small{color:rgba(240,253,244,.8)}
+  .sp-note{margin-top:11px;font-size:9.5px;line-height:1.5;color:#91AC9E}
+
+  /* =========================================================
+     Mobile focus room
+     ========================================================= */
+  .mobile{
+    position:relative;width:390px;height:844px;overflow:hidden;border-radius:36px;color:#EAF7F0;
+    background:radial-gradient(500px 360px at 85% 0%,rgba(16,185,129,.2),transparent 64%),linear-gradient(155deg,#03110D 0%,#041A14 56%,#05241C 100%);
+    border:1px solid rgba(167,243,208,.14);box-shadow:0 30px 70px -38px rgba(4,19,15,.8);
+  }
+  .m-top{height:58px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.075)}
+  .m-brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .m-brand img{width:29px;height:29px;border-radius:10px;flex:none}
+  .m-brand b{font-size:14px;letter-spacing:-.03em;color:#F5FFF9;white-space:nowrap}
+  .m-brand b em{font-style:normal;color:var(--mint)}
+  .m-brand .m-divider{width:1px;height:19px;background:rgba(255,255,255,.14);margin:0 2px}
+  .m-brand .m-scen{font-size:10.5px;font-weight:700;color:#C7DDD2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-top-right{display:flex;align-items:center;gap:8px;flex:none}
+  .m-top-right .timer{padding:5px 8px;font-size:10.5px;gap:6px}
+  .m-mini-btn{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:#D8EEE2}
+  .m-main{position:absolute;left:0;right:0;top:58px;bottom:94px;display:flex;flex-direction:column;min-height:0}
+  .m-stage{margin:12px 12px 0;flex:none;height:286px;border-radius:24px;position:relative;overflow:hidden;border:1px solid rgba(167,243,208,.22);background:linear-gradient(135deg,#064D3B 0%,#047857 38%,#059669 72%,#10B981 115%);box-shadow:0 20px 40px -27px rgba(16,185,129,.45)}
+  .m-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(280px 270px at 90% 50%,rgba(167,243,208,.28),transparent 64%)}
+  .m-stage-copy{position:relative;z-index:2;padding:20px 0 0 20px;max-width:190px}
+  .m-live{display:inline-flex;align-items:center;gap:7px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(236,255,247,.9)}
+  .m-live i{width:6px;height:6px;border-radius:50%;background:#F87171;display:block}
+  .m-stage h1{font-size:28px;line-height:1.05;letter-spacing:-.035em;margin:11px 0 0;font-weight:800;color:#fff}
+  .m-stage-sub{font-size:10.5px;line-height:1.5;color:rgba(240,253,244,.82);margin-top:7px}
+  .m-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+  .m-tags span{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);border-radius:999px;padding:5px 7px;font-size:8.5px;font-weight:800;color:#F0FDF4}
+  .m-mascot{position:absolute;right:-22px;bottom:2px;width:206px;z-index:1;filter:drop-shadow(0 20px 20px rgba(0,0,0,.2));animation:floatY 5.5s ease-in-out infinite}
+  .m-stage-status{position:absolute;left:20px;bottom:18px;z-index:2;display:flex;align-items:center;gap:9px}
+  .m-stage-status .wave{height:23px;gap:3px}
+  .m-stage-status .wave i{width:3px}
+  .m-stage-status .wave i:nth-child(1){height:8px}
+  .m-stage-status .wave i:nth-child(2){height:17px}
+  .m-stage-status .wave i:nth-child(3){height:10px}
+  .m-stage-status .wave i:nth-child(4){height:21px}
+  .m-stage-status .wave i:nth-child(5){height:13px}
+  .m-stage-status .wave i:nth-child(6){height:9px}
+  .m-status-copy b{display:block;font-size:10px;color:#F4FFF9;font-weight:800}
+  .m-status-copy span{display:block;font-size:8.5px;color:rgba(224,248,235,.65);margin-top:1px}
+  .m-sheet{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin:10px 12px 0;border:1px solid rgba(255,255,255,.09);border-radius:24px 24px 0 0;background:linear-gradient(180deg,rgba(8,31,24,.88),rgba(4,21,16,.84));box-shadow:0 -20px 45px -30px rgba(0,0,0,.8)}
+  .m-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid rgba(255,255,255,.065)}
+  .m-sheet-head b{display:block;font-size:12px;font-weight:800;color:#F1FFF7}
+  .m-sheet-head small{display:block;font-size:9px;color:#8CA99B;margin-top:2px}
+  .m-sheet .messages{padding:12px 14px 0;gap:9px}
+  .m-sheet .msg-av{width:23px;height:23px;border-radius:8px;font-size:8px}
+  .m-sheet .bubble{font-size:10.8px;padding:8px 9px;max-width:88%}
+  .m-hints{padding:8px 14px 5px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:5px;overflow:hidden}
+  .m-hints span{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:999px;padding:4px 7px;font-size:8.5px;color:#C7DED2;white-space:nowrap}
+  .m-live-strip{margin:0 12px 7px;padding:9px 10px;border:1px dashed rgba(167,243,208,.25);border-radius:13px;background:linear-gradient(180deg,rgba(16,185,129,.1),rgba(16,185,129,.035))}
+  .m-live-strip .live-strip-head{font-size:8px;gap:5px}
+  .m-live-strip .live-strip-text{font-size:10.5px;line-height:1.45;margin-top:4px}
+  .m-live-strip .live-caret{height:11px}
+  .m-composer{margin-top:auto;padding:7px 10px 10px;display:flex;gap:6px}
+  .m-composer .field{flex:1;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);border-radius:12px;padding:9px 10px;font-size:10.5px;color:#95AFA3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-composer .send{width:35px;height:36px;border-radius:12px;display:grid;place-items:center;border:1px solid rgba(167,243,208,.16);background:rgba(16,185,129,.2);color:#A7F3D0}
+  .m-dock{position:absolute;left:12px;right:12px;bottom:12px;z-index:8;height:72px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px 11px;border-radius:25px;border:1px solid rgba(167,243,208,.18);background:rgba(3,17,13,.92);box-shadow:0 22px 40px -20px rgba(0,0,0,.75);backdrop-filter:blur(18px)}
+  .m-ctl{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:48px;border:0;background:none;color:#D7ECE1;padding:0}
+  .m-ctl .circle{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06)}
+  .m-ctl .lbl{font-size:8px;font-weight:800;color:#CEE5D9;white-space:nowrap}
+  .m-ctl.speed .circle{font-size:10px;font-weight:800;letter-spacing:-.02em}
+  .m-ctl.speed.active .circle{background:rgba(16,185,129,.24);border-color:rgba(110,231,183,.4);color:#F4FFF9}
+  .m-ctl.primary .circle{width:44px;height:44px;background:linear-gradient(145deg,#10B981,#059669);border-color:rgba(167,243,208,.28);color:#F5FFF9;box-shadow:0 8px 18px -10px rgba(16,185,129,.65)}
+  .m-ctl.primary.rec .circle{position:relative;background:linear-gradient(145deg,#34D399,#059669)}
+  .m-ctl.primary.rec .circle:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(52,211,153,.5);animation:pulseRing 1.4s ease-out infinite}
+  .m-ctl.end .circle{width:42px;height:42px;background:linear-gradient(145deg,#FB7185,#E11D48);border-color:rgba(255,228,230,.22);color:#FFF5F6}
+  .m-ctl.end .lbl{color:#FFE1E5}
+  .m-speed-sheet{position:absolute;left:12px;right:12px;bottom:94px;z-index:12;padding:15px;border-radius:22px;border:1px solid rgba(167,243,208,.2);background:linear-gradient(180deg,rgba(8,34,26,.985),rgba(4,20,15,.99));box-shadow:0 24px 55px -20px rgba(0,0,0,.82);backdrop-filter:blur(18px)}
+  .m-speed-sheet .sp-head b{font-size:12.5px}
+  .m-speed-sheet .sp-note{font-size:9px}
+
+  /* =========================================================
+     Control states / notes
+     ========================================================= */
+  .state-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .state-card{border-radius:22px;background:#061B15;border:1px solid rgba(167,243,208,.13);padding:18px;color:#EAF7F0;box-shadow:0 20px 40px -32px rgba(4,19,15,.65)}
+  .state-demo{height:104px;display:grid;place-items:center;border-radius:17px;border:1px solid rgba(255,255,255,.07);background:radial-gradient(260px 150px at 50% 0%,rgba(16,185,129,.13),transparent 70%),rgba(255,255,255,.02);margin-bottom:13px}
+  .state-card h3{font-size:13px;margin:0;color:#F2FFF8}
+  .state-card p{font-size:11.5px;color:#9DB8AA;margin:5px 0 0;line-height:1.55}
+  .state-card code{font-size:10px;color:#A7F3D0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .state-btn{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .state-btn .circle{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.065);color:#E7F7EF}
+  .state-btn .circle.primary{background:linear-gradient(145deg,#10B981,#059669);color:#F5FFF9;border-color:rgba(167,243,208,.3);box-shadow:0 10px 22px -10px rgba(16,185,129,.6)}
+  .state-btn .circle.rec{background:linear-gradient(145deg,#34D399,#059669);color:#F5FFF9;position:relative}
+  .state-btn .circle.rec:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(52,211,153,.5)}
+  .state-btn .circle.end{background:linear-gradient(145deg,#FB7185,#E11D48);color:#FFF5F6;border-color:rgba(255,228,230,.22);box-shadow:0 10px 22px -12px rgba(244,63,94,.7)}
+  .state-btn .lbl{font-size:10px;font-weight:800;color:#D5EBDD}
+  .notes{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:18px}
+  .note{border:1px solid var(--line);border-radius:20px;background:#fff;padding:20px 22px;box-shadow:0 16px 34px -28px rgba(15,23,42,.35)}
+  .note h3{margin:0 0 9px;font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .note p{margin:0;color:#475569;font-size:12.5px;line-height:1.65}
+  .note p + p{margin-top:8px}
+  .note .tag{display:inline-flex;align-items:center;gap:6px;border:1px solid #A7F3D0;background:var(--mint-tint);color:var(--deep);border-radius:999px;padding:4px 8px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+  .note.warn{background:#FFF7ED;border-color:#FED7AA}
+  .note.warn .tag{background:#FFEDD5;border-color:#FDBA74;color:#C2410C}
+  .note.warn p{color:#7C2D12}
+  .check-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+  .check-list li{display:flex;gap:9px;align-items:flex-start;color:#475569;font-size:12.5px;line-height:1.55}
+  .check-list li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--brand);margin-top:6px;box-shadow:0 0 0 4px rgba(16,185,129,.1)}
+  .fine{font-size:10.5px;color:#94A3B8;margin-top:14px;line-height:1.55}
+  a{color:var(--deep)}
+
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes waveBar{0%,100%{transform:scaleY(.42)}50%{transform:scaleY(1)}}
+  @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+  @keyframes pulseRing{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.22);opacity:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mock-bar">
+    <div class="left">
+      <span class="mock-tag">Mockup v1 · chưa triển khai</span>
+      <span class="mock-title">EnglaVox · Roleplay call UI</span>
+    </div>
+    <div class="right">
+      <span><span class="status-dot"></span>Đề xuất UI/UX</span>
+      <span>01 Jan 2027</span>
+    </div>
+  </div>
+
+  <section class="cover" style="margin-top:0">
+    <div class="cover-top">
+      <div>
+        <span class="cover-kicker">Focus mode · camera tuỳ chọn · voice-first</span>
+        <h1>Một cuộc gọi AI <em>tập trung</em><br>không bị phân tâm.</h1>
+        <p>Khi bắt đầu gọi, roleplay rời layout trang học và mở một phòng gọi toàn màn hình. AI vẫn là nhân vật chính, transcript vẫn ở bên cạnh, còn micro — camera — kết thúc cuộc gọi nằm trong một dock dễ nhận biết.</p>
+      </div>
+      <div class="cover-brand">
+        <img src="../frontend/public/brand/logo.png" alt="">
+        <b>Engla<span style="color:var(--mint)">Vox</span></b>
+      </div>
+    </div>
+    <div class="cover-chips">
+      <span class="cover-chip"><i></i>Nút voice đổi thành “Gửi ngay” khi đang nghe</span>
+      <span class="cover-chip"><i></i>Live transcript trên stage chính; mobile trong tab transcript</span>
+      <span class="cover-chip"><i></i>Tốc độ giọng AI 0.75×–1.5×</span>
+      <span class="cover-chip"><i></i>Icon kết thúc là handset rõ ràng, không gạch chéo</span>
+      <span class="cover-chip"><i></i>Camera mặc định tắt, bật khi cần</span>
+      <span class="cover-chip"><i></i>Có “Thu nhỏ” để quay lại layout roleplay</span>
+    </div>
+    <div class="cover-note">Chỉ là mockup giao diện — chưa thay đổi component, API hay hành vi ghi âm.</div>
+  </section>
+
+  <div class="flow" aria-label="Luồng vào focus mode">
+    <span class="flow-step"><b>1</b> Bấm “Bắt đầu gọi”</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><b>2</b> Vào focus mode (mặc định)</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><b>3</b> “Thu nhỏ” quay lại layout roleplay</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><b>4</b> Phiên gọi vẫn tiếp tục</span>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div>
+        <h2>Focus mode — desktop</h2>
+        <p>Camera mặc định tắt. Màn hình gọi dùng nền tối cố định để tạo cảm giác tập trung, trong khi website bên ngoài vẫn theo theme sáng/tối của người dùng.</p>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="focus" id="screen-desktop-off">
+        <header class="focus-top">
+          <div class="focus-brand">
+            <span class="fm-logo"><img src="../frontend/public/brand/logo.png" alt=""></span>
+            <span class="fm-wordmark">Engla<em>Vox</em></span>
+            <i class="top-divider"></i>
+            <span class="top-scenario">AI Receptionist</span>
+            <span class="pill pill-level">CEFR B1</span>
+          </div>
+          <div class="focus-top-right">
+            <span class="quota-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>Còn 2/2 lượt hôm nay</span>
+            <span class="timer"><i></i>05:12</span>
+            <button class="min-btn" type="button" title="Quay lại layout roleplay, cuộc gọi vẫn tiếp tục"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8"/></svg>Thu nhỏ</button>
+          </div>
+        </header>
+
+        <div class="focus-main">
+          <section class="stage" aria-label="AI đang gọi">
+            <div class="stage-copy">
+              <span class="live-line"><i></i>Đang diễn ra</span>
+              <h1>AI Receptionist</h1>
+              <p class="stage-sub">Nhận phòng khách sạn · nói tiếng Anh tự nhiên</p>
+              <div class="stage-tags">
+                <span class="stage-tag level">CEFR B1</span>
+                <span class="stage-tag">Du lịch</span>
+              </div>
+            </div>
+            <img class="ai-mascot" src="../frontend/public/brand/mascot-core/c11_headset.png" alt="Linh vật EnglaVox đeo tai nghe">
+            <div class="stage-status">
+              <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="status-copy"><b>AI đang chờ bạn...</b><span>Nhấn “Nói” để bắt đầu trả lời</span></span>
+            </div>
+          </section>
+
+          <div class="side-col">
+            <section class="panel" aria-label="Transcript">
+              <div class="panel-head">
+                <div><span class="panel-kicker">Transcript</span><b>Cuộc hội thoại</b><small>EnglaVox trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div>
+                <span class="live-caption"><i></i>Live</span>
+              </div>
+              <div class="messages">
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+              </div>
+              <div class="hints">
+                <div class="hints-label">Gợi ý</div>
+                <div class="hint-list"><span class="hint">Is breakfast included?</span><span class="hint">What time is check-out?</span></div>
+              </div>
+              <div class="composer">
+                <div class="field">Nhập câu trả lời…</div>
+                <span class="send" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="dock" aria-label="Điều khiển cuộc gọi">
+          <button class="ctl primary" type="button" title="Bắt đầu nói và gửi câu trả lời">
+            <span class="circle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span>
+            <span class="lbl">Nói</span>
+          </button>
+          <button class="ctl" type="button" title="Bật camera">
+            <span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+            <span class="lbl">Bật camera</span>
+          </button>
+          <button class="ctl" type="button" title="Tắt âm thanh AI">
+            <span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg></span>
+            <span class="lbl">Tắt âm AI</span>
+          </button>
+          <button class="ctl speed" type="button" title="Tốc độ nói của EnglaVox">
+            <span class="circle speed-value">1.0×</span>
+            <span class="lbl">Tốc độ</span>
+          </button>
+          <i class="dock-sep" aria-hidden="true"></i>
+          <button class="ctl end" type="button" title="Kết thúc cuộc gọi">
+            <span class="circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></span>
+            <span class="lbl">Kết thúc</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div>
+        <h2>Focus mode — camera bật &amp; đang nghe</h2>
+        <p>Self-view nằm cùng cột với transcript, không che mặt AI. Camera bật bằng nút trong dock, có nhãn “Chỉ trên thiết bị”. Nút voice đổi sang icon gửi và nhãn “Gửi ngay” khi đang nghe; dải “Bạn đang nói” nổi ngay trên stage chính, còn panel bên phải chỉ giữ lịch sử hội thoại.</p>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="focus" id="screen-desktop-on">
+        <header class="focus-top">
+          <div class="focus-brand">
+            <span class="fm-logo"><img src="../frontend/public/brand/logo.png" alt=""></span>
+            <span class="fm-wordmark">Engla<em>Vox</em></span>
+            <i class="top-divider"></i>
+            <span class="top-scenario">AI Receptionist</span>
+            <span class="pill pill-level">CEFR B1</span>
+          </div>
+          <div class="focus-top-right">
+            <span class="quota-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>Còn 2/2 lượt hôm nay</span>
+            <span class="timer"><i></i>05:47</span>
+            <button class="min-btn" type="button" title="Quay lại layout roleplay, cuộc gọi vẫn tiếp tục"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8"/></svg>Thu nhỏ</button>
+          </div>
+        </header>
+
+        <div class="focus-main">
+          <section class="stage" aria-label="AI đang gọi">
+            <div class="stage-copy">
+              <span class="live-line"><i></i>Đang diễn ra</span>
+              <h1>AI Receptionist</h1>
+              <p class="stage-sub">Nhận phòng khách sạn · nói tiếng Anh tự nhiên</p>
+              <div class="stage-tags">
+                <span class="stage-tag level">CEFR B1</span>
+                <span class="stage-tag">Du lịch</span>
+              </div>
+            </div>
+            <img class="ai-mascot" src="../frontend/public/brand/mascot-core/c11_headset.png" alt="Linh vật EnglaVox đeo tai nghe">
+            <div class="stage-live" role="status" aria-live="polite">
+              <div class="sl-head">
+                <span class="sl-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                Bạn đang nói
+                <span class="sl-badge">Live transcript</span>
+              </div>
+              <div class="sl-text">“I’m checking in for two nights…”<i class="live-caret"></i></div>
+              <div class="sl-hint">Tự gửi khi bạn ngừng nói · nhấn “Gửi ngay” để gửi luôn</div>
+            </div>
+          </section>
+
+          <div class="side-col">
+            <div class="camera-tile" aria-label="Camera của bạn">
+              <div class="cam-bg"></div>
+              <div class="cam-person"><div class="cam-shoulders"></div><div class="cam-head"></div><span class="cam-initial">FR</span></div>
+              <div class="cam-top">
+                <span class="cam-lock"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Chỉ trên thiết bị</span>
+                <span class="cam-actions" aria-hidden="true">
+                  <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><path d="m9 13 2-2 2 2-2 2M14 9l1.5-1.5"/></svg></span>
+                  <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+                </span>
+              </div>
+              <div class="cam-meta"><b><i></i>Bạn</b><span style="font-size:9px;color:rgba(231,250,240,.75)">Camera trước</span></div>
+            </div>
+
+            <section class="panel" aria-label="Transcript">
+              <div class="panel-head">
+                <div><span class="panel-kicker">Transcript</span><b>Cuộc hội thoại</b><small>EnglaVox trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div>
+                <span class="live-caption"><i></i>Live</span>
+              </div>
+              <div class="messages">
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+              </div>
+              <div class="hints">
+                <div class="hints-label">Gợi ý</div>
+                <div class="hint-list"><span class="hint">Is breakfast included?</span><span class="hint">What time is check-out?</span></div>
+              </div>
+              <div class="composer">
+                <div class="field">Nhập câu trả lời…</div>
+                <span class="send" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="dock" aria-label="Điều khiển cuộc gọi">
+          <button class="ctl primary rec" type="button" title="Gửi câu trả lời ngay">
+            <span class="circle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+            <span class="lbl">Gửi ngay</span>
+          </button>
+          <button class="ctl" type="button" title="Tắt camera">
+            <span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+            <span class="lbl">Tắt camera</span>
+          </button>
+          <button class="ctl" type="button" title="Tắt âm thanh AI">
+            <span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg></span>
+            <span class="lbl">Tắt âm AI</span>
+          </button>
+          <button class="ctl speed" type="button" title="Tốc độ nói của EnglaVox">
+            <span class="circle speed-value">1.0×</span>
+            <span class="lbl">Tốc độ</span>
+          </button>
+          <i class="dock-sep" aria-hidden="true"></i>
+          <button class="ctl end" type="button" title="Kết thúc cuộc gọi">
+            <span class="circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></span>
+            <span class="lbl">Kết thúc</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div>
+        <h2>Mobile — sẵn sàng &amp; đang nghe</h2>
+        <p>Bỏ sidebar và thanh điều hướng khỏi màn hình gọi. AI stage ở trên, transcript co giãn ở dưới, dock điều khiển nằm trong vùng ngón cái và chừa safe-area. Trên mobile, bản đang nghe giữ live transcript trong tab transcript, ngay phía trên ô nhập.</p>
+      </div>
+    </div>
+    <div class="frame-mobile">
+      <div class="frame">
+        <div class="mobile" id="screen-mobile-off">
+          <header class="m-top">
+            <div class="m-brand">
+              <img src="../frontend/public/brand/logo.png" alt="">
+              <b>Engla<em>Vox</em></b>
+              <i class="m-divider"></i>
+              <span class="m-scen">AI Receptionist</span>
+            </div>
+            <div class="m-top-right">
+              <span class="timer"><i></i>05:12</span>
+              <span class="m-mini-btn" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8"/></svg></span>
+            </div>
+          </header>
+          <div class="m-main">
+            <section class="m-stage" aria-label="AI đang gọi">
+              <div class="m-stage-copy">
+                <span class="m-live"><i></i>Đang diễn ra</span>
+                <h1>AI Receptionist</h1>
+                <p class="m-stage-sub">Nhận phòng khách sạn · nói tiếng Anh tự nhiên</p>
+                <div class="m-tags"><span>CEFR B1</span><span>Du lịch</span></div>
+              </div>
+              <img class="m-mascot" src="../frontend/public/brand/mascot-core/c11_headset.png" alt="">
+              <div class="m-stage-status">
+                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="m-status-copy"><b>AI đang chờ bạn...</b><span>Nhấn “Nói” để trả lời</span></span>
+              </div>
+            </section>
+            <section class="m-sheet" aria-label="Transcript">
+              <div class="m-sheet-head"><div><b>Transcript</b><small>EnglaVox trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div><span class="live-caption"><i></i>Live</span></div>
+              <div class="messages">
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+              </div>
+              <div class="m-hints"><span>Is breakfast included?</span><span>What time is check-out?</span></div>
+              <div class="m-composer"><div class="field">Nhập câu trả lời…</div><span class="send" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span></div>
+            </section>
+          </div>
+          <div class="m-dock" aria-label="Điều khiển cuộc gọi">
+            <button class="m-ctl primary" type="button"><span class="circle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span><span class="lbl">Nói</span></button>
+            <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="lbl">Bật camera</span></button>
+            <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg></span><span class="lbl">Tắt âm AI</span></button>
+            <button class="m-ctl speed" type="button"><span class="circle speed-value">1.0×</span><span class="lbl">Tốc độ</span></button>
+            <button class="m-ctl end" type="button"><span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></span><span class="lbl">Kết thúc</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="mobile" id="screen-mobile-listening">
+          <header class="m-top">
+            <div class="m-brand">
+              <img src="../frontend/public/brand/logo.png" alt="">
+              <b>Engla<em>Vox</em></b>
+              <i class="m-divider"></i>
+              <span class="m-scen">AI Receptionist</span>
+            </div>
+            <div class="m-top-right">
+              <span class="timer"><i></i>05:47</span>
+              <span class="m-mini-btn" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8"/></svg></span>
+            </div>
+          </header>
+          <div class="m-main">
+            <section class="m-stage" aria-label="AI đang gọi">
+              <div class="m-stage-copy">
+                <span class="m-live"><i></i>Đang diễn ra</span>
+                <h1>AI Receptionist</h1>
+                <p class="m-stage-sub">Nhận phòng khách sạn · nói tiếng Anh tự nhiên</p>
+                <div class="m-tags"><span>CEFR B1</span><span>Du lịch</span></div>
+              </div>
+              <img class="m-mascot" src="../frontend/public/brand/mascot-core/c11_headset.png" alt="">
+              <div class="m-stage-status">
+                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="m-status-copy"><b>Đang nghe bạn nói...</b><span>Tự gửi khi bạn ngừng nói</span></span>
+              </div>
+            </section>
+            <section class="m-sheet" aria-label="Transcript">
+              <div class="m-sheet-head"><div><b>Transcript</b><small>EnglaVox trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div><span class="live-caption"><i></i>Live</span></div>
+              <div class="messages">
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+              </div>
+              <div class="m-live-strip" aria-live="polite">
+                <div class="live-strip-head"><i class="dot"></i>Bạn đang nói<span class="live-badge">Live transcript</span></div>
+                <div class="live-strip-text">“I’m checking in for two nights…”<i class="live-caret"></i></div>
+              </div>
+              <div class="m-composer"><div class="field">Nhập câu trả lời…</div><span class="send" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span></div>
+            </section>
+          </div>
+          <div class="m-dock" aria-label="Điều khiển cuộc gọi">
+            <button class="m-ctl primary rec" type="button"><span class="circle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span class="lbl">Gửi ngay</span></button>
+            <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="lbl">Bật camera</span></button>
+            <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg></span><span class="lbl">Tắt âm AI</span></button>
+            <button class="m-ctl speed" type="button"><span class="circle speed-value">1.0×</span><span class="lbl">Tốc độ</span></button>
+            <button class="m-ctl end" type="button"><span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></span><span class="lbl">Kết thúc</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="note" style="max-width:360px">
+        <span class="tag">Mobile rules</span>
+        <h3>Ngón cái, không che nội dung</h3>
+        <p>Dock luôn nằm trong vùng ngón cái; AI stage và transcript có thể co theo chiều cao màn hình. Khi bàn phím mở, chỉ transcript co lại, dock vẫn giữ nguyên.</p>
+        <ul class="check-list" style="margin-top:14px">
+          <li>Nút voice là điểm nhấn lớn nhất.</li>
+          <li>Live transcript nằm ngay trên ô nhập, không đẩy dock ra khỏi màn hình.</li>
+          <li>Kết thúc cuộc gọi luôn tách xa nhóm micro/camera.</li>
+          <li>Camera mặc định tắt; khi bật, self-view là tile riêng, không phủ AI hay transcript.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div>
+        <h2>Control states &amp; icon sửa</h2>
+        <p>Nút voice và nút end-call phải đọc được ngay cả khi không có chữ. Nhãn chữ vẫn luôn đi kèm để hỗ trợ accessibility.</p>
+      </div>
+    </div>
+    <div class="state-grid">
+      <div class="state-card">
+        <div class="state-demo"><div class="state-btn"><span class="circle primary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span><span class="lbl">Nói</span></div></div>
+        <h3>Voice · sẵn sàng</h3>
+        <p>Dùng icon micro đơn và nhãn ngắn “Nói”; không còn mũi tên gửi vì trạng thái này chỉ bắt đầu nghe.</p>
+      </div>
+      <div class="state-card">
+        <div class="state-demo"><div class="state-btn"><span class="circle rec"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span class="lbl">Gửi ngay</span></div></div>
+        <h3>Voice · đang nghe</h3>
+        <p>Trong lúc nghe, icon đổi thành mũi tên gửi, có vòng pulse; click sẽ gửi ngay. Nhãn “Gửi ngay” thay cho “Dừng nghe”.</p>
+      </div>
+      <div class="state-card">
+        <div class="state-demo"><div class="state-btn"><span class="circle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="lbl">Bật camera</span></div></div>
+        <h3>Camera · tuỳ chọn</h3>
+        <p>Nút camera nằm cùng dock nhưng tách khỏi nút kết thúc. Trạng thái on/off được phản ánh bằng nhãn “Tắt camera”/“Bật camera” và self-view.</p>
+      </div>
+      <div class="state-card">
+        <div class="state-demo"><div class="state-btn"><span class="circle end"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></span><span class="lbl">Kết thúc</span></div></div>
+        <h3>End call · đã sửa</h3>
+        <p>Dùng handset đặc, bỏ nét gạch chéo gây rối. Nền coral đỏ là tín hiệu hành động không thể đảo ngược, luôn có tooltip và <code>aria-label</code>.</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note">
+        <span class="tag">Voice behavior</span>
+        <h3>Tự gửi khi ngừng nói — nói rõ ra, không để người học đoán</h3>
+        <p>Hiện tại app dùng Web Speech API với <code>continuous=false</code>; trình duyệt tự chốt một câu khi gặp khoảng lặng và code gửi khi có kết quả cuối. Đây là hành vi nhận dạng giọng nói của trình duyệt, không phải giới hạn file audio của ứng dụng.</p>
+        <p>Mockup giữ trải nghiệm tự nhiên đó nhưng thêm trạng thái <b>“Đang nghe…”</b>, ghi chú <b>“Tự gửi khi bạn ngừng nói”</b> và nút <b>“Gửi ngay”</b> để người học chủ động hơn. Bật <code>interimResults=true</code> để nhận văn bản tạm và hiện dần thành dải <b>“Bạn đang nói”</b> (desktop: trên stage chính; mobile: trong tab transcript); khi có kết quả cuối, dòng live chốt thành bong bóng “You” và dải live ẩn đi. Nếu trình duyệt không trả interim result, chữ chỉ xuất hiện khi câu đã chốt.</p>
+        <p>Nếu muốn câu dài không bị cắt khi ngừng lấy hơi, cần đổi sang chế độ ghi liên tục + gửi thủ công; đó là một thay đổi hành vi riêng cần duyệt.</p>
+        <div class="fine">Ứng dụng chỉ nhận transcript từ trình duyệt cho roleplay; không lưu file âm thanh. Nguồn tham khảo: <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/continuous">MDN SpeechRecognition.continuous</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/interimResults">interimResults</a>.</div>
+      </div>
+      <div class="note warn">
+        <span class="tag">Camera assumption</span>
+        <h3>Camera là self-view, chưa gửi cho AI</h3>
+        <p>Mockup giả định camera chỉ hiển thị cục bộ để tăng cảm giác “đang gọi”, mặc định tắt, xin quyền khi bật và không ghi/gửi frame nào. Nếu bạn muốn AI nhìn và phản hồi theo hình ảnh, cần một đề xuất riêng vì sẽ đổi prompt, chi phí model và privacy.</p>
+        <div class="fine">Không có API camera hay backend mới trong phạm vi mockup này. “Thu nhỏ” dự kiến chỉ đổi layout; cuộc gọi vẫn tiếp tục.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="speed-section">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div>
+        <h2>Tốc độ nói của EnglaVox</h2>
+        <p>Nút “Tốc độ” nằm trong dock và hiển thị mức hiện tại. Bấm vào sẽ mở bảng chọn nổi phía trên dock; điều khiển này chỉ áp dụng cho giọng AI, không đổi micro hay live transcript.</p>
+      </div>
+    </div>
+    <div class="frame" id="speed-desktop-mount"></div>
+    <div class="frame-mobile" style="margin-top:18px">
+      <div class="frame" id="speed-mobile-mount"></div>
+      <div class="note" style="max-width:420px">
+        <span class="tag">Speed behavior</span>
+        <h3>Tăng tốc giọng AI, không đổi micro</h3>
+        <p>Bốn mức: <b>0.75× Chậm</b>, <b>1.0× Chuẩn</b>, <b>1.25× Nhanh</b>, <b>1.5× Rất nhanh</b>. Lựa chọn áp dụng cho câu AI kế tiếp và được giữ trong phiên; nếu muốn nghe lại câu đang đọc ở tốc độ mới, cần đọc lại câu đó.</p>
+        <p>Hiện tại code đặt <code>utterance.rate = 0.95</code> cố định; khi triển khai, giá trị người dùng chọn sẽ thay cho hằng số này. Không ảnh hưởng tới tốc độ nói của người học, nhận dạng giọng nói hay transcript.</p>
+        <div class="fine">Tốc độ đọc dùng thuộc tính <code>SpeechSynthesisUtterance.rate</code> (0.1–10; 1 là tốc độ bình thường của giọng). Nguồn: <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance/rate">MDN SpeechSynthesisUtterance.rate</a>.</div>
+      </div>
+    </div>
+  </section>
+
+  <p class="fine">Mockup v1 · 01/2027 · EnglaVox. Chỉ duyệt giao diện trước; chưa có thay đổi code sản phẩm.</p>
+</div>
+<script>
+(() => {
+  const speedPop = `
+    <div class="speed-pop" role="dialog" aria-label="Tốc độ nói của EnglaVox">
+      <div class="sp-head">
+        <div><b>Tốc độ nói của EnglaVox</b><small>Chỉ áp dụng giọng AI</small></div>
+        <span class="sp-current">1.25×</span>
+      </div>
+      <div class="sp-seg">
+        <button class="sp-opt" type="button"><b>0.75×</b><small>Chậm</small></button>
+        <button class="sp-opt" type="button"><b>1.0×</b><small>Chuẩn</small></button>
+        <button class="sp-opt on" type="button"><b>1.25×</b><small>Nhanh</small></button>
+        <button class="sp-opt" type="button"><b>1.5×</b><small>Rất nhanh</small></button>
+      </div>
+      <div class="sp-note">Áp dụng cho câu AI tiếp theo · mic của bạn không đổi</div>
+    </div>`;
+  const speedSheet = `
+    <div class="m-speed-sheet" role="dialog" aria-label="Tốc độ nói của EnglaVox">
+      <div class="sp-head">
+        <div><b>Tốc độ nói của EnglaVox</b><small>Chỉ áp dụng giọng AI</small></div>
+        <span class="sp-current">1.25×</span>
+      </div>
+      <div class="sp-seg">
+        <button class="sp-opt" type="button"><b>0.75×</b><small>Chậm</small></button>
+        <button class="sp-opt" type="button"><b>1.0×</b><small>Chuẩn</small></button>
+        <button class="sp-opt on" type="button"><b>1.25×</b><small>Nhanh</small></button>
+        <button class="sp-opt" type="button"><b>1.5×</b><small>Rất nhanh</small></button>
+      </div>
+      <div class="sp-note">Áp dụng cho câu AI tiếp theo · mic của bạn không đổi</div>
+    </div>`;
+
+  const desktop = document.querySelector("#screen-desktop-off").cloneNode(true);
+  desktop.id = "screen-desktop-speed";
+  desktop.querySelector(".timer").innerHTML = "<i></i>05:30";
+  const desktopSpeed = desktop.querySelector(".ctl.speed");
+  desktopSpeed.classList.add("active");
+  desktopSpeed.querySelector(".circle").textContent = "1.25×";
+  desktop.querySelector(".dock").insertAdjacentHTML("beforeend", speedPop);
+  document.querySelector("#speed-desktop-mount").appendChild(desktop);
+
+  const mobile = document.querySelector("#screen-mobile-off").cloneNode(true);
+  mobile.id = "screen-mobile-speed";
+  mobile.querySelector(".timer").innerHTML = "<i></i>05:30";
+  const mobileSpeed = mobile.querySelector(".m-ctl.speed");
+  mobileSpeed.classList.add("active");
+  mobileSpeed.querySelector(".circle").textContent = "1.25×";
+  mobile.querySelector(".m-dock").insertAdjacentHTML("beforebegin", speedSheet);
+  document.querySelector("#speed-mobile-mount").appendChild(mobile);
+})();
+</script>
+</body>
+</html>
