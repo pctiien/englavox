@@ -10,59 +10,61 @@ When reading, modifying, or extending this codebase, AI coding agents MUST follo
 
 ```text
 ielts-speaking-ai-project/
-├── docker-compose.yml                  # Orchestrates Redis, MinIO (alpine/minio), and ai-worker
-├── .env                                # Environment variables (DeepSeek, MinIO, JWT, Payment keys)
-├── AGENTS.md                           # Agent context, invariants, and safe modification rules
-├── ARCHITECTURE.md                     # End-to-end system design, data flows, and schemas
-├── GUIDELINE.md                        # Coding standards, security conventions, and testing workflows
-├── ai-worker/                          # Python asynchronous audio & LLM grading worker
+├── docker-compose.yml
+├── .env
+├── AGENTS.md
+├── ARCHITECTURE.md
+├── ARCHITECTURE_REFACTOR_PROPOSAL_2027.md
+├── GUIDELINE.md
+├── RUN_GUIDE.md
+├── WORK_LOG.md
+├── mockups/                              # owner-review UI mockups, notes and capture helper
+├── scripts/
+│   ├── seed.sh
+│   └── check-architecture.mjs            # feature/shared boundary guardrail
+├── ai-worker/                            # Python async audio + LLM grading worker
 │   ├── Dockerfile
 │   ├── requirements.txt
-│   ├── audio_pipeline.py               # WhisperX alignment + ONNX INT8 GOP phoneme scoring
-│   ├── deepseek_grader.py              # DeepSeek API client with Context Caching & IELTS rounding
-│   └── worker.py                       # Redis BRPOP consumer, S3 downloader, HTTP callback emitter
-└── backend-springboot/                 # Spring Boot 3.x REST API, IAM, Quota, and Payment engine
-    ├── pom.xml
-    └── src/main/
-        ├── resources/
-        │   ├── application.yml
-        │   └── db/migration/
-        │       └── V1__init_schema.sql # Flyway-managed PostgreSQL DDL (auto-applied on startup)
-        └── java/com/ielts/speaking/
-            ├── SpeakingGraderApplication.java
-            ├── config/
-            │   └── S3Config.java
-            ├── controller/
-            │   ├── AdminController.java
-            │   ├── AuthController.java
-            │   ├── InternalCallbackController.java
-            │   ├── PaymentController.java
-            │   ├── PaymentWebhookController.java
-            │   └── SpeakingController.java
-            ├── dto/
-            │   └── GoogleAuthRequest.java
-            ├── entity/
-            │   ├── DailyUsageQuota.java
-            │   ├── PaymentOrder.java
-            │   ├── SpeakingSubmission.java
-            │   └── User.java
-            ├── repository/
-            │   ├── PaymentOrderRepository.java
-            │   ├── QuotaRepository.java
-            │   ├── SpeakingSubmissionRepository.java
-            │   └── UserRepository.java
-            ├── security/
-            │   ├── JwtAuthenticationFilter.java
-            │   ├── JwtService.java
-            │   ├── PayOsSignatureVerifier.java
-            │   └── SecurityConfig.java
-            └── service/
-                ├── AudioDurationService.java
-                ├── GoogleAuthService.java
-                ├── InternalCallbackService.java
-                ├── PaymentService.java
-                └── SpeakingSubmissionService.java
+│   ├── audio_pipeline.py
+│   ├── deepseek_grader.py
+│   └── worker.py
+├── backend-springboot/                   # Spring Boot 3.x REST API
+│   ├── pom.xml
+│   └── src/
+│       ├── main/resources/               # application.yml, Flyway db/migration (V1..V5)
+│       ├── main/java/com/ielts/speaking/
+│       │   ├── SpeakingGraderApplication.java
+│       │   ├── shared/{config,security}  # OpenApi/S3 config; JWT/security + UserRole
+│       │   ├── identity/{entity,repository}
+│       │   ├── auth/{controller,service,dto}
+│       │   ├── account/{controller,service,dto}
+│       │   ├── quota/{entity,repository}
+│       │   ├── billing/{controller,service,scheduler,security,entity,repository,dto}
+│       │   ├── admin/{controller,dto}
+│       │   ├── speaking/{controller,service,entity,repository,dto}
+│       │   ├── roleplay/{controller,service,dto}   # stateless live AI runtime
+│       │   └── learner/
+│       │       ├── profile/{controller,service,repository,entity,dto}
+│       │       ├── vocabulary/...                  # same controller/service/repository/entity/dto layers
+│       │       ├── mock/...
+│       │       ├── roleplay/...                    # text-only transcripts
+│       │       ├── events/...
+│       │       └── importer/{controller,service,dto}
+│       └── test/java/com/ielts/speaking/   # tests mirror feature packages
+└── frontend/                              # Next.js 14 App Router + React Query
+    ├── package.json
+    └── src/
+        ├── app/                           # routes/layouts; feature routes are thin re-exports
+        ├── features/                      # account admin auth billing dashboard flashcard history
+        │                                  # landing learner mock practice roleplay speaking vocabulary
+        │                                  # each feature owns components/, lib/ and api.ts as needed
+        └── shared/                        # api, hooks, layout, lib, theme, types.ts, ui
 ```
+
+`frontend/src/components` and `frontend/src/lib` no longer exist. Shared code must not import
+features; cross-feature imports must stay inside the allowlists in
+`scripts/check-architecture.mjs`. Run `node scripts/check-architecture.mjs` after moving code or
+adding a feature dependency.
 
 ---
 

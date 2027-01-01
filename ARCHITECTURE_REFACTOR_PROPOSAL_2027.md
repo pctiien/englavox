@@ -1,9 +1,8 @@
 # Architecture Refactor Proposal — Feature-First Layout (2027)
 
-**Status:** Approved by the owner on 2027-01-01 (approval of this proposal as written). Implementation may
-start in the phased order below; no refactor code was included in the proposal itself. The optional
-Phase 6 (controller layering cleanup) remains deferred unless separately requested. H1b UI mockups
-are a separate approval and are not covered by this approval.
+**Status:** Approved by the owner on 2027-01-01; implemented in Phases 1-5 (see the implementation
+notes in §9). The optional Phase 6 (controller layering cleanup) remains deferred unless separately
+requested. H1b UI mockups were a separate approval and are not covered by this refactor.
 **UI impact:** None — this is a code-organization refactor. API paths, response shapes, database
 schema, Flyway migrations, worker contracts and UI behavior must stay unchanged.
 **Owner decision:** approved as written on 2027-01-01; see the recorded decisions in §8. Approval
@@ -509,3 +508,20 @@ kept separate because it touches logic inside methods, not just package lines.
 
 The owner approved this proposal as written on 2027-01-01. Phase 6 remains optional and deferred.
 H1b mockups in `mockups/` are a separate approval and are not covered by this approval.
+
+## 9. Implementation notes (post-approval)
+
+All backend and frontend phases are complete. Two class-location adjustments were required during
+implementation to satisfy the shared boundary and remove the identity/billing cycle:
+
+- `UserRole` moved from `identity.entity` to `shared.security` (the `User` entity and the security
+  classes both use it).
+- `PlanType` moved from `billing.entity` to `identity.entity` (it is a user attribute used by
+  billing, speaking and roleplay).
+
+The final tree, rules and guardrail (`scripts/check-architecture.mjs`) are summarized in
+`ARCHITECTURE.md` section F and `GUIDELINE.md`. The guardrail enforces feature-level edges,
+shared/app boundaries and cross-feature controller isolation. It does not yet enforce the rule
+that cross-feature imports are limited to service/dto: several features still import
+identity/quota/billing entities and repositories as they did before the refactor. Tightening that
+is a follow-up along with the deferred optional controller-layering cleanup (Phase 6).

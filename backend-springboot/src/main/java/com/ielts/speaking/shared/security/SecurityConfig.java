@@ -1,6 +1,6 @@
 package com.ielts.speaking.shared.security;
 
-import com.ielts.speaking.identity.entity.UserRole;
+import com.ielts.speaking.shared.security.UserRole;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

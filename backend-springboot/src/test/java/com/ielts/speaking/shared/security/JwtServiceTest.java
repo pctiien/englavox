@@ -1,6 +1,6 @@
 package com.ielts.speaking.shared.security;
 
-import com.ielts.speaking.identity.entity.UserRole;
+import com.ielts.speaking.shared.security.UserRole;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.Test;
 

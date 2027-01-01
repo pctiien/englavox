@@ -10,7 +10,7 @@ import com.ielts.speaking.billing.entity.DiscountType;
 import com.ielts.speaking.billing.entity.PaymentOrder;
 import com.ielts.speaking.billing.entity.PaymentStatus;
 import com.ielts.speaking.billing.entity.PlanQueueStatus;
-import com.ielts.speaking.billing.entity.PlanType;
+import com.ielts.speaking.identity.entity.PlanType;
 import com.ielts.speaking.billing.entity.SubscriptionPackage;
 import com.ielts.speaking.identity.entity.User;
 import com.ielts.speaking.billing.entity.UserPlanQueue;

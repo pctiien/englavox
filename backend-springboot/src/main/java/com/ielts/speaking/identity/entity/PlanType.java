@@ -1,4 +1,4 @@
-package com.ielts.speaking.billing.entity;
+package com.ielts.speaking.identity.entity;
 
 /**
  * Subscription plan values stored in the {@code users.plan_type} column.

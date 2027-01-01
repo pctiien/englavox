@@ -204,8 +204,16 @@ layout still runs the history query only after the auth/learner gate. Phase 4a-4
 auth/landing/dashboard, speaking/practice/history and vocabulary/flashcard pages, components and
 feature libraries under `src/features/**`; Phase 4d-4e then moved roleplay/mock and
 billing/account/admin. Every feature route file is now a thin re-export, and the top-level
-`src/components/` and `src/lib/` folders no longer exist. Final cleanup and documentation are
-Phase 5. Feature package rules and the dependency graph are defined in the approved proposal.
+`src/components/` and `src/lib/` folders no longer exist. Phase 5 adds the boundary guardrail in
+`scripts/check-architecture.mjs` and final documentation. Two class-location corrections were
+needed while enforcing the boundary rules: `UserRole` now lives in `shared.security` (used by both
+`identity.User` and the security classes), and `PlanType` in `identity.entity` (a user attribute
+used by billing, speaking and roleplay). This removes the shared->identity and identity->billing
+edges; the backend feature graph is acyclic. Frontend cross-feature imports are explicitly
+allowlisted. The guardrail enforces feature-level edges, shared/app boundaries and cross-feature
+controller isolation; pre-existing cross-feature entity/repository imports and the optional
+controller-to-repository cleanup remain follow-ups. The script allowlists are the canonical
+current feature graph.
 
 ---
 

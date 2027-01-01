@@ -1,5 +1,7 @@
 package com.ielts.speaking.billing.entity;
 
+import com.ielts.speaking.identity.entity.PlanType;
+
 /**
  * Purchasable time-based plans and the plan they grant on payment.
  *
