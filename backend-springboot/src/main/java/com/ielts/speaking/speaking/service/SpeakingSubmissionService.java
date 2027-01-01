@@ -1,0 +1,195 @@
+package com.ielts.speaking.speaking.service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ielts.speaking.speaking.dto.SubmitAudioResponse;
+import com.ielts.speaking.entity.PlanType;
+import com.ielts.speaking.entity.QuotaSource;
+import com.ielts.speaking.speaking.entity.SpeakingSubmission;
+import com.ielts.speaking.speaking.entity.SubmissionStatus;
+import com.ielts.speaking.entity.User;
+import com.ielts.speaking.repository.QuotaRepository;
+import com.ielts.speaking.speaking.repository.SpeakingSubmissionRepository;
+import com.ielts.speaking.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+public class SpeakingSubmissionService {
+
+    private static final int FREE_DAILY_LIMIT = 7;
+    private static final int FREE_MAX_DURATION_SEC = 65;
+    private static final int PRO_MAX_DURATION_SEC = 185;
+    private static final long MAX_QUEUE_BACKLOG = 30;
+    private static final String REDIS_QUEUE_KEY = "speaking_jobs_queue";
+    private static final Set<String> ALLOWED_EXT = Set.of(".mp3", ".wav", ".m4a", ".webm", ".ogg");
+
+    private final UserRepository userRepository;
+    private final QuotaRepository quotaRepository;
+    private final SpeakingSubmissionRepository submissionRepository;
+    private final AudioDurationService durationService;
+    private final S3Client s3Client;
+    private final StringRedisTemplate redisTemplate;
+    private final ObjectMapper objectMapper;
+
+    @Value("${app.s3.bucket-name}")
+    private String bucketName;
+
+    public SpeakingSubmissionService(
+            UserRepository userRepository,
+            QuotaRepository quotaRepository,
+            SpeakingSubmissionRepository submissionRepository,
+            AudioDurationService durationService,
+            S3Client s3Client,
+            StringRedisTemplate redisTemplate,
+            ObjectMapper objectMapper
+    ) {
+        this.userRepository = userRepository;
+        this.quotaRepository = quotaRepository;
+        this.submissionRepository = submissionRepository;
+        this.durationService = durationService;
+        this.s3Client = s3Client;
+        this.redisTemplate = redisTemplate;
+        this.objectMapper = objectMapper;
+    }
+
+    @Transactional
+    public SubmitAudioResponse submitSpeakingAudio(
+            UUID userId,
+            String ieltsPart,
+            String questionText,
+            MultipartFile audioFile
+    ) {
+        Long queueSize = redisTemplate.opsForList().size(REDIS_QUEUE_KEY);
+        if (queueSize != null && queueSize >= MAX_QUEUE_BACKLOG) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "The AI grading service is overloaded. Please try again in 1 minute.");
+        }
+
+        if (audioFile.isEmpty() || audioFile.getSize() > 15 * 1024 * 1024) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Audio file is empty or exceeds 15MB.");
+        }
+        String originalFilename = audioFile.getOriginalFilename() != null ? audioFile.getOriginalFilename() : "audio.mp3";
+        String ext = originalFilename.contains(".")
+                ? originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase()
+                : ".mp3";
+        if (!ALLOWED_EXT.contains(ext)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported file format: " + ext);
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+
+        boolean isProActive = user.getPlanType() != null && user.getPlanType().isPro()
+                && user.getPlanExpiresAt() != null
+                && user.getPlanExpiresAt().isAfter(Instant.now());
+
+        Path tempFile = null;
+        try {
+            tempFile = Files.createTempFile("upload_", ext);
+            audioFile.transferTo(tempFile);
+            int actualDuration = durationService.getExactDurationSeconds(tempFile);
+
+            if (actualDuration < 3) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Audio is too short (minimum 3 seconds).");
+            }
+
+            int maxAllowedDuration = isProActive ? PRO_MAX_DURATION_SEC : FREE_MAX_DURATION_SEC;
+            if (actualDuration > maxAllowedDuration) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        String.format("Audio duration (%ds) exceeds your plan limit (max %ds).",
+                                actualDuration, maxAllowedDuration));
+            }
+
+            QuotaSource quotaSource = deductUserQuota(user, isProActive, actualDuration);
+
+            UUID submissionId = UUID.randomUUID();
+            String s3Key = String.format("submissions/%s/%s%s", userId, submissionId, ext);
+
+            s3Client.putObject(
+                    PutObjectRequest.builder()
+                            .bucket(bucketName)
+                            .key(s3Key)
+                            .contentType(audioFile.getContentType())
+                            .build(),
+                    RequestBody.fromFile(tempFile)
+            );
+
+            SpeakingSubmission submission = new SpeakingSubmission();
+            submission.setId(submissionId);
+            submission.setUserId(userId);
+            submission.setIeltsPart(ieltsPart);
+            submission.setQuestionText(questionText);
+            submission.setAudioStorageKey(s3Key);
+            submission.setDurationSeconds(actualDuration);
+            submission.setQuotaSource(quotaSource);
+            submission.setStatus(SubmissionStatus.PENDING);
+            submissionRepository.save(submission);
+
+            Map<String, Object> jobPayload = Map.of(
+                    "job_id", submissionId.toString(),
+                    "user_id", userId.toString(),
+                    "ielts_part", ieltsPart,
+                    "question", questionText,
+                    "s3_key", s3Key,
+                    "created_at", Instant.now().getEpochSecond()
+            );
+            redisTemplate.opsForList().leftPush(REDIS_QUEUE_KEY, objectMapper.writeValueAsString(jobPayload));
+
+            return new SubmitAudioResponse(
+                    submissionId.toString(),
+                    SubmissionStatus.PENDING.name(),
+                    actualDuration,
+                    quotaSource.name()
+            );
+
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "System error while processing submission.", e);
+        } finally {
+            if (tempFile != null) {
+                try { Files.deleteIfExists(tempFile); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private QuotaSource deductUserQuota(User user, boolean isProActive, int durationSeconds) {
+        if (isProActive) {
+            return QuotaSource.PRO_SUB;
+        }
+
+        if (user.getTrialEndsAt() != null && user.getTrialEndsAt().isAfter(Instant.now())) {
+            LocalDate todayVn = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+            quotaRepository.initDailyQuotaIfAbsent(user.getId(), todayVn);
+            int updated = quotaRepository.consumeDailyFreeQuota(user.getId(), todayVn, durationSeconds, FREE_DAILY_LIMIT);
+            if (updated > 0) {
+                return QuotaSource.FREE_DAILY;
+            }
+        }
+
+        int creditUpdated = quotaRepository.consumePaidCredit(user.getId());
+        if (creditUpdated > 0) {
+            return QuotaSource.PAID_CREDIT;
+        }
+
+        throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED,
+                "You have used all free gradings for today. Please upgrade to Pro or buy more credits.");
+    }
+}
