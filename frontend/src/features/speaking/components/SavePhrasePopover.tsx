@@ -12,7 +12,7 @@ import {
   type VocabEntry,
   type VocabNotebook,
   type VocabSource,
-} from "@/lib/vocab";
+} from "@/features/vocabulary/lib/vocab";
 import { CheckIcon } from "@/shared/ui/Icons";
 
 /**

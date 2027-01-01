@@ -200,8 +200,10 @@ shared foundation is Phase 3: shared UI, theme, layout, hooks, stats, types, que
 client live under `src/shared/**`, `AuthProvider` lives in `src/features/auth`, and `lib/api.ts` is
 split into `shared/api/client.ts` plus per-feature `api.ts` modules. `AppShell` now receives
 `account` and `streak` from the protected app layout so `shared` has no feature imports; the
-layout still runs the history query only after the auth/learner gate. Route files still render the
-existing pages and feature page/component extraction remains Phase 4. Feature package rules and
+layout still runs the history query only after the auth/learner gate. Phase 4a-4c moved the
+auth/landing/dashboard, speaking/practice/history and vocabulary/flashcard pages, components and
+feature libraries under `src/features/**`; their route files are now thin re-exports. Phase 4d-4e
+(roleplay/mock and billing/account/admin) and the final cleanup remain. Feature package rules and
 the dependency graph are defined in the approved proposal.
 
 ---

@@ -7,12 +7,12 @@ import {
   type VocabEntry,
   type VocabNotebook,
   type VocabSource,
-} from "@/lib/vocab";
+} from "@/features/vocabulary/lib/vocab";
 import {
   loadFlashcardReviews,
   saveFlashcardReviews,
   type FlashcardReview,
-} from "@/lib/flashcard";
+} from "@/features/flashcard/lib/flashcard";
 import { listMockSessions } from "@/lib/mock";
 import {
   fetchVocabularyState,
