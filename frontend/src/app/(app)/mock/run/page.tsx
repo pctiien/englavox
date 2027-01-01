@@ -14,7 +14,7 @@ import {
   type MockQuestion,
 } from "@/lib/mock";
 import { Card, WaveBars } from "@/shared/ui/ui";
-import { Recorder } from "@/components/Recorder";
+import { Recorder } from "@/features/speaking/components/Recorder";
 import { EyeIcon, PlayIcon, CloseIcon, CheckIcon } from "@/shared/ui/Icons";
 import { BandRing, CriterionChip } from "@/shared/ui/ui";
 

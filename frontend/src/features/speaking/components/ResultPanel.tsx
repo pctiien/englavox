@@ -10,10 +10,10 @@ import type {
   UsefulPhrase,
 } from "@/shared/types";
 import { ListIcon, MicIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
-import { PronunciationModal } from "./PronunciationModal";
+import { PronunciationModal } from "@/features/vocabulary/components/PronunciationModal";
 import { SavePhrasePopover } from "./SavePhrasePopover";
 import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/shared/ui/EnglaVoxMascot";
-import { loadVocabWithMigration, saveEntries, loadEntries, saveNotebooks, loadNotebooks, type VocabEntry, type VocabNotebook } from "@/lib/vocab";
+import { loadVocabWithMigration, saveEntries, loadEntries, saveNotebooks, loadNotebooks, type VocabEntry, type VocabNotebook } from "@/features/vocabulary/lib/vocab";
 import { getSubmissionAudio } from "@/features/speaking/api";
 
 type CriterionKey = "fluency_coherence" | "lexical_resource" | "grammatical_range_accuracy" | "pronunciation";
