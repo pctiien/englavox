@@ -350,3 +350,45 @@ export function VolumeXIcon(p: P) {
     </svg>
   );
 }
+
+export function InfoIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </svg>
+  );
+}
+
+export function ShieldIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="m12 3 8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
+export function TrashIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </svg>
+  );
+}
+
+export function DownloadIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="m9 5 7 7-7 7" />
+    </svg>
+  );
+}

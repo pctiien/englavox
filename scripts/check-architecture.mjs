@@ -47,7 +47,7 @@ const FRONTEND_ALLOWED = {
   billing: ["auth"],
   dashboard: ["auth", "speaking"],
   flashcard: ["learner", "speaking", "vocabulary"],
-  history: ["speaking"],
+  history: ["learner", "roleplay", "speaking"], // H1b: roleplay/mock history reads learner APIs and scenario catalog
   landing: ["auth"],
   learner: ["flashcard", "mock", "vocabulary"],
   mock: ["auth", "learner", "speaking"],

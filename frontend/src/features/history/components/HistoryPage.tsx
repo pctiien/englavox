@@ -1,14 +1,18 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { getHistory, getStatus, getSubmissionAudio } from "@/features/speaking/api";
 import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
 import type { HistoryItem, SubmissionResult } from "@/shared/types";
-import { Card, NotesEmptyIllustration, PageTitle, Skeleton } from "@/shared/ui/ui";
+import { Card, NotesEmptyIllustration, Skeleton } from "@/shared/ui/ui";
 import { ResultPanel } from "@/features/speaking/components/ResultPanel";
 import { CloseIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
+import HistoryTabs, { type HistoryTab } from "./HistoryTabs";
+import MockHistoryPanel from "./MockHistoryPanel";
+import RoleplayHistoryPanel from "./RoleplayHistoryPanel";
 
 const PART_FILTERS = ["All", "Part 1", "Part 2", "Part 3"];
 
@@ -19,6 +23,11 @@ interface Attempt {
 
 export default function HistoryPage() {
   const history = useQuery({ queryKey: ["history"], queryFn: getHistory });
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const activeTab: HistoryTab = tabParam === "roleplay" ? "roleplay" : tabParam === "mock" ? "mock" : "speaking";
+  const viewJobId = searchParams.get("view");
   const [part, setPart] = useState("All");
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
@@ -89,6 +98,14 @@ export default function HistoryPage() {
       setLoadingId(null);
     }
   };
+
+  useEffect(() => {
+    if (!viewJobId || activeTab !== "speaking" || selectedJobId === viewJobId) return;
+    const item = history.data?.find((entry) => entry.job_id === viewJobId);
+    if (!item) return;
+    void openAttempt(item);
+    router.replace("/history", { scroll: false });
+  }, [activeTab, history.data, router, selectedJobId, viewJobId]);
 
   const toggleGroup = (key: string) => {
     setOpenGroups((prev) => {
@@ -175,13 +192,39 @@ export default function HistoryPage() {
     );
   }
 
+  const historySub =
+    activeTab === "roleplay"
+      ? "Xem lại những gì bạn đã luyện. Phiên đang dở được ghim trên cùng để tiếp tục."
+      : "Xem lại bài luyện nói, phiên roleplay và bài thi thử của bạn.";
+  const mobileHistorySub =
+    activeTab === "roleplay"
+      ? "Phiên đang dở được ghim trên cùng."
+      : activeTab === "mock"
+        ? "Xem lại các bài thi thử đã làm."
+        : "Xem lại các bài luyện nói của bạn.";
+
   return (
     <div className="max-w-6xl">
-      <PageTitle
-        title="Lịch sử luyện tập"
-        sub="Mỗi câu hỏi gồm tất cả các lần luyện. Mở nhóm để xem từng lần."
-      />
+      <div className="mb-4">
+        <h1 className="text-2xl font-extrabold text-ink">Lịch sử</h1>
+        <p className="mt-1 text-sm text-muted">
+          <span className="sm:hidden">{mobileHistorySub}</span>
+          <span className="hidden sm:inline">{historySub}</span>
+        </p>
+      </div>
+      <HistoryTabs active={activeTab} />
 
+      <div
+        id="history-panel"
+        role="tabpanel"
+        aria-labelledby={`history-tab-${activeTab}`}
+      >
+      {activeTab === "roleplay" ? (
+        <RoleplayHistoryPanel />
+      ) : activeTab === "mock" ? (
+        <MockHistoryPanel />
+      ) : (
+        <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {PART_FILTERS.map((p) => (
           <button
@@ -396,7 +439,9 @@ export default function HistoryPage() {
           })}
         </div>
       )}
-
+        </>
+      )}
+      </div>
     </div>
   );
 }

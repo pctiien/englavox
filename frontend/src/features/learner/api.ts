@@ -198,6 +198,22 @@ export async function reviewVocabEntryApi(id: string, known: boolean): Promise<A
   );
 }
 
+export async function listMockSessionsApi(): Promise<ApiMockSession[]> {
+  return apiFetch<ApiMockSession[]>("/api/v1/learner/mock-sessions");
+}
+
+export async function getMockSessionApi(sessionId: string): Promise<ApiMockSession> {
+  return apiFetch<ApiMockSession>(
+    `/api/v1/learner/mock-sessions/${encodeURIComponent(sessionId)}`
+  );
+}
+
+export async function deleteMockSessionApi(sessionId: string): Promise<void> {
+  return apiFetch<void>(`/api/v1/learner/mock-sessions/${encodeURIComponent(sessionId)}`, {
+    method: "DELETE",
+  });
+}
+
 export async function saveMockSessionApi(payload: {
   client_ref: string;
   mode: string;

@@ -16,6 +16,7 @@ interface DialogProps {
 export function Dialog({ open, onClose, title, kicker, tone = "brand", children, footer }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -41,7 +42,10 @@ export function Dialog({ open, onClose, title, kicker, tone = "brand", children,
   return (
     <dialog
       ref={ref}
+      role="dialog"
+      aria-modal="true"
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -72,7 +76,9 @@ export function Dialog({ open, onClose, title, kicker, tone = "brand", children,
             <CloseIcon size={13} />
           </button>
         </div>
-        <div className="text-[13px] leading-relaxed text-muted">{children}</div>
+        <div id={descriptionId} className="text-[13px] leading-relaxed text-muted">
+          {children}
+        </div>
         {footer && <div className="mt-5 flex flex-wrap items-center justify-end gap-2">{footer}</div>}
       </div>
     </dialog>

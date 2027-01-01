@@ -28,6 +28,7 @@ import {
 } from "@/shared/ui/Icons";
 import {
   ROLEPLAY_SPEECH_RATES,
+  ROLEPLAY_TRANSCRIPT_PAGE_SIZE,
   ROLEPLAY_VOICE_GRACE_MS,
   formatSpeechRate,
   type RoleplayMessage,
@@ -137,6 +138,10 @@ export function RoleplayCallRoom({
   const speedPanelRef = useRef<HTMLDivElement>(null);
   const speedButtonRef = useRef<HTMLButtonElement>(null);
   const [speedOpen, setSpeedOpen] = useState(false);
+  const [hiddenCount, setHiddenCount] = useState(() =>
+    Math.max(0, messages.length - ROLEPLAY_TRANSCRIPT_PAGE_SIZE)
+  );
+  const visibleMessages = messages.slice(hiddenCount);
 
   const cameraOn = camera.status === "on";
   const cameraRequesting = camera.status === "requesting";
@@ -511,9 +516,22 @@ export function RoleplayCallRoom({
               role="log"
               aria-live="polite"
             >
-              {messages.map((message, index) =>
+              {hiddenCount > 0 && (
+                <div className="flex justify-center pb-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHiddenCount((count) => Math.max(0, count - ROLEPLAY_TRANSCRIPT_PAGE_SIZE))
+                    }
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10.5px] font-bold text-[#BFE9D3] hover:bg-white/10 sm:min-h-0"
+                  >
+                    Xem tin nhắn cũ hơn
+                  </button>
+                </div>
+              )}
+              {visibleMessages.map((message, index) =>
                 message.role === "assistant" ? (
-                  <div key={index} className="flex items-start gap-2">
+                  <div key={hiddenCount + index} className="flex items-start gap-2">
                     <span className="mt-0.5 grid h-[26px] w-[26px] shrink-0 place-items-center overflow-hidden rounded-[9px] border border-[#A7F3D0]/25 bg-[#059669]">
                       <Image src="/brand/logo.png" alt="EnglaVox" width={26} height={26} className="h-full w-full object-cover" />
                     </span>
@@ -522,7 +540,7 @@ export function RoleplayCallRoom({
                     </p>
                   </div>
                 ) : (
-                  <div key={index} className="flex items-start justify-end gap-2">
+                  <div key={hiddenCount + index} className="flex items-start justify-end gap-2">
                     <p className="max-w-[84%] rounded-[15px] rounded-tr-[5px] border border-[#6EE7B7]/20 bg-[#10B981]/15 px-3 py-2 text-[11.5px] leading-relaxed text-[#D7FCEB] sm:text-[12px]">
                       {message.content}
                     </p>
