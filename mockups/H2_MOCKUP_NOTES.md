@@ -1,7 +1,7 @@
 # H2 UI Mockups — One-Fix Learning Loop & Smart Mistake SRS (Owner Review)
 
 **Status:** design review only; awaiting owner approval.
-**Revision:** 1 (2027-01-01).
+**Revision:** 2 (2027-01-01).
 **UI-impact classification:** None for product code — this goal produces mockups only. The future H2
 implementation is a **Large UI** goal and remains gated on explicit owner approval of this set.
 
@@ -26,7 +26,8 @@ H2 turns an existing graded speaking answer into one concrete next action. The p
    history item; the old attempt is never overwritten.
 3. Persist normalized mistakes into a **Sổ lỗi** (mistake bank) reachable from Result, History,
    Vocabulary and a proposed sidebar entry (`D5`, `D6`, `D7`, `M3`, `M5`). Rows support type/status/date
-   filters, source-attempt links, “Đã xử lý” and “Bỏ qua” with reopen.
+   filters, source-attempt links, “Đã xử lý” and “Bỏ qua” with reopen, and every row has “Luyện lỗi này”
+   to start the focused retry for that mistake.
 4. Integrate **lỗi cần sửa** and **từ đã lưu** into the existing Flashcard review experience with a
    due queue, source filter, context on each card, and rating buttons that show the next interval
    (`D8`, `D9`, `M4`). FSRS vs SM-2 remains an open owner decision.
@@ -44,7 +45,7 @@ section 9).
 | D3 | `englavox_h2_d3-retry-start.png` | desktop | light | Focused retry start: same question, selected fix, recorder, quota message |
 | D4 | `englavox_h2_d4-retry-compare.png` | desktop | light | Old/new overall and criterion comparison, selected fix highlighted |
 | D5 | `englavox_h2_d5-history-pair.png` | desktop | light | History showing both attempts, “So sánh”, and the “Sổ lỗi” entry |
-| D6 | `englavox_h2_d6-mistake-bank.png` | desktop | light | Sổ lỗi: type/status/date filters, mixed statuses, source and resolve/ignore actions |
+| D6 | `englavox_h2_d6-mistake-bank.png` | desktop | light | Sổ lỗi: type/status/date filters, mixed statuses, direct “Luyện lỗi này” practice CTA, source and resolve/ignore actions |
 | D7 | `englavox_h2_d7-vocab-entry.png` | desktop | light | Sổ từ vựng with the “Sổ lỗi” entry point |
 | D8 | `englavox_h2_d8-flashcard-mistake.png` | desktop | light | Flashcard due queue with a mistake card, source context and rating intervals |
 | D9 | `englavox_h2_d9-flashcard-saved.png` | desktop | light | Flashcard saved-phrase card with shared queue and schedule/migration note |
@@ -53,7 +54,7 @@ section 9).
 | D12 | `englavox_h2_d12-result-one-fix-dark.png` | desktop | dark | Result one-fix dark-token variant |
 | M1 | `englavox_h2_m1-result-one-fix.png` | mobile | light | Result one-fix and score summary on mobile |
 | M2 | `englavox_h2_m2-retry-compare.png` | mobile | light | Mobile retry comparison |
-| M3 | `englavox_h2_m3-mistake-bank.png` | mobile | light | Mobile Sổ lỗi with filters and actions |
+| M3 | `englavox_h2_m3-mistake-bank.png` | mobile | light | Mobile Sổ lỗi with filters, “Luyện lỗi này” CTA and actions |
 | M4 | `englavox_h2_m4-flashcard-mistake.png` | mobile | light | Mobile mistake SRS card with 2×2 rating grid |
 | M5 | `englavox_h2_m5-mistake-empty.png` | mobile | light | Mobile Sổ lỗi empty state |
 | M6 | `englavox_h2_m6-result-one-fix-dark.png` | mobile | dark | Mobile result one-fix in dark mode |
@@ -66,7 +67,7 @@ as spans. Accessibility intent and component semantics are documented in section
 | Surface | Proposed route / entry | Notes |
 | --- | --- | --- |
 | Result one-fix card | Existing result view in `/practice` and the existing `/history?view=<jobId>` result view | Embedded new card; no new route and no change to grading or score calculation |
-| Start focused retry | Existing `/practice` with `retry=<sourceJobId>&fix=<mistakeId>` | Reuses the existing recorder, question, quota and grading pipeline; no new endpoint or grading contract. Final query names are an open decision. |
+| Start focused retry | Existing `/practice` with `retry=<sourceJobId>&fix=<mistakeId>`, opened from the Result one-fix card or from “Luyện lỗi này” on any Sổ lỗi row | Reuses the existing recorder, same question, quota and grading pipeline; no new endpoint or grading contract. Final query names are an open decision. |
 | Reopen comparison from History | Extend the existing `/history?view=<newJobId>` result view with `compare=<previousJobId>` | The “So sánh” action in D5 reopens the comparison for two attempts of the same question. Final param naming is open. |
 | Sổ lỗi (mistake bank) | New `/mistakes`; proposed sidebar item “Sổ lỗi” | Entry points in Result card, History header, Vocabulary header and sidebar. Sidebar-item addition is an open decision. |
 | Source attempt | Existing `/history?view=<sourceJobId>` | “Xem bài gốc” opens the original graded result, never re-scores it. |
@@ -146,8 +147,9 @@ Rules to preserve in the implementation:
 
 ### 6.2 H2.3 — retry and comparison
 
-- The focused retry starts from the one-fix card and keeps the **same question, part and rubric**.
-  It does not create a new question, change the AI prompt or change how grading works.
+- The focused retry starts from the one-fix card or from “Luyện lỗi này” on any Sổ lỗi row, and
+  keeps the **same question, part and rubric**. It does not create a new question, change the AI
+  prompt or change how grading works.
 - D3 shows the focused fix, the same question, the existing recorder area and the quota message
   “Ghi lại dùng 1 lượt miễn phí hôm nay”. The final count/remaining message is owned by the existing
   quota UX; no new quota type is introduced.
@@ -171,7 +173,9 @@ Rules to preserve in the implementation:
   Bỏ qua), date (Mọi thời gian / proposed 7 days / 30 days / custom) and newest-first sort.
 - **Row content:** type chip, title, status, source question, source date, due/status date, and
   evidence/context. On mobile the same content stacks; actions remain full-width and tappable.
-- **Actions:** “Xem bài gốc” opens the existing graded result; “Đã xử lý” and “Bỏ qua” change status;
+- **Actions:** “Luyện lỗi này” opens the focused retry for that normalized mistake on its source
+  question/part with the fix preselected; it is the primary action on open, resolved and ignored rows.
+  “Xem bài gốc” opens the existing graded result; “Đã xử lý” and “Bỏ qua” change status;
   resolved/ignored rows expose “Mở lại”. Status changes use the H2 toast feedback. No destructive
   delete of learning data is proposed.
 - **Entry points:** result card, History header, Vocabulary action row and the proposed sidebar
@@ -282,14 +286,17 @@ without a separate owner-approved slice.
    and the due queue.
 7. **H2.6 scope:** confirm shadowing remains a later P1 slice (current proposal) or ask for a
    separate mockup set first.
-8. **Cross-surface entry copy:** the proposed History/Vocabulary buttons use “Sổ lỗi”; confirm that
-   label versus “Lỗi cần sửa” for consistency with product language.
+8. **Cross-surface entry copy:** the proposed History/Vocabulary buttons use “Sổ lỗi” and the row CTA
+   uses “Luyện lỗi này”; confirm those labels versus “Lỗi cần sửa” / “Sửa lỗi này” for consistency
+   with product language.
 
 ## 11. Verification performed for this design goal
 
-- `node mockups/scripts/capture_h2_mockups.mjs` captured **18/18** artboards.
+- `node mockups/scripts/capture_h2_mockups.mjs` captured **18/18** artboards. Revision 2 re-ran the
+  full capture after adding the Sổ lỗi “Luyện lỗi này” CTA.
 - Capture checks: 11 desktop shell boards + 6 mobile shell boards; the states board is intentionally
-  shell-less; 0 empty content hosts; 0 broken images; 0 horizontal overflow; 0 runtime exceptions.
+  shell-less; 0 empty content hosts; 0 broken images; 0 placeholder text; 0 horizontal overflow; 0
+  runtime exceptions.
 - Screenshot dimensions: desktop 1440×940 (D10 states 1440×1198); mobile 390×820, with M3/M4 expanding
   to fit their stacked content.
 - Visual review confirmed: one-fix/no-fix states, retry steps and comparison deltas, both attempts in
@@ -315,3 +322,6 @@ Recommended review order:
   and entry points, H2.1 data implications, deterministic one-fix proposal, FSRS/SM-2 decision
   notes, migration notes, accessibility/responsive rules, H2.7 events and open decisions. No
   product code or schema change.
+- **Revision 2 (2027-01-01):** added “Luyện lỗi này” primary CTA on every Sổ lỗi row (desktop D6 and
+  mobile M3), pointing to the focused retry for that mistake on its source question; updated notes,
+  routes, actions, verification and open copy decisions. No product code or schema change.

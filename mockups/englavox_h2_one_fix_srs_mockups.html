@@ -559,6 +559,7 @@
   .m-vocab-actions .btn { width: 100%; }
   .m-actions-stack { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .m-actions-stack .btn { width: 100%; }
+  .m-mistake .mistake-actions .mistake-practice { flex: 1 0 100%; }
 
 </style>
 </head>
@@ -1062,8 +1063,9 @@
     <div class="mistake-evidence"><span class="evidence">${svg('volume', 13)} Bạn đọc /sɪŋk/</span><span class="evidence">Từ 42/100</span><span class="evidence">Lặp lại 2 lần</span></div>
   </div>
   <div class="mistake-actions">
+    <span class="btn btn-primary btn-sm mistake-practice">${svg('repeat', 12)} Luyện lỗi này</span>
     <span class="btn btn-outline btn-sm">Xem bài gốc</span>
-    <span class="btn btn-primary btn-sm">${svg('check', 12)} Đã xử lý</span>
+    <span class="btn btn-outline btn-sm">${svg('check', 12)} Đã xử lý</span>
     <span class="btn btn-ghost btn-sm">Bỏ qua</span>
   </div>
 </article>
@@ -1074,8 +1076,9 @@
     <p class="mistake-quote">“I <b>have visited</b> my grandmother last weekend.” <span class="arrow">→</span> “I <b>visited</b> my grandmother last weekend.”</p>
   </div>
   <div class="mistake-actions">
+    <span class="btn btn-primary btn-sm mistake-practice">${svg('repeat', 12)} Luyện lỗi này</span>
     <span class="btn btn-outline btn-sm">Xem bài gốc</span>
-    <span class="btn btn-primary btn-sm">${svg('check', 12)} Đã xử lý</span>
+    <span class="btn btn-outline btn-sm">${svg('check', 12)} Đã xử lý</span>
     <span class="btn btn-ghost btn-sm">Bỏ qua</span>
   </div>
 </article>
@@ -1086,6 +1089,7 @@
     <p class="mistake-quote">“Music helps me <b>take my mind off</b> stress.”</p>
   </div>
   <div class="mistake-actions">
+    <span class="btn btn-primary btn-sm mistake-practice">${svg('repeat', 12)} Luyện lỗi này</span>
     <span class="btn btn-outline btn-sm">Xem bài gốc</span>
     <span class="btn btn-outline btn-sm">Mở lại</span>
   </div>
@@ -1097,11 +1101,12 @@
     <div class="mistake-evidence"><span class="evidence">${svg('volume', 13)} Bạn đọc /briːs/</span><span class="evidence">Từ 38/100</span><span class="evidence">Lặp lại 3 lần</span></div>
   </div>
   <div class="mistake-actions">
+    <span class="btn btn-primary btn-sm mistake-practice">${svg('repeat', 12)} Luyện lỗi này</span>
     <span class="btn btn-outline btn-sm">Xem bài gốc</span>
     <span class="btn btn-outline btn-sm">Mở lại</span>
   </div>
 </article>
-<div class="note" style="margin-top:4px">${svg('info', 15)}<div>Mỗi lỗi được gom từ kết quả chấm; cùng một lỗi không tạo thẻ trùng. Bạn có thể mở lại lỗi đã bỏ qua hoặc đã xử lý bất cứ lúc nào.</div></div>
+<div class="note" style="margin-top:4px">${svg('info', 15)}<div>Mỗi lỗi được gom từ kết quả chấm; cùng một lỗi không tạo thẻ trùng. “Luyện lỗi này” mở lại đúng câu hỏi gốc với lỗi đó; bạn có thể mở lại lỗi đã bỏ qua/đã xử lý bất cứ lúc nào.</div></div>
 `;
   CONTENT["d7-vocab-entry"] = `
 <div class="page-head">
@@ -1393,7 +1398,7 @@
     <div class="mistake-source">Từ bài: What do you do in your free time? <span class="dot"></span> 29/12/2026 <span class="dot"></span> Ôn hôm nay</div>
     <div class="mistake-evidence"><span class="evidence">${svg('volume', 12)} /sɪŋk/ · 42/100</span><span class="evidence">Lặp lại 2 lần</span></div>
   </div>
-  <div class="mistake-actions"><span class="btn btn-outline btn-sm">Xem bài gốc</span><span class="btn btn-primary btn-sm">${svg('check', 12)} Đã xử lý</span><span class="btn btn-ghost btn-sm">Bỏ qua</span></div>
+  <div class="mistake-actions"><span class="btn btn-primary btn-sm mistake-practice">${svg('repeat', 12)} Luyện lỗi này</span><span class="btn btn-outline btn-sm">Xem bài gốc</span><span class="btn btn-outline btn-sm">${svg('check', 12)} Đã xử lý</span><span class="btn btn-ghost btn-sm">Bỏ qua</span></div>
 </article>
 <article class="card mistake-card m-mistake">
   <div class="mistake-main">
@@ -1401,7 +1406,7 @@
     <div class="mistake-source">Từ bài: What do you do in your free time? <span class="dot"></span> 29/12/2026 <span class="dot"></span> Ôn 31/12</div>
     <p class="mistake-quote">“I <b>have visited</b> my grandmother last weekend.” <span class="arrow">→</span> “I <b>visited</b> my grandmother last weekend.”</p>
   </div>
-  <div class="mistake-actions"><span class="btn btn-outline btn-sm">Xem bài gốc</span><span class="btn btn-primary btn-sm">${svg('check', 12)} Đã xử lý</span><span class="btn btn-ghost btn-sm">Bỏ qua</span></div>
+  <div class="mistake-actions"><span class="btn btn-primary btn-sm mistake-practice">${svg('repeat', 12)} Luyện lỗi này</span><span class="btn btn-outline btn-sm">Xem bài gốc</span><span class="btn btn-outline btn-sm">${svg('check', 12)} Đã xử lý</span><span class="btn btn-ghost btn-sm">Bỏ qua</span></div>
 </article>
 <article class="card mistake-card m-mistake">
   <div class="mistake-main">
@@ -1409,9 +1414,9 @@
     <div class="mistake-source">Từ bài: Describe a person who is important to you. <span class="dot"></span> 28/12/2026</div>
     <p class="mistake-quote">“Music helps me <b>take my mind off</b> stress.”</p>
   </div>
-  <div class="mistake-actions"><span class="btn btn-outline btn-sm">Xem bài gốc</span><span class="btn btn-outline btn-sm">Mở lại</span></div>
+  <div class="mistake-actions"><span class="btn btn-primary btn-sm mistake-practice">${svg('repeat', 12)} Luyện lỗi này</span><span class="btn btn-outline btn-sm">Xem bài gốc</span><span class="btn btn-outline btn-sm">Mở lại</span></div>
 </article>
-<div class="note">${svg('info', 15)}<div>Mỗi lỗi được gom từ kết quả chấm; cùng một lỗi không tạo thẻ trùng.</div></div>
+<div class="note">${svg('info', 15)}<div>Mỗi lỗi được gom từ kết quả chấm; “Luyện lỗi này” mở đúng câu hỏi gốc với lỗi đó.</div></div>
 `;
   CONTENT["m4-flashcard-mistake"] = `
 <div class="page-head" style="margin-bottom:10px">
