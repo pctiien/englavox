@@ -1,11 +1,11 @@
 package com.ielts.speaking.roleplay.service;
 
-import com.ielts.speaking.service.PlanQueueService;
-import com.ielts.speaking.entity.DailyUsageQuota;
-import com.ielts.speaking.entity.PlanType;
-import com.ielts.speaking.entity.User;
-import com.ielts.speaking.repository.QuotaRepository;
-import com.ielts.speaking.repository.UserRepository;
+import com.ielts.speaking.billing.service.PlanQueueService;
+import com.ielts.speaking.quota.entity.DailyUsageQuota;
+import com.ielts.speaking.billing.entity.PlanType;
+import com.ielts.speaking.identity.entity.User;
+import com.ielts.speaking.quota.repository.QuotaRepository;
+import com.ielts.speaking.identity.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

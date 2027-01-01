@@ -1,9 +1,9 @@
 package com.ielts.speaking.roleplay.service;
 
-import com.ielts.speaking.service.PlanQueueService;
-import com.ielts.speaking.entity.User;
-import com.ielts.speaking.repository.QuotaRepository;
-import com.ielts.speaking.repository.UserRepository;
+import com.ielts.speaking.billing.service.PlanQueueService;
+import com.ielts.speaking.identity.entity.User;
+import com.ielts.speaking.quota.repository.QuotaRepository;
+import com.ielts.speaking.identity.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

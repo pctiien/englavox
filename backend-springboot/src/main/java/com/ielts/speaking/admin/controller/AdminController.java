@@ -1,7 +1,7 @@
 package com.ielts.speaking.admin.controller;
 
 import com.ielts.speaking.admin.dto.AdminUserBanResponse;
-import com.ielts.speaking.repository.UserRepository;
+import com.ielts.speaking.identity.repository.UserRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.redis.core.StringRedisTemplate;
