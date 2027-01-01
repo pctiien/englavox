@@ -159,6 +159,34 @@ Authenticated via `X-Internal-Api-Key` header matching `app.internal.api-key`:
 - **Never hide a premature merge.** If a high-risk PR was merged prematurely, report it, offer
   post-hoc review or a revert PR, and never silently rewrite `main`.
 
+### 5.2 UI Impact Gate (Owner Instruction — 2027-01-01)
+
+Before creating or starting any new goal, the agent MUST first analyse whether the goal needs UI
+and record a UI-impact classification in the goal, backlog entry, or PR description:
+
+- **None** — no user-visible UI change: backend, data, infrastructure, docs, or tests only.
+- **Small** — minor changes inside existing screens and approved patterns: copy, spacing,
+  loading/empty/error states, or a small control; no new screen, modal, navigation flow, or
+  materially new interaction model.
+- **Large** — any new screen, modal, or navigation flow, a meaningful redesign, or multiple/
+  material UI changes across screens or states.
+
+Rules for Large UI:
+
+- Send the owner UI mockups (desktop and mobile; relevant light/dark and loading/empty/error/
+  success states) and obtain **explicit approval before coding**.
+- Do not create a Large-UI goal, or start its UI implementation, before that approval. A request
+  to "add", "build", or "continue" is not UI design approval.
+- If a goal is split, non-UI foundation work may proceed only when it adds no new UI; its
+  Large-UI slices remain gated and need their own approved mockups.
+- If the UI-impact classification is uncertain, treat it as Large and ask the owner.
+- Record the classification in the goal or PR (for example, "UI impact: none — data/API only").
+  For concepts already covered by a previously approved mockup, reference that approval.
+- None and Small goals still follow Section 6 (UI parity, testing, and owner review).
+
+This gate applies to every goal created from 2027-01-01 onward and overrides any earlier assumption
+that a request to implement is sufficient for UI work.
+
 ---
 
 ## 6. Goal Completion Standard (Owner Instruction — 2026-12-31)
@@ -194,6 +222,9 @@ include all of the following in the goal objective/acceptance criteria and MUST 
    only after the owner explicitly approves the final PR head. **All other changes may be
    auto-merged after verification and reported.** When in doubt about side-effect/regression
    risk, treat it as high-risk and wait.
+
+The UI-impact classification and any required mockup approval (§5.2) are preconditions for
+starting any goal.
 
 When the owner says "set a goal for …", the agent automatically adds this standard to the
 goal and follows the order above unless the owner explicitly overrides it.
