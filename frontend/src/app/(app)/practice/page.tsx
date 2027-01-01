@@ -5,18 +5,19 @@ import type { ReactNode, Ref } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { ApiError, getHistory, getStatus, getSubmissionAudio, submitAudio } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import type { HistoryItem, JobStatus, SubmissionStatus, SubmissionResult } from "@/lib/types";
+import { ApiError } from "@/shared/api/client";
+import { getHistory, getStatus, getSubmissionAudio, submitAudio } from "@/features/speaking/api";
+import { useAuth } from "@/features/auth";
+import type { HistoryItem, JobStatus, SubmissionStatus, SubmissionResult } from "@/shared/types";
 import { questionsByPart, PART1_TOPICS, PART3_TOPICS, type PracticeQuestion } from "@/lib/questions";
 import { topicKey, useForecastPrefs, orderTopics, topicStatus, questionDoneKey } from "@/lib/forecast";
-import { useHistoryLayer } from "@/lib/useHistoryLayer";
-import { Card, PageTitle } from "@/components/ui";
+import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
+import { Card, PageTitle } from "@/shared/ui/ui";
 import { Recorder } from "@/components/Recorder";
 import { ResultPanel } from "@/components/ResultPanel";
 import { GradingWait } from "@/components/GradingWait";
-import { CheckIcon, PlayIcon } from "@/components/Icons";
-import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/components/EnglaVoxMascot";
+import { CheckIcon, PlayIcon } from "@/shared/ui/Icons";
+import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/shared/ui/EnglaVoxMascot";
 
 /** History row extended with lazily loaded details used by the UI. */
 type HItem = HistoryItem & {

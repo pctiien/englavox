@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Card, PageTitle } from "@/components/ui";
-import { EnglaVoxMascotRun } from "@/components/EnglaVoxMascot";
+import { Card, PageTitle } from "@/shared/ui/ui";
+import { EnglaVoxMascotRun } from "@/shared/ui/EnglaVoxMascot";
 import { listMockSessions } from "@/lib/mock";
-import { useHistoryLayer } from "@/lib/useHistoryLayer";
+import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
 
 const MODES = [
   { id: "full", name: "Full test", desc: "Part 1, 2, 3 như thi thật · 10 câu", mins: "11–14 phút", hot: true },

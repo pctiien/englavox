@@ -1,7 +1,7 @@
 "use client";
 
-import { MoonIcon, SunIcon } from "./Icons";
-import { useTheme } from "@/lib/theme";
+import { MoonIcon, SunIcon } from "@/shared/ui/Icons";
+import { useTheme } from "./theme";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, toggleTheme } = useTheme();

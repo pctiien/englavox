@@ -1,7 +1,7 @@
 "use client";
 
-import type { SubmissionStatus } from "@/lib/types";
-import { CheckIcon } from "./Icons";
+import type { SubmissionStatus } from "@/shared/types";
+import { CheckIcon } from "@/shared/ui/Icons";
 
 const STEPS: { key: SubmissionStatus; label: string; hint: string }[] = [
   { key: "PENDING", label: "Nhận audio", hint: "Đang tải câu trả lời của bạn lên…" },

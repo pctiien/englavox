@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 import {
   AlertTriangleIcon,
   ArrowUpIcon,
@@ -25,7 +25,7 @@ import {
   SwitchCameraIcon,
   Volume2Icon,
   VolumeXIcon,
-} from "@/components/Icons";
+} from "@/shared/ui/Icons";
 import {
   ROLEPLAY_SPEECH_RATES,
   ROLEPLAY_VOICE_GRACE_MS,

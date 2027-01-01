@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { PageTitle } from "@/components/ui";
-import { CloseIcon, PauseIcon, PlayIcon } from "@/components/Icons";
+import { PageTitle } from "@/shared/ui/ui";
+import { CloseIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
 import { PronunciationModal } from "@/components/PronunciationModal";
-import { useHistoryLayer } from "@/lib/useHistoryLayer";
+import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
 import {
   addEntry,
   createNotebook,

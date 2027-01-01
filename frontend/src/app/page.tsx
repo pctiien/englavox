@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { BandRing, CriterionChip } from "@/components/ui";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
-import { useAuth } from "@/lib/auth";
+import { ThemeToggle } from "@/shared/theme/ThemeToggle";
+import { BandRing, CriterionChip } from "@/shared/ui/ui";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
+import { useAuth } from "@/features/auth";
 
 export default function LandingPage() {
   const { token, ready } = useAuth();

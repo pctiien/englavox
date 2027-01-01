@@ -1,6 +1,6 @@
 "use client";
 
-import { getAccessToken } from "@/lib/api";
+import { getAccessToken } from "@/shared/api/client";
 
 export const LEARNER_SYNC_OWNER_KEY = "englavox_learner_sync_owner_v1";
 

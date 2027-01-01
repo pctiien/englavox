@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckIcon, MicIcon, MicOffIcon } from "./Icons";
+import { CheckIcon, MicIcon, MicOffIcon } from "@/shared/ui/Icons";
 
 type RecorderState = "idle" | "recording" | "preview" | "uploading";
 

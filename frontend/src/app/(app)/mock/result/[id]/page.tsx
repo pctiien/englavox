@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { getStatus } from "@/lib/api";
-import type { SubmissionResult } from "@/lib/types";
+import { getStatus } from "@/features/speaking/api";
+import type { SubmissionResult } from "@/shared/types";
 import { getMockSession, type MockSession } from "@/lib/mock";
-import { BandRing, Card, CriterionChip, PageTitle, Skeleton } from "@/components/ui";
-import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/components/EnglaVoxMascot";
+import { BandRing, Card, CriterionChip, PageTitle, Skeleton } from "@/shared/ui/ui";
+import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/shared/ui/EnglaVoxMascot";
 
 export default function MockResultPage() {
   const params = useParams<{ id: string }>();

@@ -8,13 +8,13 @@ import type {
   MispronouncedWord,
   SubmissionResult,
   UsefulPhrase,
-} from "@/lib/types";
-import { ListIcon, MicIcon, PauseIcon, PlayIcon } from "./Icons";
+} from "@/shared/types";
+import { ListIcon, MicIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
 import { PronunciationModal } from "./PronunciationModal";
 import { SavePhrasePopover } from "./SavePhrasePopover";
-import { EnglaVoxMascot, type EnglaVoxMascotState } from "./EnglaVoxMascot";
+import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/shared/ui/EnglaVoxMascot";
 import { loadVocabWithMigration, saveEntries, loadEntries, saveNotebooks, loadNotebooks, type VocabEntry, type VocabNotebook } from "@/lib/vocab";
-import { getSubmissionAudio } from "@/lib/api";
+import { getSubmissionAudio } from "@/features/speaking/api";
 
 type CriterionKey = "fluency_coherence" | "lexical_resource" | "grammatical_range_accuracy" | "pronunciation";
 type PanelTab = "feedback" | "fixes";

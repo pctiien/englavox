@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, PageTitle, Skeleton } from "@/components/ui";
-import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { Card, PageTitle, Skeleton } from "@/shared/ui/ui";
+import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 import { RoleplayCallRoom } from "@/components/RoleplayCallRoom";
-import { HeadphonesIcon } from "@/components/Icons";
-import { ApiError, getRoleplayReply, getRoleplayScenarios } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { HeadphonesIcon } from "@/shared/ui/Icons";
+import { ApiError } from "@/shared/api/client";
+import { getRoleplayReply, getRoleplayScenarios } from "@/features/roleplay/api";
+import { useAuth } from "@/features/auth";
 import { useLocalCamera } from "@/lib/useLocalCamera";
-import { useHistoryLayer } from "@/lib/useHistoryLayer";
+import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
 import {
   beginRoleplayPersist,
   endRoleplayPersist,

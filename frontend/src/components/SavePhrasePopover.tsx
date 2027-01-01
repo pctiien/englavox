@@ -13,7 +13,7 @@ import {
   type VocabNotebook,
   type VocabSource,
 } from "@/lib/vocab";
-import { CheckIcon } from "./Icons";
+import { CheckIcon } from "@/shared/ui/Icons";
 
 /**
  * Small popover anchored to a phrase's save icon (not a centered modal).

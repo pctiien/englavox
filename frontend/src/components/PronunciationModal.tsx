@@ -6,16 +6,16 @@ import {
   CloseIcon,
   MicIcon,
   PlayIcon,
-} from "./Icons";
+} from "@/shared/ui/Icons";
+import { ApiError } from "@/shared/api/client";
 import {
-  ApiError,
   getIpaForText,
   getPronunciationCheck,
   startPronunciationCheck,
   type PhonemeScore,
   type PronunciationCheckResult,
-} from "@/lib/api";
-import { EnglaVoxMascot } from "./EnglaVoxMascot";
+} from "@/features/speaking/api";
+import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
 
 interface PronunciationModalProps {
   word: string;

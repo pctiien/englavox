@@ -1,4 +1,4 @@
-import type { HistoryItem } from "./types";
+import type { HistoryItem } from "@/shared/types";
 
 export function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
