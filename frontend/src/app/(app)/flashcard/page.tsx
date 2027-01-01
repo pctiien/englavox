@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Card } from "@/components/ui";
-import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
-import { CheckIcon, FlameIcon, PlayIcon } from "@/components/Icons";
-import { getIpaForText } from "@/lib/api";
+import { Card } from "@/shared/ui/ui";
+import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
+import { CheckIcon, FlameIcon, PlayIcon } from "@/shared/ui/Icons";
+import { getIpaForText } from "@/features/speaking/api";
 import { loadVocabWithMigration, type VocabEntry, type VocabNotebook } from "@/lib/vocab";
 import {
   getFlashcardProgress,

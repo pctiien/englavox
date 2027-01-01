@@ -11,16 +11,14 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { getMe, googleLogin, logout as apiLogout } from "./api";
 import {
-  getMe,
-  googleLogin,
-  logout as apiLogout,
+  getAccessToken,
   setAccessToken,
   setOnAuthLost,
-  getAccessToken,
   silentRefresh,
-} from "./api";
-import type { Account } from "./types";
+} from "@/shared/api/client";
+import type { Account } from "@/shared/types";
 
 interface AuthContextValue {
   ready: boolean;

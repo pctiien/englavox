@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getHistory } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import { heatmapCells, streakDays } from "@/lib/stats";
+import { getHistory } from "@/features/speaking/api";
+import { useAuth } from "@/features/auth";
+import { heatmapCells, streakDays } from "@/shared/lib/stats";
 import {
   Card,
   EmptyIllustration,
   Skeleton,
   StatCard,
-} from "@/components/ui";
-import { FlameIcon, HandIcon, MicIcon } from "@/components/Icons";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+} from "@/shared/ui/ui";
+import { FlameIcon, HandIcon, MicIcon } from "@/shared/ui/Icons";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 
 function heatClass(count: number) {
   if (count <= 0) return "bg-surface-3";

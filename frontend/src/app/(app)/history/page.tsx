@@ -3,12 +3,12 @@
 import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { getHistory, getStatus, getSubmissionAudio } from "@/lib/api";
-import { useHistoryLayer } from "@/lib/useHistoryLayer";
-import type { HistoryItem, SubmissionResult } from "@/lib/types";
-import { Card, NotesEmptyIllustration, PageTitle, Skeleton } from "@/components/ui";
+import { getHistory, getStatus, getSubmissionAudio } from "@/features/speaking/api";
+import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
+import type { HistoryItem, SubmissionResult } from "@/shared/types";
+import { Card, NotesEmptyIllustration, PageTitle, Skeleton } from "@/shared/ui/ui";
 import { ResultPanel } from "@/components/ResultPanel";
-import { CloseIcon, PauseIcon, PlayIcon } from "@/components/Icons";
+import { CloseIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
 
 const PART_FILTERS = ["All", "Part 1", "Part 2", "Part 3"];
 

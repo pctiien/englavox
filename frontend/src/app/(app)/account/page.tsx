@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/lib/auth";
-import { Card, PageTitle } from "@/components/ui";
-import { CheckIcon, StarIcon } from "@/components/Icons";
-import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { useAuth } from "@/features/auth";
+import { Card, PageTitle } from "@/shared/ui/ui";
+import { CheckIcon, StarIcon } from "@/shared/ui/Icons";
+import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 
 function fmtDate(d: string | null | undefined) {
   if (!d) return "—";

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getPaymentHistory } from "@/lib/api";
-import { Card, PageTitle, Skeleton } from "@/components/ui";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { getPaymentHistory } from "@/features/billing/api";
+import { Card, PageTitle, Skeleton } from "@/shared/ui/ui";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 
 const STATUS_LABEL: Record<string, string> = {
   PAID: "Đã thanh toán",

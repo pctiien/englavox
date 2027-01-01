@@ -15,12 +15,9 @@ import {
   SparklesIcon,
   UserIcon,
   VocabIcon,
-} from "./Icons";
-import { ThemeToggle } from "./ThemeToggle";
-import { useAuth } from "@/lib/auth";
-import { useQuery } from "@tanstack/react-query";
-import { getHistory } from "@/lib/api";
-import { streakDays } from "@/lib/stats";
+} from "@/shared/ui/Icons";
+import { ThemeToggle } from "@/shared/theme/ThemeToggle";
+import type { Account } from "@/shared/types";
 
 const NAV = [
   { group: "Luyện tập", items: [
@@ -43,8 +40,7 @@ function initials(email?: string | null) {
   return email.slice(0, 2).toUpperCase();
 }
 
-function SidebarQuota() {
-  const { account } = useAuth();
+function SidebarQuota({ account }: { account: Account | null }) {
   if (!account) return null;
   const q = account.quota;
   const pct = Math.min(100, Math.round((q.free_used_today / q.free_daily_limit) * 100));
@@ -66,17 +62,14 @@ function SidebarQuota() {
   );
 }
 
-function TopbarStatus() {
-  const { account } = useAuth();
-  const history = useQuery({ queryKey: ["history"], queryFn: getHistory });
+function TopbarStatus({ account, streak }: { account: Account | null; streak: number }) {
   if (!account) return null;
   const q = account.quota;
-  const days = streakDays(history.data ?? []);
   return (
     <>
       <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#FED7AA] bg-amber-soft px-2.5 py-1 text-[12px] font-extrabold text-amber-deep">
         <FlameIcon size={13} className="text-amber" />
-        {days} ngày
+        {streak} ngày
       </span>
       <span className="hidden md:inline-flex items-center rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12px] font-semibold text-muted">
         {q.pro_active ? "Pro · không giới hạn" : `${q.free_used_today} / ${q.free_daily_limit} lượt`}
@@ -88,12 +81,15 @@ function TopbarStatus() {
 export function AppShell({
   children,
   breadcrumb,
+  account,
+  streak,
 }: {
   children: ReactNode;
   breadcrumb?: string;
+  account: Account | null;
+  streak: number;
 }) {
   const pathname = usePathname();
-  const { account } = useAuth();
 
   return (
     <div className="min-h-screen bg-page">
@@ -144,7 +140,7 @@ export function AppShell({
           ))}
 
           <div className="flex-1" />
-          <SidebarQuota />
+          <SidebarQuota account={account} />
           <div className="hidden lg:flex items-center gap-2.5 rounded-[14px] border border-line px-2.5 py-2.5">
             <span className="w-8 h-8 rounded-full bg-brand-soft text-brand-deep grid place-items-center text-xs font-extrabold">
               {initials(account?.email)}
@@ -163,7 +159,7 @@ export function AppShell({
           <header className="h-14 border-b border-line bg-surface flex items-center px-4 lg:px-8 gap-3 sticky top-0 z-10">
             <nav className="text-sm text-muted truncate">{breadcrumb ?? ""}</nav>
             <div className="ml-auto flex items-center gap-3">
-              <TopbarStatus />
+              <TopbarStatus account={account} streak={streak} />
               <ThemeToggle />
               <Link href="/account" className="text-sm text-muted hover:text-ink">Báo lỗi</Link>
               <Link

@@ -196,8 +196,13 @@ The owner approved the target backend/frontend tree and phased migration in
 No backend class remains in the legacy top-level `controller`, `service`, `repository`, `entity`,
 `dto`, `security` or `config` packages. Both phases change package/import locations only; API
 paths, DTOs, schema, quotas, payments, grading and worker contracts are unchanged. The frontend
-`features/` + `shared/` move is Phase 3-4 and is still pending. Feature package rules and the
-dependency graph are defined in the approved proposal.
+shared foundation is Phase 3: shared UI, theme, layout, hooks, stats, types, query provider and API
+client live under `src/shared/**`, `AuthProvider` lives in `src/features/auth`, and `lib/api.ts` is
+split into `shared/api/client.ts` plus per-feature `api.ts` modules. `AppShell` now receives
+`account` and `streak` from the protected app layout so `shared` has no feature imports; the
+layout still runs the history query only after the auth/learner gate. Route files still render the
+existing pages and feature page/component extraction remains Phase 4. Feature package rules and
+the dependency graph are defined in the approved proposal.
 
 ---
 

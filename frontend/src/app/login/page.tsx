@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ThemeToggle } from "@/shared/theme/ThemeToggle";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
-import { ApiError } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { ApiError } from "@/shared/api/client";
+import { useAuth } from "@/features/auth";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 
 export default function LoginPage() {
   const { loginWithGoogle, token, ready } = useAuth();
