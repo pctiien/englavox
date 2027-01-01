@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, createOrder, getPackages } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import type { PackageInfo } from "@/lib/types";
-import { Card, PageTitle } from "@/components/ui";
-import { CheckIcon, FlameIcon, SparklesIcon, StarIcon } from "@/components/Icons";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { ApiError } from "@/shared/api/client";
+import { createOrder, getPackages } from "@/features/billing/api";
+import { useAuth } from "@/features/auth";
+import type { PackageInfo } from "@/shared/types";
+import { Card, PageTitle } from "@/shared/ui/ui";
+import { CheckIcon, FlameIcon, SparklesIcon, StarIcon } from "@/shared/ui/Icons";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 
 const PLAN_META: Record<
   string,

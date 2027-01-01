@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getOrderStatus } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import type { OrderStatus } from "@/lib/types";
-import { Card, PageTitle } from "@/components/ui";
-import { CheckIcon, CopyIcon, WaveIcon } from "@/components/Icons";
-import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
-import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { getOrderStatus } from "@/features/billing/api";
+import { useAuth } from "@/features/auth";
+import type { OrderStatus } from "@/shared/types";
+import { Card, PageTitle } from "@/shared/ui/ui";
+import { CheckIcon, CopyIcon, WaveIcon } from "@/shared/ui/Icons";
+import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
+import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 
 interface FullOrderStatus extends OrderStatus {
   transfer_note?: string;

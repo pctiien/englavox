@@ -3,19 +3,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ApiError, getStatus, submitAudio } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import type { JobStatus, SubmissionStatus, SubmissionResult } from "@/lib/types";
+import { ApiError } from "@/shared/api/client";
+import { getStatus, submitAudio } from "@/features/speaking/api";
+import { useAuth } from "@/features/auth";
+import type { JobStatus, SubmissionStatus, SubmissionResult } from "@/shared/types";
 import {
   questionsForMode,
   saveMockSession,
   type MockSession,
   type MockQuestion,
 } from "@/lib/mock";
-import { Card, WaveBars } from "@/components/ui";
-import { Recorder } from "@/components/Recorder";
-import { EyeIcon, PlayIcon, CloseIcon, CheckIcon } from "@/components/Icons";
-import { BandRing, CriterionChip } from "@/components/ui";
+import { Card, WaveBars } from "@/shared/ui/ui";
+import { Recorder } from "@/features/speaking/components/Recorder";
+import { EyeIcon, PlayIcon, CloseIcon, CheckIcon } from "@/shared/ui/Icons";
+import { BandRing, CriterionChip } from "@/shared/ui/ui";
 
 type Phase = "prep" | "ready" | "recording" | "grading" | "summary";
 

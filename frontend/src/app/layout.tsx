@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { AuthProvider } from "@/lib/auth";
-import { QueryProvider } from "@/lib/query";
-import { ThemeProvider } from "@/lib/theme";
+import { AuthProvider } from "@/features/auth";
+import { QueryProvider } from "@/shared/api/query";
+import { ThemeProvider } from "@/shared/theme/theme";
 
 export const metadata: Metadata = {
   applicationName: "EnglaVox",

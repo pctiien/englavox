@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, createDiscount, deleteDiscount, getDiscounts, toggleDiscount, updateDiscount } from "@/lib/api";
-import type { DiscountInfo } from "@/lib/types";
-import { Card, PageTitle } from "@/components/ui";
-import { useAuth } from "@/lib/auth";
-import { CheckIcon } from "@/components/Icons";
+import { ApiError } from "@/shared/api/client";
+import { createDiscount, deleteDiscount, getDiscounts, toggleDiscount, updateDiscount } from "@/features/admin/api";
+import type { DiscountInfo } from "@/shared/types";
+import { Card, PageTitle } from "@/shared/ui/ui";
+import { useAuth } from "@/features/auth";
+import { CheckIcon } from "@/shared/ui/Icons";
 
 const PACKAGES = [
   { code: "PRO_WEEKLY", name: "Pro Tuần" },

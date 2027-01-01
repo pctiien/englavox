@@ -145,7 +145,8 @@ The H1a foundation adds a durable learner model under the authenticated
 `/api/v1/learner/**` endpoints. New backend code lives in feature-first packages under
 `com.ielts.speaking.learner.*` (`profile`, `vocabulary`, `mock`, `roleplay`, `events`, `importer`),
 with each feature split into `controller`, `service`, `repository`, `entity` and `dto` subpackages.
-Existing modules stay in their original layer packages.
+Existing modules initially stayed in their original layer packages; the approved refactor moves
+them in phases (see F).
 
 The legacy `RoleplayController` at `/api/v1/roleplay` remains the stateless AI reply and scenario
 endpoint. The new `learner.roleplay` controller (`/api/v1/learner/roleplay/sessions`) only stores
@@ -177,6 +178,33 @@ call starts; successful user/assistant turns are appended and ending the call ma
 ended. Roleplay and transcript persistence are best-effort and never block the conversation.
 The H1a UI impact is limited to the existing loading gate; history screens, privacy/data controls
 and resume-session UX remain separate owner-approved UI slices.
+
+### F. Feature-First Refactor Progress
+
+The owner approved the target backend/frontend tree and phased migration in
+`ARCHITECTURE_REFACTOR_PROPOSAL_2027.md`. The backend move is complete in two phases:
+
+- **Phase 1:** `com.ielts.speaking.roleplay.{controller,service,dto}`,
+  `com.ielts.speaking.speaking.{controller,service,entity,repository,dto}` and
+  `com.ielts.speaking.admin.{controller,dto}`, with matching tests under `roleplay/service` and
+  `speaking/service`.
+- **Phase 2:** `identity`, `quota`, `billing` (including `scheduler` and its own `security`),
+  `account`, `auth` and `shared` (`config`, `security`), with tests under the same feature paths.
+  `PlanQueue*` and `ActivePlanDto` live in `billing`, which removes the former
+  `billing <-> account` cycle.
+
+No backend class remains in the legacy top-level `controller`, `service`, `repository`, `entity`,
+`dto`, `security` or `config` packages. Both phases change package/import locations only; API
+paths, DTOs, schema, quotas, payments, grading and worker contracts are unchanged. The frontend
+shared foundation is Phase 3: shared UI, theme, layout, hooks, stats, types, query provider and API
+client live under `src/shared/**`, `AuthProvider` lives in `src/features/auth`, and `lib/api.ts` is
+split into `shared/api/client.ts` plus per-feature `api.ts` modules. `AppShell` now receives
+`account` and `streak` from the protected app layout so `shared` has no feature imports; the
+layout still runs the history query only after the auth/learner gate. Phase 4a-4c moved the
+auth/landing/dashboard, speaking/practice/history and vocabulary/flashcard pages, components and
+feature libraries under `src/features/**`; their route files are now thin re-exports. Phase 4d-4e
+(roleplay/mock and billing/account/admin) and the final cleanup remain. Feature package rules and
+the dependency graph are defined in the approved proposal.
 
 ---
 

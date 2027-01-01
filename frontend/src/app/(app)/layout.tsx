@@ -1,8 +1,22 @@
 "use client";
 
-import { useRequireAuth } from "@/lib/auth";
-import { AppShell } from "@/components/AppShell";
+import { useAuth, useRequireAuth } from "@/features/auth";
+import { AppShell } from "@/shared/layout/AppShell";
 import { useLearnerSync } from "@/features/learner/useLearnerSync";
+import { getHistory } from "@/features/speaking/api";
+import { streakDays } from "@/shared/lib/stats";
+import { useQuery } from "@tanstack/react-query";
+
+function AppShellWithData({ children }: { children: React.ReactNode }) {
+  const { account } = useAuth();
+  const history = useQuery({ queryKey: ["history"], queryFn: getHistory });
+  const streak = streakDays(history.data ?? []);
+  return (
+    <AppShell account={account} streak={streak}>
+      {children}
+    </AppShell>
+  );
+}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { ready, token } = useRequireAuth();
@@ -16,5 +30,5 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  return <AppShell>{children}</AppShell>;
+  return <AppShellWithData>{children}</AppShellWithData>;
 }
