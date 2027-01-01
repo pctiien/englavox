@@ -66,6 +66,11 @@ Baselines are "not instrumented" because the current admin has no product-analyt
 
 ## 3. H1 — Unified Learner Model & Account Sync
 
+> **H1a/H1b split:** H1a is the non-UI foundation: profile, vocabulary/SRS sync, mock/roleplay
+> persistence APIs, legacy import and event ingestion. H1b (UI-heavy roleplay/mock history
+> list/detail, privacy/data controls and resume-session UX) is not part of H1a and needs
+> owner-approved UI mockups before its goals are set.
+
 ### Outcome
 
 One server-side learner profile is the source of truth for goals, attempts, mistakes, SRS state, mock sessions, roleplay sessions and pronunciation history. Browser storage becomes an import source/cache, not the only copy.

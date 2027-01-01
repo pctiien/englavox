@@ -139,6 +139,45 @@ Other in-page layers (practice results, history results, mock-test setup and voc
 use the same history-layer pattern so browser Back closes the layer instead of leaving the route.
 No roleplay API, provider prompt, rating/quota or database contract is changed by the call-room UI.
 
+### E. Learner Model, Sync and Learning Events (H1a)
+
+The H1a foundation adds a durable learner model under the authenticated
+`/api/v1/learner/**` endpoints. New backend code lives in feature-first packages under
+`com.ielts.speaking.learner.*` (`profile`, `vocabulary`, `mock`, `roleplay`, `events`, `importer`),
+with each feature split into `controller`, `service`, `repository`, `entity` and `dto` subpackages.
+Existing modules stay in their original layer packages.
+
+The legacy `RoleplayController` at `/api/v1/roleplay` remains the stateless AI reply and scenario
+endpoint. The new `learner.roleplay` controller (`/api/v1/learner/roleplay/sessions`) only stores
+and reads transcripts; it does not call the provider or consume roleplay quota. The frontend calls
+the legacy endpoint for a reply and the learner endpoint to persist the successful turns.
+
+| Data | API surface | Notes |
+| --- | --- | --- |
+| Learner profile/goals | `GET/PUT /api/v1/learner/profile` | Target band, exam date, daily minutes, IANA timezone and onboarding status. Exam dates cannot be set in the past. |
+| Vocabulary and SRS | `/api/v1/learner/vocabulary/**` | Notebooks, entries and review state. Create accepts an optional client UUID so a retry is idempotent; reviews use the existing 1/3/7-day schedule computed server-side. |
+| Mock sessions | `/api/v1/learner/mock-sessions/**` | Metadata, JSONB questions and JSONB answers; `client_ref` preserves legacy local session identity. |
+| Roleplay transcripts | `/api/v1/learner/roleplay/sessions/**` | A text-only session/message store. No roleplay audio is uploaded. Sessions can be listed and read for the later History UI. |
+| Learning events | `POST /api/v1/learner/events` | Versioned (schema version 1) allowlisted event names, bounded JSON properties and no transcript/audio/PII payloads. |
+| Legacy import | `POST /api/v1/learner/import` | Idempotent by `(user_id, client_ref)` for notebooks, entries and mock sessions; existing reviews are never overwritten. |
+
+The frontend integration lives in `frontend/src/features/learner/` (`api.ts`, `session.ts`,
+`sync.ts`, `events.ts`, `roleplayPersist.ts`, `useLearnerSync.ts`, `writeQueue.ts`). The protected
+app shell waits for the first learner sync, using the existing loading state and adding no new
+screen. On a browser's first run for an account, existing vocabulary/SRS/mock `localStorage` data
+is imported once; later runs fetch the server vocabulary state and hydrate the local cache. A
+different authenticated user clears the previous user's local learning cache before hydrating.
+The local owner marker is scoped by the JWT subject. If sync fails, the app still opens with the
+local cache and retries on the next app-shell mount.
+
+New vocabulary writes are applied optimistically locally and pushed through an ordered queue;
+client-generated UUIDs keep create operations idempotent. Flashcard reviews are stored locally
+and reconciled from the server response. Roleplay sessions are created in the background when a
+call starts; successful user/assistant turns are appended and ending the call marks the session
+ended. Roleplay and transcript persistence are best-effort and never block the conversation.
+The H1a UI impact is limited to the existing loading gate; history screens, privacy/data controls
+and resume-session UX remain separate owner-approved UI slices.
+
 ---
 
 ## 3. Database Schema Summary (PostgreSQL)
@@ -149,6 +188,12 @@ No roleplay API, provider prompt, rating/quota or database contract is changed b
 | `daily_usage_quotas` | Per-day free tier usage counters | `id (BIGSERIAL PK)`, `user_id (FK)`, `usage_date`, `free_used_count`, `free_seconds_used`, `roleplay_used_count`, `UNIQUE(user_id, usage_date)` |
 | `speaking_submissions` | Submission records, S3 keys, grading JSONB | `id (UUID PK)`, `user_id (FK)`, `ielts_part`, `question_text`, `audio_storage_key`, `duration_seconds`, `quota_source`, `is_refunded`, `status`, `overall_band`, `result_json (JSONB)` |
 | `payment_orders` | VietQR checkout orders and idempotency keys | `id (UUID PK)`, `order_code (BIGINT UNIQUE)`, `user_id (FK)`, `package_code`, `amount_vnd`, `status`, `gateway_tx_id (UNIQUE)`, `paid_at` |
+| `learner_profiles` | Per-learner goals and study preferences | `user_id (UUID PK/FK)`, `target_band`, `exam_date`, `daily_minutes`, `timezone`, `onboarding_status` |
+| `vocab_notebooks` / `vocab_entries` | Learner vocabulary and optional legacy import references | UUID ids, `user_id`, `client_ref`, notebook/entry fields; unique `(user_id, client_ref)`; cascade from notebook |
+| `flashcard_reviews` | Server SRS state keyed by vocabulary entry | `entry_id (UUID PK/FK)`, `known`, `again`, `streak`, `last_reviewed_at`, `due_at`; cascade from entry |
+| `mock_sessions` | Mock-session composition and result references | UUID id, `user_id`, `client_ref`, `mode`, `status`, `questions (JSONB)`, `answers (JSONB)` |
+| `roleplay_sessions` / `roleplay_messages` | Text roleplay history | Session metadata plus ordered `role`/`content` messages with a unique sequence per session |
+| `learning_events` | Versioned product events | `event_name`, `schema_version`, `properties (JSONB)`, `occurred_at`, `received_at`; PII-free by contract |
 
 ---
 

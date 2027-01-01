@@ -18,6 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 import java.util.List;
 
+/**
+ * Legacy live-roleplay runtime: serves scenario cards and generates AI replies.
+ * Transcript durability is owned by {@code RoleplaySessionController} under
+ * {@code /api/v1/learner/roleplay/sessions}; this controller remains stateless.
+ */
 @Tag(name = "Roleplay", description = "Live AI Roleplay conversational replies")
 @RestController
 @RequestMapping("/api/v1/roleplay")

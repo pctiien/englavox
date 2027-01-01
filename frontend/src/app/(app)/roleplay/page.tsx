@@ -13,6 +13,12 @@ import { useAuth } from "@/lib/auth";
 import { useLocalCamera } from "@/lib/useLocalCamera";
 import { useHistoryLayer } from "@/lib/useHistoryLayer";
 import {
+  beginRoleplayPersist,
+  endRoleplayPersist,
+  queueRoleplayMessages,
+  type RoleplayPersistState,
+} from "@/features/learner/roleplayPersist";
+import {
   DEFAULT_ROLEPLAY_SPEECH_RATE,
   ROLEPLAY_HISTORY_LIMIT,
   ROLEPLAY_VOICE_GRACE_MS,
@@ -171,6 +177,7 @@ export default function RoleplayPage() {
   const restartTimerRef = useRef<number | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const roleplayPersistRef = useRef<RoleplayPersistState | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -216,6 +223,10 @@ export default function RoleplayPage() {
       }
       abortRef.current?.abort();
       abortRef.current = null;
+      if (roleplayPersistRef.current) {
+        endRoleplayPersist(roleplayPersistRef.current);
+        roleplayPersistRef.current = null;
+      }
       if (typeof window !== "undefined") window.speechSynthesis?.cancel();
     },
     []
@@ -319,6 +330,13 @@ export default function RoleplayPage() {
         messagesRef.current = withReply;
         setMessages(withReply);
         speakReply(cleanReply);
+        const persistState = roleplayPersistRef.current;
+        if (persistState) {
+          queueRoleplayMessages(persistState, [
+            { role: "user", content: text },
+            { role: "assistant", content: cleanReply },
+          ]);
+        }
       } catch (error) {
         if (controller.signal.aborted || abortRef.current !== controller) return;
         messagesRef.current = previousHistory;
@@ -614,6 +632,10 @@ export default function RoleplayPage() {
 
   const startSession = useCallback(
     (next: RoleplayScenario, chosenLevel?: string) => {
+      if (roleplayPersistRef.current) {
+        endRoleplayPersist(roleplayPersistRef.current);
+        roleplayPersistRef.current = null;
+      }
       abortRef.current?.abort();
       abortRef.current = null;
       sendingRef.current = false;
@@ -636,6 +658,12 @@ export default function RoleplayPage() {
       setElapsed(0);
       setFocusMode(true);
       setPhase("active");
+      roleplayPersistRef.current = beginRoleplayPersist({
+        scenarioId: next.id,
+        scenarioTitle: next.title,
+        level,
+        openingMessage: next.opening,
+      });
       speakReply(next.opening);
     },
     [camera.stop, speakReply, stopListening, stopSpeaking]
@@ -650,6 +678,10 @@ export default function RoleplayPage() {
     camera.stop();
     stopListening();
     stopSpeaking();
+    if (roleplayPersistRef.current) {
+      endRoleplayPersist(roleplayPersistRef.current);
+      roleplayPersistRef.current = null;
+    }
     setPhase("ended");
   }, [camera.stop, stopListening, stopSpeaking]);
 
@@ -668,6 +700,10 @@ export default function RoleplayPage() {
     setMessages([]);
     messagesRef.current = [];
     setVoiceMsg(null);
+    if (roleplayPersistRef.current) {
+      endRoleplayPersist(roleplayPersistRef.current);
+      roleplayPersistRef.current = null;
+    }
     setPhase("pick");
   }, [camera.stop, stopListening, stopSpeaking]);
 

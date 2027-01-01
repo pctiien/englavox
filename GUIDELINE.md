@@ -11,6 +11,7 @@
 - **Transaction Boundaries:** Annotate all multi-step database mutations (quota deduction, submission creation, webhook fulfillment, callback refunds) with `@Transactional`.
 - **Concurrency Safety:** Always use atomic native SQL `UPDATE` statements (`@Modifying @Query`) for counters and state transitions rather than optimistic/pessimistic entity locking when handling high-concurrency endpoints or webhooks.
 - **Security Principals:** Protected controllers must inject `@AuthenticationPrincipal UUID userId` directly from `SecurityContextHolder`—never accept `userId` as a request parameter or untrusted header.
+- **Feature-first structure for new features:** Put new backend modules under `com.ielts.speaking.<feature>` with per-feature `controller`, `service`, `repository`, `entity` and `dto` subpackages (the H1 `learner` module is the reference). Keep frontend feature code under `src/features/<feature>`. Do not move legacy layer-based modules unless a separate refactor is approved.
 
 ### Python AI Worker (`ai-worker/`)
 - **Model Lifecycle:** Initialize heavy ML models (`WhisperX`, alignment model, `ONNX Runtime` session, `G2p`) once at worker startup inside `IELTSAudioAnalyzer.__init__`. Never instantiate models inside per-job functions.

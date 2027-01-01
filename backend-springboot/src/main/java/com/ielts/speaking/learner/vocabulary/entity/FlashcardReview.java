@@ -1,0 +1,42 @@
+package com.ielts.speaking.learner.vocabulary.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.UUID;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Table(name = "flashcard_reviews")
+@Getter
+@Setter
+public class FlashcardReview {
+
+    @Id
+    @Column(name = "entry_id")
+    private UUID entryId;
+
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
+
+    @Column(name = "known", nullable = false)
+    private Integer known = 0;
+
+    @Column(name = "again", nullable = false)
+    private Integer again = 0;
+
+    @Column(name = "streak", nullable = false)
+    private Integer streak = 0;
+
+    @Column(name = "last_reviewed_at", nullable = false)
+    private Instant lastReviewedAt;
+
+    @Column(name = "due_at", nullable = false)
+    private Instant dueAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+}

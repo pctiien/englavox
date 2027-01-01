@@ -10,6 +10,16 @@
  * notebook named "Đã lưu" on first load.
  */
 
+import {
+  createVocabEntryApi,
+  createVocabNotebookApi,
+  deleteVocabEntryApi,
+  deleteVocabNotebookApi,
+} from "@/features/learner/api";
+import { trackEvent } from "@/features/learner/events";
+import { isLearnerSyncActive } from "@/features/learner/session";
+import { enqueueLearnerWrite } from "@/features/learner/writeQueue";
+
 export type VocabSource = "corrected" | "upgraded" | "manual";
 
 export interface VocabNotebook {
@@ -36,8 +46,21 @@ const NOTEBOOKS_KEY = "vocab_notebooks";
 const ENTRIES_KEY = "vocab_entries";
 const LEGACY_KEY = "saved_phrases";
 
-function uid(prefix: string) {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+function uid(_prefix: string) {
+  if (typeof crypto !== "undefined") {
+    if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+    const random = (Math.random() * 16) | 0;
+    const value = char === "x" ? random : (random & 0x3) | 0x8;
+    return value.toString(16);
+  });
 }
 
 function readJson<T>(key: string): T | null {
@@ -114,6 +137,15 @@ export function createNotebook(name: string, aiSuggested = false): VocabNotebook
   const n: VocabNotebook = { id: uid("nb"), name: name.trim(), aiSuggested, createdAt: Date.now() };
   const notebooks = [...loadNotebooks(), n];
   saveNotebooks(notebooks);
+  if (isLearnerSyncActive()) {
+    void enqueueLearnerWrite(() =>
+      createVocabNotebookApi({ id: n.id, name: n.name, ai_suggested: aiSuggested })
+    )
+      .then(() => trackEvent("vocab_notebook_created", { notebook_id: n.id }))
+      .catch(() => {
+        /* the local cache remains usable; the next successful sync reconciles it */
+      });
+  }
   return n;
 }
 
@@ -121,16 +153,47 @@ export function addEntry(entry: Omit<VocabEntry, "id" | "createdAt">): VocabEntr
   const e: VocabEntry = { ...entry, id: uid("ve"), createdAt: Date.now() };
   const entries = [...loadEntries(), e];
   saveEntries(entries);
+  if (isLearnerSyncActive()) {
+    void enqueueLearnerWrite(() =>
+      createVocabEntryApi({
+        id: e.id,
+        notebook_id: e.notebookId,
+        phrase: e.phrase,
+        meaning: e.meaning,
+        ipa: e.ipa,
+        source: e.source,
+        question: e.question,
+      })
+    )
+      .then(() => trackEvent("vocab_entry_added", { notebook_id: e.notebookId, source: e.source }))
+      .catch(() => {
+        /* the local cache remains usable; the next successful sync reconciles it */
+      });
+  }
   return e;
 }
 
 export function removeEntry(id: string) {
   saveEntries(loadEntries().filter((e) => e.id !== id));
+  if (isLearnerSyncActive()) {
+    void enqueueLearnerWrite(() => deleteVocabEntryApi(id))
+      .then(() => trackEvent("vocab_entry_deleted", { entry_id: id }))
+      .catch(() => {
+        /* the local cache remains usable; the next successful sync reconciles it */
+      });
+  }
 }
 
 export function removeNotebook(id: string) {
   saveNotebooks(loadNotebooks().filter((n) => n.id !== id));
   saveEntries(loadEntries().filter((e) => e.notebookId !== id));
+  if (isLearnerSyncActive()) {
+    void enqueueLearnerWrite(() => deleteVocabNotebookApi(id))
+      .then(() => trackEvent("vocab_notebook_deleted", { notebook_id: id }))
+      .catch(() => {
+        /* the local cache remains usable; the next successful sync reconciles it */
+      });
+  }
 }
 
 /** A phrase is "saved" if any entry has the same phrase (case-insensitive). */

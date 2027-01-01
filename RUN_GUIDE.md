@@ -283,6 +283,33 @@ in `levels` fail backend startup with a clear error. Each level has its own styl
 guidance and reply-length factor (`A1` .65, `A2` .8, `B1` 1.0, `B2` 1.2, `C1` 1.4, `C2` 1.6);
 the effective cap is `max(12, round(maxWords * factor))`.
 
+### 6d. Learner profile, sync and transcript APIs (H1a)
+
+H1a stores durable learner data under `/api/v1/learner/**` (all endpoints require the bearer
+token):
+
+- `GET/PUT /api/v1/learner/profile` — target band, exam date, daily minutes, timezone and
+  onboarding status. `PUT` is a full replacement; nullable target/exam clear those values.
+- `GET /api/v1/learner/vocabulary` — notebooks, entries and SRS reviews.
+  `POST .../notebooks`, `POST .../entries`, `DELETE` those resources, and
+  `PUT .../entries/{entryId}/review` with `{ "known": true }`.
+- `GET/POST /api/v1/learner/mock-sessions` — metadata, questions and answers. Sending the same
+  `client_ref` updates the same session.
+- `GET/POST /api/v1/learner/roleplay/sessions` — create with scenario, level and opening message;
+  `POST .../{id}/messages` appends a user or assistant turn; `POST .../{id}/end` marks the end.
+- `POST /api/v1/learner/import` — idempotent legacy import of vocabulary, reviews and mock sessions.
+- `POST /api/v1/learner/events` — versioned event batch (`schema_version: 1`); unknown event names,
+  unsupported versions and oversized batches return `400`. Do not send audio, transcripts, email
+  addresses or other personal data in event properties.
+
+Open the frontend after signing in: the protected shell performs the first sync using the existing
+loading spinner. On the first run for an account, existing vocabulary/SRS/mock `localStorage` data
+is imported; on later runs the server state hydrates the local cache. New vocabulary IDs are
+client-generated UUIDs. The local owner marker is scoped by the JWT subject, so switching accounts
+clears the previous user's local learning cache before loading the new user's data.
+
+H1a deliberately does not add history/privacy screens; those need approved UI mockups before code.
+
 ---
 
 ## 7. Run the Unit Tests
@@ -293,9 +320,10 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 60 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+Expected: 81 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
 roleplay scenario config loading, level-specific prompting, validation/quota, account roleplay
-quota fields, and the DeepSeek roleplay client).
+quota fields, the DeepSeek roleplay client, plus H1a learner profile, vocabulary/SRS, mock/roleplay
+session, event ingestion and legacy-import service tests).
 
 ---
 
