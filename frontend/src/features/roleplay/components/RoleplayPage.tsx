@@ -1,24 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, PageTitle, Skeleton } from "@/shared/ui/ui";
 import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
 import { EnglaVoxCoreMascot } from "@/shared/ui/EnglaVoxCoreMascot";
 import { RoleplayCallRoom } from "@/features/roleplay/components/RoleplayCallRoom";
+import { ResumeSessionCard } from "@/features/roleplay/components/ResumeSessionCard";
 import { HeadphonesIcon } from "@/shared/ui/Icons";
 import { ApiError } from "@/shared/api/client";
 import { getRoleplayReply, getRoleplayScenarios } from "@/features/roleplay/api";
 import { useAuth } from "@/features/auth";
 import { useLocalCamera } from "@/features/roleplay/lib/useLocalCamera";
 import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
+import { Dialog } from "@/shared/ui/Dialog";
+import { useToast } from "@/shared/ui/ToastProvider";
 import {
   beginRoleplayPersist,
   endRoleplayPersist,
   queueRoleplayMessages,
+  resumeRoleplayPersist,
   type RoleplayPersistState,
 } from "@/features/learner/roleplayPersist";
+import {
+  endRoleplaySessionApi,
+  getRoleplaySessionApi,
+  listRoleplaySessionsApi,
+  reopenRoleplaySessionApi,
+  type ApiRoleplaySessionDetail,
+} from "@/features/learner/api";
 import {
   DEFAULT_ROLEPLAY_SPEECH_RATE,
   ROLEPLAY_HISTORY_LIMIT,
@@ -128,12 +139,31 @@ function ScenarioCard({
 export default function RoleplayPage() {
   const { account, refreshAccount } = useAuth();
   const camera = useLocalCamera();
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
   const scenariosQuery = useQuery({
     queryKey: ["roleplay-scenarios"],
     queryFn: ({ signal }) => getRoleplayScenarios(signal),
     retry: 1,
   });
   const scenarios = scenariosQuery.data ?? [];
+  const sessionsQuery = useQuery({
+    queryKey: ["learner-roleplay-sessions"],
+    queryFn: listRoleplaySessionsApi,
+  });
+  const activeSessions = useMemo(
+    () => (sessionsQuery.data ?? []).filter((session) => session.ended_at == null),
+    [sessionsQuery.data]
+  );
+  const activeSession = activeSessions[0] ?? null;
+  const activeDetailQuery = useQuery({
+    queryKey: ["learner-roleplay-session", activeSession?.id],
+    queryFn: () => {
+      if (!activeSession) throw new Error("No active roleplay session.");
+      return getRoleplaySessionApi(activeSession.id);
+    },
+    enabled: Boolean(activeSession),
+  });
   const [phase, setPhase] = useState<Phase>("pick");
   const [focusMode, setFocusMode] = useState(false);
   const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
@@ -159,6 +189,16 @@ export default function RoleplayPage() {
     remaining: number | null;
     unlimited: boolean;
   } | null>(null);
+  const [resumeError, setResumeError] = useState<string | null>(null);
+  const [resumeBusy, setResumeBusy] = useState(false);
+  const [endingActive, setEndingActive] = useState(false);
+  const [dialogBusy, setDialogBusy] = useState(false);
+  const [pendingStart, setPendingStart] = useState<{
+    scenario: RoleplayScenario;
+    level?: string;
+  } | null>(null);
+  const [pendingResumeId, setPendingResumeId] = useState<string | null>(null);
+  const [startupResumeId, setStartupResumeId] = useState<string | null>(null);
 
   const messagesRef = useRef<RoleplayMessage[]>([]);
   const scenarioRef = useRef<RoleplayScenario | null>(null);
@@ -270,6 +310,10 @@ export default function RoleplayPage() {
   const visibleScenarios = activeTopic
     ? scenarios.filter((item) => item.category === activeTopic)
     : scenarios;
+  const activeSessionTitle = activeSession?.scenario_title ?? activeSession?.scenario_id ?? "Roleplay";
+  const resumeLastMessage = activeDetailQuery.data?.messages.length
+    ? activeDetailQuery.data.messages[activeDetailQuery.data.messages.length - 1].content
+    : null;
 
   const stopSpeaking = useCallback(() => {
     if (typeof window !== "undefined") window.speechSynthesis?.cancel();
@@ -670,6 +714,208 @@ export default function RoleplayPage() {
     [camera.stop, speakReply, stopListening, stopSpeaking]
   );
 
+  const openResumedSession = useCallback(
+    (detail: ApiRoleplaySessionDetail) => {
+      const catalogScenario = scenarios.find((item) => item.id === detail.session.scenario_id);
+      if (!catalogScenario) {
+        setResumeError("Không tìm thấy kịch bản của phiên roleplay này.");
+        return;
+      }
+      if (roleplayPersistRef.current) {
+        endRoleplayPersist(roleplayPersistRef.current);
+        roleplayPersistRef.current = null;
+      }
+      abortRef.current?.abort();
+      abortRef.current = null;
+      sendingRef.current = false;
+      setSending(false);
+      camera.stop();
+      stopSpeaking();
+      stopListening();
+      const level =
+        detail.session.level && catalogScenario.levels.includes(detail.session.level)
+          ? detail.session.level
+          : catalogScenario.level;
+      const resumedMessages: RoleplayMessage[] = detail.messages
+        .filter((message) => message.role === "user" || message.role === "assistant")
+        .map((message) => ({
+          role: message.role as "user" | "assistant",
+          content: message.content,
+        }));
+      setScenario(catalogScenario);
+      scenarioRef.current = catalogScenario;
+      setSessionLevel(level);
+      levelRef.current = level;
+      setMessages(resumedMessages);
+      messagesRef.current = resumedMessages;
+      setDraft("");
+      setVoiceMsg(null);
+      setLiveTranscript("");
+      liveTranscriptRef.current = "";
+      setElapsed(0);
+      setFocusMode(true);
+      setResumeError(null);
+      setPhase("active");
+      roleplayPersistRef.current = resumeRoleplayPersist(detail.session.id);
+    },
+    [camera.stop, scenarios, stopListening, stopSpeaking]
+  );
+
+  const resumeSession = useCallback(
+    async (sessionId: string) => {
+      if (resumeBusy) return;
+      setResumeError(null);
+      setResumeBusy(true);
+      try {
+        const detail = await reopenRoleplaySessionApi(sessionId);
+        openResumedSession(detail);
+        await queryClient.invalidateQueries({ queryKey: ["learner-roleplay-sessions"] });
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 409) {
+          setPendingResumeId(sessionId);
+        } else {
+          setResumeError("Không thể tiếp tục phiên roleplay. Vui lòng thử lại.");
+        }
+      } finally {
+        setResumeBusy(false);
+      }
+    },
+    [openResumedSession, queryClient, resumeBusy]
+  );
+
+  const endActiveSession = useCallback(async () => {
+    if (!activeSession || endingActive) return;
+    setEndingActive(true);
+    try {
+      await endRoleplaySessionApi(activeSession.id);
+      await queryClient.invalidateQueries({ queryKey: ["learner-roleplay-sessions"] });
+      showToast({
+        title: "Đã kết thúc phiên roleplay",
+        description: "Transcript đã được lưu để xem lại.",
+      });
+    } catch {
+      showToast({
+        variant: "error",
+        title: "Không thể kết thúc phiên",
+        description: "Vui lòng thử lại.",
+      });
+    } finally {
+      setEndingActive(false);
+    }
+  }, [activeSession, endingActive, queryClient, showToast]);
+
+  const requestStartSession = useCallback(
+    (next: RoleplayScenario, chosenLevel?: string) => {
+      setResumeError(null);
+      if (activeSession) {
+        setPendingStart({ scenario: next, level: chosenLevel });
+        return;
+      }
+      startSession(next, chosenLevel);
+    },
+    [activeSession, startSession]
+  );
+
+  const endOtherActiveSessions = useCallback(
+    async (keepId?: string) => {
+      const others = activeSessions.filter((session) => session.id !== keepId);
+      await Promise.all(others.map((session) => endRoleplaySessionApi(session.id)));
+    },
+    [activeSessions]
+  );
+
+  const confirmStartNew = useCallback(async () => {
+    if (!pendingStart || dialogBusy) return;
+    setDialogBusy(true);
+    try {
+      await endOtherActiveSessions();
+      await queryClient.invalidateQueries({ queryKey: ["learner-roleplay-sessions"] });
+      const next = pendingStart;
+      setPendingStart(null);
+      startSession(next.scenario, next.level);
+    } catch {
+      showToast({
+        variant: "error",
+        title: "Không thể bắt đầu phiên mới",
+        description: "Vui lòng thử lại.",
+      });
+    } finally {
+      setDialogBusy(false);
+    }
+  }, [
+    dialogBusy,
+    endOtherActiveSessions,
+    pendingStart,
+    queryClient,
+    showToast,
+    startSession,
+  ]);
+
+  const confirmResumeConflict = useCallback(async () => {
+    if (!pendingResumeId || dialogBusy) return;
+    setDialogBusy(true);
+    try {
+      await endOtherActiveSessions(pendingResumeId);
+      const detail = await reopenRoleplaySessionApi(pendingResumeId);
+      setPendingResumeId(null);
+      openResumedSession(detail);
+      await queryClient.invalidateQueries({ queryKey: ["learner-roleplay-sessions"] });
+    } catch (error) {
+      showToast({
+        variant: "error",
+        title: error instanceof ApiError && error.status === 409
+          ? "Vẫn còn một phiên đang dở"
+          : "Không thể tiếp tục phiên",
+        description: "Vui lòng thử lại.",
+      });
+    } finally {
+      setDialogBusy(false);
+    }
+  }, [
+    dialogBusy,
+    endOtherActiveSessions,
+    openResumedSession,
+    pendingResumeId,
+    queryClient,
+    showToast,
+  ]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("resume");
+    if (!requested) return;
+    params.delete("resume");
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`
+    );
+    setStartupResumeId(requested);
+  }, []);
+
+  useEffect(() => {
+    if (!startupResumeId) return;
+    if (scenariosQuery.isError || sessionsQuery.isError) {
+      setStartupResumeId(null);
+      setResumeError("Không thể mở phiên roleplay. Vui lòng thử lại.");
+      return;
+    }
+    if (!scenariosQuery.isSuccess || !sessionsQuery.isSuccess || phase !== "pick") return;
+    const target = startupResumeId;
+    setStartupResumeId(null);
+    void resumeSession(target);
+  }, [
+    phase,
+    resumeSession,
+    scenariosQuery.isError,
+    scenariosQuery.isSuccess,
+    sessionsQuery.isError,
+    sessionsQuery.isSuccess,
+    startupResumeId,
+  ]);
+
   const endSession = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -680,11 +926,14 @@ export default function RoleplayPage() {
     stopListening();
     stopSpeaking();
     if (roleplayPersistRef.current) {
-      endRoleplayPersist(roleplayPersistRef.current);
+      const persistState = roleplayPersistRef.current;
       roleplayPersistRef.current = null;
+      void endRoleplayPersist(persistState).then(() => {
+        queryClient.invalidateQueries({ queryKey: ["learner-roleplay-sessions"] });
+      });
     }
     setPhase("ended");
-  }, [camera.stop, stopListening, stopSpeaking]);
+  }, [camera.stop, queryClient, stopListening, stopSpeaking]);
 
   const resetToPicker = useCallback(() => {
     abortRef.current?.abort();
@@ -702,11 +951,14 @@ export default function RoleplayPage() {
     messagesRef.current = [];
     setVoiceMsg(null);
     if (roleplayPersistRef.current) {
-      endRoleplayPersist(roleplayPersistRef.current);
+      const persistState = roleplayPersistRef.current;
       roleplayPersistRef.current = null;
+      void endRoleplayPersist(persistState).then(() => {
+        queryClient.invalidateQueries({ queryKey: ["learner-roleplay-sessions"] });
+      });
     }
     setPhase("pick");
-  }, [camera.stop, stopListening, stopSpeaking]);
+  }, [camera.stop, queryClient, stopListening, stopSpeaking]);
 
   useHistoryLayer(phase !== "pick", resetToPicker, "roleplay-call");
 
@@ -780,6 +1032,51 @@ export default function RoleplayPage() {
           />
         </div>
         {quotaNotice && <div className="mb-5">{quotaNotice}</div>}
+        {sessionsQuery.isPending ? (
+          <div className="mb-4" role="status" aria-live="polite">
+            <span className="sr-only">Đang tải phiên roleplay đang dở…</span>
+            <Skeleton className="h-[176px] rounded-card" />
+          </div>
+        ) : sessionsQuery.isError ? (
+          <Card className="mb-4 p-4">
+            <b className="block text-sm font-extrabold text-ink">
+              Không tải được phiên roleplay đang dở
+            </b>
+            <p role="alert" className="mt-1 text-sm text-muted">
+              Kiểm tra kết nối rồi thử lại.
+            </p>
+            <button
+              type="button"
+              onClick={() => void sessionsQuery.refetch()}
+              className="mt-3 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white"
+            >
+              Thử lại
+            </button>
+          </Card>
+        ) : activeSession && scenariosQuery.isSuccess ? (
+          <ResumeSessionCard
+            title={activeSessionTitle}
+            level={activeSession.level}
+            topic={scenarios.find((item) => item.id === activeSession.scenario_id)?.category ?? null}
+            startedAt={activeSession.started_at}
+            messageCount={activeSession.message_count}
+            lastMessage={resumeLastMessage}
+            detailLoading={activeDetailQuery.isLoading}
+            detailError={activeDetailQuery.isError}
+            resumeBusy={resumeBusy}
+            endBusy={endingActive}
+            onResume={() => void resumeSession(activeSession.id)}
+            onEnd={() => void endActiveSession()}
+          />
+        ) : null}
+        {resumeError && (
+          <div
+            role="alert"
+            className="mb-4 rounded-card border border-[#FECDD3] bg-danger-soft p-3 text-[12.5px] font-semibold text-danger"
+          >
+            {resumeError}
+          </div>
+        )}
         {scenariosQuery.isLoading ? (
           <div
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
@@ -849,12 +1146,89 @@ export default function RoleplayPage() {
                   key={s.id}
                   scenario={s}
                   disabled={quotaExhausted}
-                  onStart={(level) => startSession(s, level)}
+                  onStart={(level) => requestStartSession(s, level)}
                 />
               ))}
             </div>
           </>
         )}
+        <Dialog
+          open={Boolean(pendingStart)}
+          onClose={() => {
+            if (!dialogBusy) setPendingStart(null);
+          }}
+          title="Bạn đang có một phiên roleplay dở"
+          kicker="Phiên đang dở"
+          footer={
+            <>
+              <button
+                type="button"
+                disabled={dialogBusy}
+                onClick={() => {
+                  setPendingStart(null);
+                  if (activeSession) void resumeSession(activeSession.id);
+                }}
+                className="rounded-xl bg-brand px-4 py-2.5 text-[12.5px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Tiếp tục phiên đang dở
+              </button>
+              <button
+                type="button"
+                disabled={dialogBusy}
+                onClick={() => void confirmStartNew()}
+                className="rounded-xl border border-line bg-surface px-4 py-2.5 text-[12.5px] font-bold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Kết thúc phiên cũ &amp; bắt đầu phiên mới
+              </button>
+              <button
+                type="button"
+                disabled={dialogBusy}
+                onClick={() => setPendingStart(null)}
+                className="rounded-xl px-4 py-2.5 text-[12.5px] font-bold text-muted disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Hủy
+              </button>
+            </>
+          }
+        >
+          <p>
+            Phiên <b className="font-bold text-ink">{activeSessionTitle}</b> chưa kết thúc. Bạn có
+            muốn tiếp tục phiên đó, hay kết thúc nó trước khi bắt đầu một tình huống mới?
+          </p>
+        </Dialog>
+        <Dialog
+          open={Boolean(pendingResumeId)}
+          onClose={() => {
+            if (!dialogBusy) setPendingResumeId(null);
+          }}
+          title="Bạn đang có một phiên roleplay dở"
+          kicker="Phiên đang dở"
+          footer={
+            <>
+              <button
+                type="button"
+                disabled={dialogBusy}
+                onClick={() => setPendingResumeId(null)}
+                className="rounded-xl px-4 py-2.5 text-[12.5px] font-bold text-muted disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={dialogBusy}
+                onClick={() => void confirmResumeConflict()}
+                className="rounded-xl bg-brand px-4 py-2.5 text-[12.5px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Kết thúc phiên cũ &amp; tiếp tục phiên này
+              </button>
+            </>
+          }
+        >
+          <p>
+            Phiên <b className="font-bold text-ink">{activeSessionTitle}</b> đang dở. Bạn cần kết
+            thúc phiên đó trước khi tiếp tục phiên roleplay này.
+          </p>
+        </Dialog>
       </div>
     );
   }
@@ -872,7 +1246,7 @@ export default function RoleplayPage() {
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
-                onClick={() => startSession(scenario, sessionLevel ?? scenario.level)}
+                onClick={() => requestStartSession(scenario, sessionLevel ?? scenario.level)}
                 disabled={quotaExhausted}
                 className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >

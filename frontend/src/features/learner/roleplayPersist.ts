@@ -47,6 +47,11 @@ export function beginRoleplayPersist(input: {
   return { session, queue: Promise.resolve() };
 }
 
+/** Reattach persistence to an existing server session when the call is resumed. */
+export function resumeRoleplayPersist(sessionId: string): RoleplayPersistState {
+  return { session: Promise.resolve(sessionId), queue: Promise.resolve() };
+}
+
 export function queueRoleplayMessages(
   state: RoleplayPersistState,
   messages: RoleplayPersistMessage[]
@@ -65,7 +70,7 @@ export function queueRoleplayMessages(
     });
 }
 
-export function endRoleplayPersist(state: RoleplayPersistState) {
+export function endRoleplayPersist(state: RoleplayPersistState): Promise<void> {
   state.queue = state.queue
     .then(async () => {
       const id = await state.session;
@@ -76,4 +81,5 @@ export function endRoleplayPersist(state: RoleplayPersistState) {
     .catch(() => {
       /* transcript persistence must not interrupt the call */
     });
+  return state.queue;
 }
