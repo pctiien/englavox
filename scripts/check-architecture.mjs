@@ -41,7 +41,7 @@ const BACKEND_ALLOWED = {
 // Existing cross-feature imports. Cycles through the learner sync / pronunciation APIs are
 // intentional today; add a new edge here only after owner review.
 const FRONTEND_ALLOWED = {
-  account: ["auth"],
+  account: ["auth", "learner", "speaking"], // H1b: read-only learning-data overview and recordings
   admin: ["auth"],
   auth: [],
   billing: ["auth"],

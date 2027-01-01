@@ -1217,6 +1217,8 @@ export interface ResultContext {
   createdAt?: string;
   /** Submission id used to fetch the owner's original recording. */
   audioJobId?: string;
+  /** False when the recording audio was deleted while the result is kept. */
+  hasAudio?: boolean;
 }
 
 export function ResultPanel(
@@ -1634,6 +1636,7 @@ export function ResultPanel(
             </div>
           </div>
 
+          {context?.hasAudio !== false && (
           <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 lg:px-5">
             <audio
               ref={audioRef}
@@ -1691,6 +1694,7 @@ export function ResultPanel(
                   : ""}
             </span>
           </div>
+          )}
 
           <div className="px-4 py-4 lg:px-5">
             <ScanResult

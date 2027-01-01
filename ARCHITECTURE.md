@@ -231,8 +231,45 @@ flow; it does not add learning-data export or delete-learning-data APIs.
 `GET /api/v1/speaking/history` now includes `has_audio`. The existing authenticated audio stream
 returns `404` after the recording audio is deleted. Flyway `V6__allow_deleted_recording_audio.sql`
 only drops the `NOT NULL` constraint on `speaking_submissions.audio_storage_key`; existing rows
-are unchanged. The H1b frontend history/privacy/resume screens consume these APIs in a later
-implementation phase.
+are unchanged. The H1b frontend consumes these APIs as described in section H.
+
+### H. H1b Frontend Surface (resume, history and privacy)
+
+H1b adds no further API or schema changes beyond section G. The UI is feature-owned and reaches the
+app through thin route files:
+
+- **Resume (`/roleplay`):** the active-session card is pinned above the scenario grid. A
+  `?resume=<roleplaySessionId>` deep link reopens the same stored session, restores its transcript
+  into the existing focus call room without generating a new opening message, and reuses the
+  one-active-session conflict dialog. Ended sessions remain resumable through the same path. The
+  shared `Dialog` uses native modal semantics plus explicit `role`/`aria-modal`/title/description
+  labelling; `ToastProvider` provides `role="status"` successes and `role="alert"` errors.
+- **History (`/history`):** tabs for Luyện nói (the existing grouped speaking list, unchanged),
+  Roleplay and Thi thử; counts are loaded from the same owner-scoped APIs. `?view=<jobId>` opens
+  the original graded `ResultPanel` for a speaking job. Roleplay history pins the newest active
+  session, keeps ended sessions in the list, and opens `/history/roleplay/[sessionId]`. Mock
+  history opens `/history/mock/[sessionId]`; questions are grouped by stored Part and answered
+  rows link to the original graded ResultPanel by `jobId`. Mock deletion removes only the mock
+  metadata; graded speaking submissions, recordings, quota and payment records are untouched.
+- **Transcript rendering:** roleplay detail and the resumed call-room transcript render only the
+  last 8 messages by default. “Xem tin nhắn cũ hơn” loads older messages in 8-message chunks. This
+  is a rendering cap only: full messages remain persisted, and the AI reply context still follows
+  `ROLEPLAY_HISTORY_LIMIT` (24).
+- **Privacy (`/account/data`):** read-only counts for notebooks/entries, speaking submissions,
+  roleplay sessions, mock attempts and recordings, combined from the owner-scoped learner,
+  speaking and recording APIs. There are no export or delete-learning-data controls. Voice
+  recordings are managed separately: each row shows the speaking question, part and available
+  band (joined from speaking history), plays through the authenticated audio endpoint with a
+  circular progress ring around the play/pause control, downloads the same audio and deletes it
+  after confirmation. Deletion removes only the S3 object and clears `audio_storage_key`; the
+  submission, grade, feedback and history remain.
+- **Audio availability:** `has_audio` is respected by existing speaking-history and practice
+  play buttons, and `ResultPanel` hides its audio bar when the recording was deleted. Roleplay
+  transcripts remain text-only and never show an audio player.
+- **Boundaries:** intentional H1b edges are `history → learner/roleplay/speaking` and
+  `account → learner/speaking`; `scripts/check-architecture.mjs` is the canonical list.
+  History and privacy components live under their feature folders; the new app routes are thin
+  re-exports.
 
 ---
 

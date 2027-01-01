@@ -179,6 +179,7 @@ export default function HistoryPage() {
               question: selected.h.question,
               createdAt: new Date(selected.h.created_at).toLocaleString("vi-VN", { hour12: false }),
               audioJobId: selected.h.job_id,
+              hasAudio: selected.h.has_audio,
             }}
           />
         ) : (
@@ -396,7 +397,7 @@ export default function HistoryPage() {
                             >
                               Luyện lại
                             </Link>
-                            {done && (
+                            {done && h.has_audio && (
                               <button
                                 type="button"
                                 onClick={() => void togglePlay(h)}
