@@ -78,6 +78,11 @@ export interface ApiRoleplayMessage {
   created_at: string;
 }
 
+export interface ApiRoleplaySessionDetail {
+  session: ApiRoleplaySession;
+  messages: ApiRoleplayMessage[];
+}
+
 export interface ApiLegacyNotebook {
   client_id: string;
   name: string;
@@ -228,6 +233,29 @@ export async function appendRoleplayMessageApi(
     `/api/v1/learner/roleplay/sessions/${encodeURIComponent(sessionId)}/messages`,
     { method: "POST", body: { role, content } }
   );
+}
+
+export async function listRoleplaySessionsApi(): Promise<ApiRoleplaySession[]> {
+  return apiFetch<ApiRoleplaySession[]>("/api/v1/learner/roleplay/sessions");
+}
+
+export async function getRoleplaySessionApi(sessionId: string): Promise<ApiRoleplaySessionDetail> {
+  return apiFetch<ApiRoleplaySessionDetail>(
+    `/api/v1/learner/roleplay/sessions/${encodeURIComponent(sessionId)}`
+  );
+}
+
+export async function reopenRoleplaySessionApi(sessionId: string): Promise<ApiRoleplaySessionDetail> {
+  return apiFetch<ApiRoleplaySessionDetail>(
+    `/api/v1/learner/roleplay/sessions/${encodeURIComponent(sessionId)}/reopen`,
+    { method: "POST" }
+  );
+}
+
+export async function deleteRoleplaySessionApi(sessionId: string): Promise<void> {
+  return apiFetch<void>(`/api/v1/learner/roleplay/sessions/${encodeURIComponent(sessionId)}`, {
+    method: "DELETE",
+  });
 }
 
 export async function endRoleplaySessionApi(sessionId: string): Promise<ApiRoleplaySession> {

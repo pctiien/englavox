@@ -3,6 +3,7 @@ import "./globals.css";
 import { AuthProvider } from "@/features/auth";
 import { QueryProvider } from "@/shared/api/query";
 import { ThemeProvider } from "@/shared/theme/theme";
+import { ToastProvider } from "@/shared/ui/ToastProvider";
 
 export const metadata: Metadata = {
   applicationName: "EnglaVox",
@@ -56,7 +57,9 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <QueryProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </AuthProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>
