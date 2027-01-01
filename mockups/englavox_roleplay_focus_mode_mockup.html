@@ -148,6 +148,12 @@
   .interim{align-self:flex-end;display:inline-flex;align-items:center;gap:8px;border:1px dashed rgba(167,243,208,.24);background:rgba(16,185,129,.05);border-radius:13px;padding:7px 10px;font-size:10.5px;color:#BCDCCB;margin-top:0}
   .interim b{color:#98F2CC;font-size:9.5px;text-transform:uppercase;letter-spacing:.08em}
   .interim span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .live-strip{margin:0 16px 7px;padding:10px 12px;border:1px dashed rgba(167,243,208,.25);border-radius:14px;background:linear-gradient(180deg,rgba(16,185,129,.09),rgba(16,185,129,.035))}
+  .live-strip-head{display:flex;align-items:center;gap:6px;font-size:8.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#A7F3D0}
+  .live-strip-head .dot{width:5px;height:5px;border-radius:50%;background:#34D399;display:block;box-shadow:0 0 0 4px rgba(52,211,153,.1);animation:livePulse 1.4s ease-in-out infinite}
+  .live-strip-head .live-badge{margin-left:auto;border:1px solid rgba(167,243,208,.2);border-radius:999px;padding:3px 6px;font-size:8px;letter-spacing:.08em;color:#C9FBE5}
+  .live-strip-text{margin-top:5px;font-size:12px;line-height:1.5;color:#E8FFF4;font-weight:600}
+  .live-caret{display:inline-block;width:2px;height:13px;margin-left:2px;border-radius:1px;background:#6EE7B7;vertical-align:-2px;animation:blink 1s step-end infinite}
   .hints{padding:10px 18px 8px;border-top:1px solid rgba(255,255,255,.065)}
   .hints-label{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8FAEA0;margin-bottom:7px}
   .hint-list{display:flex;gap:6px;flex-wrap:wrap}
@@ -242,6 +248,10 @@
   .m-sheet .bubble{font-size:10.8px;padding:8px 9px;max-width:88%}
   .m-hints{padding:8px 14px 5px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:5px;overflow:hidden}
   .m-hints span{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:999px;padding:4px 7px;font-size:8.5px;color:#C7DED2;white-space:nowrap}
+  .m-live-strip{margin:0 12px 7px;padding:9px 10px;border:1px dashed rgba(167,243,208,.25);border-radius:13px;background:linear-gradient(180deg,rgba(16,185,129,.1),rgba(16,185,129,.035))}
+  .m-live-strip .live-strip-head{font-size:8px;gap:5px}
+  .m-live-strip .live-strip-text{font-size:10.5px;line-height:1.45;margin-top:4px}
+  .m-live-strip .live-caret{height:11px}
   .m-composer{margin-top:auto;padding:7px 10px 10px;display:flex;gap:6px}
   .m-composer .field{flex:1;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);border-radius:12px;padding:9px 10px;font-size:10.5px;color:#95AFA3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .m-composer .send{width:35px;height:36px;border-radius:12px;display:grid;place-items:center;border:1px solid rgba(167,243,208,.16);background:rgba(16,185,129,.2);color:#A7F3D0}
@@ -250,6 +260,8 @@
   .m-ctl .circle{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06)}
   .m-ctl .lbl{font-size:8px;font-weight:800;color:#CEE5D9;white-space:nowrap}
   .m-ctl.primary .circle{width:44px;height:44px;background:linear-gradient(145deg,#10B981,#059669);border-color:rgba(167,243,208,.28);color:#F5FFF9;box-shadow:0 8px 18px -10px rgba(16,185,129,.65)}
+  .m-ctl.primary.rec .circle{position:relative;background:linear-gradient(145deg,#34D399,#059669)}
+  .m-ctl.primary.rec .circle:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(52,211,153,.5);animation:pulseRing 1.4s ease-out infinite}
   .m-ctl.end .circle{width:42px;height:42px;background:linear-gradient(145deg,#FB7185,#E11D48);border-color:rgba(255,228,230,.22);color:#FFF5F6}
   .m-ctl.end .lbl{color:#FFE1E5}
 
@@ -287,6 +299,7 @@
   @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   @keyframes waveBar{0%,100%{transform:scaleY(.42)}50%{transform:scaleY(1)}}
   @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
   @keyframes pulseRing{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.22);opacity:0}}
   @media (prefers-reduced-motion:reduce){*{animation:none !important}}
 </style>
@@ -318,6 +331,7 @@
     </div>
     <div class="cover-chips">
       <span class="cover-chip"><i></i>Nút voice đổi thành “Gửi ngay” khi đang nghe</span>
+      <span class="cover-chip"><i></i>Live transcript hiện dần câu người học đang nói</span>
       <span class="cover-chip"><i></i>Icon kết thúc là handset rõ ràng, không gạch chéo</span>
       <span class="cover-chip"><i></i>Camera mặc định tắt, bật khi cần</span>
       <span class="cover-chip"><i></i>Có “Thu nhỏ” để quay lại layout roleplay</span>
@@ -374,7 +388,7 @@
             <img class="ai-mascot" src="../frontend/public/brand/mascot-core/c11_headset.png" alt="Linh vật EnglaVox đeo tai nghe">
             <div class="stage-status">
               <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="status-copy"><b>AI đang chờ bạn...</b><span>Nhấn “Nói &amp; gửi” để bắt đầu trả lời</span></span>
+              <span class="status-copy"><b>AI đang chờ bạn...</b><span>Nhấn “Nói” để bắt đầu trả lời</span></span>
             </div>
           </section>
 
@@ -404,7 +418,7 @@
         <div class="dock" aria-label="Điều khiển cuộc gọi">
           <button class="ctl primary" type="button" title="Bắt đầu nói và gửi câu trả lời">
             <span class="circle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="6" height="10" rx="3"/><path d="M3 10a5 5 0 0 0 10 0M8 15v4M5.5 19h5"/><path d="M18 18V7M15.5 9.5 18 7l2.5 2.5"/></svg></span>
-            <span class="lbl">Nói &amp; gửi</span>
+            <span class="lbl">Nói</span>
           </button>
           <button class="ctl" type="button" title="Bật camera">
             <span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
@@ -429,7 +443,7 @@
       <div class="sec-num">02</div>
       <div>
         <h2>Focus mode — camera bật &amp; đang nghe</h2>
-        <p>Self-view nằm cùng cột với transcript, không che mặt AI. Camera bật bằng nút trong dock, có nhãn “Chỉ trên thiết bị”. Nút voice đổi sang icon gửi và nhãn “Gửi ngay” khi đang nghe.</p>
+        <p>Self-view nằm cùng cột với transcript, không che mặt AI. Camera bật bằng nút trong dock, có nhãn “Chỉ trên thiết bị”. Nút voice đổi sang icon gửi và nhãn “Gửi ngay” khi đang nghe; dải “Bạn đang nói” hiện live transcript tạm thời ngay bên dưới hội thoại.</p>
       </div>
     </div>
     <div class="frame">
@@ -490,11 +504,10 @@
                 <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
                 <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
                 <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
-                <div class="interim"><b>Đang nghe</b><span>“I’m checking in for two nights…”</span></div>
               </div>
-              <div class="hints">
-                <div class="hints-label">Gợi ý</div>
-                <div class="hint-list"><span class="hint">Is breakfast included?</span><span class="hint">What time is check-out?</span></div>
+              <div class="live-strip" aria-live="polite">
+                <div class="live-strip-head"><i class="dot"></i>Bạn đang nói<span class="live-badge">Live transcript</span></div>
+                <div class="live-strip-text">“I’m checking in for two nights…”<i class="live-caret"></i></div>
               </div>
               <div class="composer">
                 <div class="field">Nhập câu trả lời…</div>
@@ -531,8 +544,8 @@
     <div class="sec-head">
       <div class="sec-num">03</div>
       <div>
-        <h2>Mobile — focus mode</h2>
-        <p>Bỏ sidebar và thanh điều hướng khỏi màn hình gọi. AI stage ở trên, transcript co giãn ở dưới, dock điều khiển nằm trong vùng ngón cái và chừa safe-area.</p>
+        <h2>Mobile — sẵn sàng &amp; đang nghe</h2>
+        <p>Bỏ sidebar và thanh điều hướng khỏi màn hình gọi. AI stage ở trên, transcript co giãn ở dưới, dock điều khiển nằm trong vùng ngón cái và chừa safe-area. Bản đang nghe bổ sung dải live transcript ngay phía trên ô nhập.</p>
       </div>
     </div>
     <div class="frame-mobile">
@@ -561,7 +574,7 @@
               <img class="m-mascot" src="../frontend/public/brand/mascot-core/c11_headset.png" alt="">
               <div class="m-stage-status">
                 <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                <span class="m-status-copy"><b>AI đang chờ bạn...</b><span>Nhấn “Nói &amp; gửi” để trả lời</span></span>
+                <span class="m-status-copy"><b>AI đang chờ bạn...</b><span>Nhấn “Nói” để trả lời</span></span>
               </div>
             </section>
             <section class="m-sheet" aria-label="Transcript">
@@ -576,7 +589,57 @@
             </section>
           </div>
           <div class="m-dock" aria-label="Điều khiển cuộc gọi">
-            <button class="m-ctl primary" type="button"><span class="circle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="6" height="10" rx="3"/><path d="M3 10a5 5 0 0 0 10 0M8 15v4M5.5 19h5"/><path d="M18 18V7M15.5 9.5 18 7l2.5 2.5"/></svg></span><span class="lbl">Nói &amp; gửi</span></button>
+            <button class="m-ctl primary" type="button"><span class="circle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="6" height="10" rx="3"/><path d="M3 10a5 5 0 0 0 10 0M8 15v4M5.5 19h5"/><path d="M18 18V7M15.5 9.5 18 7l2.5 2.5"/></svg></span><span class="lbl">Nói</span></button>
+            <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="lbl">Bật camera</span></button>
+            <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg></span><span class="lbl">Tắt âm AI</span></button>
+            <button class="m-ctl end" type="button"><span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></span><span class="lbl">Kết thúc</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="mobile" id="screen-mobile-listening">
+          <header class="m-top">
+            <div class="m-brand">
+              <img src="../frontend/public/brand/logo.png" alt="">
+              <b>Engla<em>Vox</em></b>
+              <i class="m-divider"></i>
+              <span class="m-scen">AI Receptionist</span>
+            </div>
+            <div class="m-top-right">
+              <span class="timer"><i></i>05:47</span>
+              <span class="m-mini-btn" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8"/></svg></span>
+            </div>
+          </header>
+          <div class="m-main">
+            <section class="m-stage" aria-label="AI đang gọi">
+              <div class="m-stage-copy">
+                <span class="m-live"><i></i>Đang diễn ra</span>
+                <h1>AI Receptionist</h1>
+                <p class="m-stage-sub">Nhận phòng khách sạn · nói tiếng Anh tự nhiên</p>
+                <div class="m-tags"><span>CEFR B1</span><span>Du lịch</span></div>
+              </div>
+              <img class="m-mascot" src="../frontend/public/brand/mascot-core/c11_headset.png" alt="">
+              <div class="m-stage-status">
+                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="m-status-copy"><b>Đang nghe bạn nói...</b><span>Tự gửi khi bạn ngừng nói</span></span>
+              </div>
+            </section>
+            <section class="m-sheet" aria-label="Transcript">
+              <div class="m-sheet-head"><div><b>Transcript</b><small>AI trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div><span class="live-caption"><i></i>Live</span></div>
+              <div class="messages">
+                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
+                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+              </div>
+              <div class="m-live-strip" aria-live="polite">
+                <div class="live-strip-head"><i class="dot"></i>Bạn đang nói<span class="live-badge">Live transcript</span></div>
+                <div class="live-strip-text">“I’m checking in for two nights…”<i class="live-caret"></i></div>
+              </div>
+              <div class="m-composer"><div class="field">Nhập câu trả lời…</div><span class="send" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span></div>
+            </section>
+          </div>
+          <div class="m-dock" aria-label="Điều khiển cuộc gọi">
+            <button class="m-ctl primary rec" type="button"><span class="circle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span class="lbl">Gửi ngay</span></button>
             <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="lbl">Bật camera</span></button>
             <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg></span><span class="lbl">Tắt âm AI</span></button>
             <button class="m-ctl end" type="button"><span class="circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></span><span class="lbl">Kết thúc</span></button>
@@ -589,8 +652,9 @@
         <p>Dock luôn nằm trong vùng ngón cái; AI stage và transcript có thể co theo chiều cao màn hình. Khi bàn phím mở, chỉ transcript co lại, dock vẫn giữ nguyên.</p>
         <ul class="check-list" style="margin-top:14px">
           <li>Nút voice là điểm nhấn lớn nhất.</li>
+          <li>Live transcript nằm ngay trên ô nhập, không đẩy dock ra khỏi màn hình.</li>
           <li>Kết thúc cuộc gọi luôn tách xa nhóm micro/camera.</li>
-          <li>Camera mặc định tắt; nếu bật, self-view nằm trong stage, không phủ transcript.</li>
+          <li>Camera mặc định tắt; khi bật, self-view là tile riêng, không phủ AI hay transcript.</li>
         </ul>
       </div>
     </div>
@@ -606,9 +670,9 @@
     </div>
     <div class="state-grid">
       <div class="state-card">
-        <div class="state-demo"><div class="state-btn"><span class="circle primary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="6" height="10" rx="3"/><path d="M3 10a5 5 0 0 0 10 0M8 15v4M5.5 19h5"/><path d="M18 18V7M15.5 9.5 18 7l2.5 2.5"/></svg></span><span class="lbl">Nói &amp; gửi</span></div></div>
+        <div class="state-demo"><div class="state-btn"><span class="circle primary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="6" height="10" rx="3"/><path d="M3 10a5 5 0 0 0 10 0M8 15v4M5.5 19h5"/><path d="M18 18V7M15.5 9.5 18 7l2.5 2.5"/></svg></span><span class="lbl">Nói</span></div></div>
         <h3>Voice · sẵn sàng</h3>
-        <p>Thay icon mic đơn bằng <code>mic + mũi tên gửi</code>; nhãn “Nói &amp; gửi” nói rõ hệ quả của click.</p>
+        <p>Thay icon mic đơn bằng <code>mic + mũi tên gửi</code>; nhãn ngắn “Nói”, còn icon vẫn gợi ý rằng cuộc nói sẽ được gửi đi.</p>
       </div>
       <div class="state-card">
         <div class="state-demo"><div class="state-btn"><span class="circle rec"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span class="lbl">Gửi ngay</span></div></div>
@@ -632,8 +696,9 @@
         <span class="tag">Voice behavior</span>
         <h3>Tự gửi khi ngừng nói — nói rõ ra, không để người học đoán</h3>
         <p>Hiện tại app dùng Web Speech API với <code>continuous=false</code>; trình duyệt tự chốt một câu khi gặp khoảng lặng và code gửi khi có kết quả cuối. Đây là hành vi nhận dạng giọng nói của trình duyệt, không phải giới hạn file audio của ứng dụng.</p>
-        <p>Mockup giữ trải nghiệm tự nhiên đó nhưng thêm trạng thái <b>“Đang nghe…”</b>, ghi chú <b>“Tự gửi khi bạn ngừng nói”</b> và nút <b>“Gửi ngay”</b> để người học chủ động hơn. Nếu muốn câu dài không bị cắt khi ngừng lấy hơi, cần đổi sang chế độ ghi liên tục + gửi thủ công; đó là một thay đổi hành vi riêng cần duyệt.</p>
-        <div class="fine">Ứng dụng chỉ nhận transcript từ trình duyệt cho roleplay; không lưu file âm thanh. Nguồn tham khảo: <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/continuous">MDN SpeechRecognition.continuous</a>.</div>
+        <p>Mockup giữ trải nghiệm tự nhiên đó nhưng thêm trạng thái <b>“Đang nghe…”</b>, ghi chú <b>“Tự gửi khi bạn ngừng nói”</b> và nút <b>“Gửi ngay”</b> để người học chủ động hơn. Bật <code>interimResults=true</code> để nhận văn bản tạm và hiện dần thành dải <b>“Bạn đang nói”</b>; khi có kết quả cuối, dòng live chốt thành bong bóng “You” và dải live ẩn đi. Nếu trình duyệt không trả interim result, chữ chỉ xuất hiện khi câu đã chốt.</p>
+        <p>Nếu muốn câu dài không bị cắt khi ngừng lấy hơi, cần đổi sang chế độ ghi liên tục + gửi thủ công; đó là một thay đổi hành vi riêng cần duyệt.</p>
+        <div class="fine">Ứng dụng chỉ nhận transcript từ trình duyệt cho roleplay; không lưu file âm thanh. Nguồn tham khảo: <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/continuous">MDN SpeechRecognition.continuous</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/interimResults">interimResults</a>.</div>
       </div>
       <div class="note warn">
         <span class="tag">Camera assumption</span>
