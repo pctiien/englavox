@@ -5,6 +5,11 @@
  * Vocabulary entries remain in `vocab_entries` (localStorage); this module only
  * stores review metadata keyed by entry id.
  */
+import { reviewVocabEntryApi } from "@/features/learner/api";
+import { trackEvent } from "@/features/learner/events";
+import { isLearnerSyncActive } from "@/features/learner/session";
+import { enqueueLearnerWrite } from "@/features/learner/writeQueue";
+
 export interface FlashcardReview {
   known: number;
   again: number;
@@ -32,6 +37,16 @@ function read(): Record<string, FlashcardReview> {
 
 export function loadFlashcardReviews(): Record<string, FlashcardReview> {
   return read();
+}
+
+/** Replace the cached review state after a server sync. */
+export function saveFlashcardReviews(reviews: Record<string, FlashcardReview>) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(reviews));
+  } catch {
+    /* ignore quota/privacy errors */
+  }
 }
 
 export interface FlashcardDayProgress {
@@ -160,6 +175,29 @@ export function markFlashcard(entryId: string, known: boolean): FlashcardReview 
     window.localStorage.setItem(KEY, JSON.stringify(all));
   } catch {
     /* ignore quota/privacy errors */
+  }
+  if (isLearnerSyncActive()) {
+    void enqueueLearnerWrite(() => reviewVocabEntryApi(entryId, known))
+      .then((serverReview) => {
+        const latest = read();
+        if (!latest[entryId]) return;
+        latest[entryId] = {
+          known: serverReview.known,
+          again: serverReview.again,
+          streak: serverReview.streak,
+          lastReviewedAt: Date.parse(serverReview.last_reviewed_at) || Date.now(),
+          dueAt: Date.parse(serverReview.due_at) || Date.now(),
+        };
+        try {
+          window.localStorage.setItem(KEY, JSON.stringify(latest));
+        } catch {
+          /* ignore quota/privacy errors */
+        }
+        trackEvent("flashcard_reviewed", { entry_id: entryId, known });
+      })
+      .catch(() => {
+        /* the local cache remains usable; the next successful sync reconciles it */
+      });
   }
   recordDailyPractice(entryId);
   return next;

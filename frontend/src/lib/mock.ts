@@ -1,3 +1,7 @@
+import { saveMockSessionApi } from "@/features/learner/api";
+import { trackEvent } from "@/features/learner/events";
+import { isLearnerSyncActive } from "@/features/learner/session";
+
 export interface MockQuestion {
   part: "Part 1" | "Part 2" | "Part 3";
   question: string;
@@ -71,6 +75,28 @@ export function saveMockSession(session: MockSession) {
   const list = listMockSessions().filter((s) => s.id !== session.id);
   list.unshift(session);
   localStorage.setItem(KEY, JSON.stringify(list.slice(0, 20)));
+  if (isLearnerSyncActive()) {
+    void saveMockSessionApi({
+      client_ref: session.id,
+      mode: session.mode,
+      status: session.status,
+      questions: session.questions.map((question) => ({
+        part: question.part,
+        question: question.question,
+        cue_card: question.cueCard ?? null,
+      })),
+      answers: session.answers.map((answer) => ({
+        question: answer.question,
+        part: answer.part,
+        job_id: answer.jobId ?? null,
+      })),
+      created_at: new Date(session.createdAt).toISOString(),
+    })
+      .then(() => trackEvent("mock_session_saved", { mode: session.mode, status: session.status }))
+      .catch(() => {
+        /* the local session remains available; the next successful sync can retry it */
+      });
+  }
 }
 
 export function getMockSession(id: string): MockSession | null {
