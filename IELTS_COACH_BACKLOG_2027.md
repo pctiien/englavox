@@ -7,6 +7,10 @@
 
 > This backlog does not authorize schema, quota, pricing, prompt-contract or AI-cost changes by itself. Those are high-risk changes under `AGENTS.md` and need explicit owner approval of the final PR head.
 
+> **UI-impact gate:** before starting any goal in this backlog, apply `AGENTS.md` §5.2. Goals with
+> Large UI require owner-approved mockups before the goal is set and before UI code is written.
+> Non-UI foundation work may be split out only when it adds or reveals no new UI.
+
 ---
 
 ## 1. Programme goal
