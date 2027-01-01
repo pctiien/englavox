@@ -343,13 +343,13 @@
 
 <header class="doc-header">
   <h1>EnglaVox — H1b design review</h1>
-  <p>Owner-review mockups for the H1b slices: roleplay history, mock-test history, privacy &amp; data controls, and resume-active-session UX. Desktop and mobile, light and dark, plus loading/empty/error/success states. This is design-only; no product code is included.</p>
+  <p>Owner-review mockups for the H1b slices: roleplay history, mock-test history, a read-only learning-data overview with recordings, and resume-active-session UX. Desktop and mobile, light and dark, plus loading/empty/error/success states. This is design-only; no product code is included.</p>
   <p>UI copy is Vietnamese, matching the app. Layout, tokens, logo and mascot assets come from the existing frontend. Every board is a static HTML/CSS artboard that is captured to PNG by the script in <b>H1B_MOCKUP_NOTES.md</b>.</p>
   <div class="doc-meta">
     <span class="doc-badge green">Status: awaiting owner approval</span>
     <span class="doc-badge">UI impact: Large</span>
     <span class="doc-badge">Routes: /history · /account/data · /roleplay</span>
-    <span class="doc-badge">Data: H1a APIs + new privacy endpoints</span>
+    <span class="doc-badge">Data: H1a APIs + reopen and recordings endpoints</span>
   </div>
 </header>
 
@@ -404,50 +404,12 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════
-     D6 — Privacy & data (desktop)
+     D6 — Learning data overview and recordings (desktop)
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="capture">
-  <div class="capture-label"><b>D6</b> · Dữ liệu học tập của bạn — desktop, light — export, delete and recordings</div>
+  <div class="capture-label"><b>D6</b> · Dữ liệu học tập của bạn — desktop, light — read-only overview and recordings</div>
   <section class="artboard" data-artboard="d6-privacy" data-theme="light">
     <div class="app" data-shell="account"></div>
-  </section>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════════════════
-     D7 — Delete learning data modal (desktop)
-     ═══════════════════════════════════════════════════════════════════ -->
-<div class="capture">
-  <div class="capture-label"><b>D7</b> · Xác nhận xóa dữ liệu học tập — desktop dialog, explicit consent checkbox</div>
-  <section class="artboard" data-artboard="d7-delete-modal" data-theme="light">
-    <div class="app" data-shell="account"></div>
-    <div class="modal-layer">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="d7-title">
-        <div class="modal-head">
-          <div>
-            <div class="modal-kicker">Xóa dữ liệu học tập</div>
-            <h2 id="d7-title">Xóa vĩnh viễn dữ liệu học tập?</h2>
-          </div>
-          <span class="close" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
-        </div>
-        <p>Hành động này không thể hoàn tác. Dữ liệu dưới đây sẽ bị xóa khỏi tài khoản của bạn ngay lập tức.</p>
-        <div class="keep">
-          <div class="row bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Hồ sơ học tập và mục tiêu (band mong muốn, ngày thi, thời gian học mỗi ngày)</span></div>
-          <div class="row bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Sổ từ, các câu đã lưu và lịch ôn tập SRS</span></div>
-          <div class="row bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Toàn bộ phiên roleplay, transcript và bài thi thử</span></div>
-          <div class="row bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Learning events và tiến độ đồng bộ trên mọi thiết bị</span></div>
-          <div class="row ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg><span>Không bị xóa: tài khoản, bản ghi âm, bài chấm luyện nói và lịch sử thanh toán</span></div>
-        </div>
-        <div class="consent">
-          <span class="checkbox checked">✓</span>
-          <div><div class="txt">Tôi hiểu dữ liệu học tập sẽ bị xóa vĩnh viễn.</div><div class="subtxt">Bản ghi âm được quản lý riêng trong mục “Bản ghi âm giọng nói”.</div></div>
-        </div>
-        <div class="modal-foot">
-          <span class="link">Xuất dữ liệu trước khi xóa</span>
-          <span class="btn btn-outline">Hủy</span>
-          <span class="btn btn-danger">Xóa vĩnh viễn</span>
-        </div>
-      </div>
-    </div>
   </section>
 </div>
 
@@ -540,9 +502,9 @@
           <div class="state-sub">Toast dùng role="status" (lỗi: role="alert"), tự ẩn sau 6 giây, không che nút chính; mobile neo đáy màn hình.</div>
           <div class="state-body">
             <div class="toast-demo">
-              <div class="toast success"><span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span><div><div class="t-title">Đã xuất dữ liệu học tập</div><div class="t-sub">Tệp JSON đã được tải xuống thiết bị của bạn.</div></div></div>
-              <div class="toast success"><span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span><div><div class="t-title">Đã xóa dữ liệu học tập</div><div class="t-sub">Các phiên trên mọi thiết bị sẽ được đồng bộ lại khi mở ứng dụng.</div></div></div>
-              <div class="toast error"><span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><div><div class="t-title">Không thể xuất dữ liệu</div><div class="t-sub">Đã xảy ra lỗi. Vui lòng thử lại.</div></div></div>
+              <div class="toast success"><span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span><div><div class="t-title">Đã xoá bản ghi âm</div><div class="t-sub">File âm thanh đã bị xóa vĩnh viễn. Điểm và nhận xét vẫn được giữ.</div></div></div>
+              <div class="toast success"><span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span><div><div class="t-title">Đã tải bản ghi âm</div><div class="t-sub">Tệp âm thanh đã được tải xuống thiết bị của bạn.</div></div></div>
+              <div class="toast error"><span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><div><div class="t-title">Không thể xóa bản ghi âm</div><div class="t-sub">Bản ghi âm vẫn được giữ. Vui lòng thử lại.</div></div></div>
             </div>
           </div>
         </div>
@@ -657,10 +619,10 @@
     <section class="artboard" data-artboard="m3-privacy" data-theme="light">
       <div class="m-app" data-mobile-shell="account">
         <span class="back"><span style="transform:rotate(180deg);display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span> Tài khoản</span>
-        <div class="page-head" style="margin-bottom:11px"><div><h1 class="page-title">Dữ liệu học tập của bạn</h1><p class="sub" style="font-size:12px">Xem, xuất hoặc xóa dữ liệu học tập. Bạn là người quyết định.</p></div></div>
+        <div class="page-head" style="margin-bottom:11px"><div><h1 class="page-title">Dữ liệu học tập của bạn</h1><p class="sub" style="font-size:12px">Xem dữ liệu học tập EnglaVox đang lưu cho tài khoản của bạn.</p></div></div>
         <div class="callout" style="padding:12px 13px;margin-bottom:12px;border-radius:14px">
           <span class="icon-tile brand" style="width:36px;height:36px;flex-basis:36px;border-radius:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-          <div class="grow"><div class="callout-title" style="font-size:12px">Dữ liệu của bạn, bạn kiểm soát.</div><div class="callout-sub" style="font-size:11px">Xuất hoặc xóa không ảnh hưởng tài khoản đăng nhập.</div></div>
+          <div class="grow"><div class="callout-title" style="font-size:12px">Minh bạch dữ liệu học tập.</div><div class="callout-sub" style="font-size:11px">Đây là những gì EnglaVox đang lưu cho tài khoản của bạn.</div></div>
         </div>
         <div class="m-stat-grid">
           <div class="card stat m-stat"><div class="k">Sổ từ</div><div class="v">2</div><div class="s">2 câu đã lưu</div></div>
@@ -668,22 +630,6 @@
           <div class="card stat m-stat"><div class="k">Roleplay</div><div class="v">3</div><div class="s">1 phiên đang dở</div></div>
           <div class="card stat m-stat"><div class="k">Thi thử</div><div class="v">2</div><div class="s">1 hoàn thành</div></div>
           <div class="card stat m-stat" style="grid-column:span 2"><div class="k">Bản ghi âm</div><div class="v">2</div><div class="s">Tổng 1:10 · Xóa không làm mất điểm</div></div>
-        </div>
-        <div class="card action-card m-action-card">
-          <span class="icon-tile brand" style="width:36px;height:36px;flex-basis:36px;border-radius:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg></span>
-          <div style="flex:1;min-width:0">
-            <h3 style="font-size:13.5px">Xuất dữ liệu học tập</h3>
-            <p style="font-size:11.5px;margin-bottom:9px">Tải bản sao JSON gồm hồ sơ học, sổ từ, lịch SRS, phiên roleplay, bài thi thử và learning events.</p>
-            <span class="btn btn-primary" style="font-size:11.5px;padding:8px 11px">Xuất dữ liệu (JSON)</span>
-          </div>
-        </div>
-        <div class="card action-card danger m-action-card">
-          <span class="icon-tile danger" style="width:36px;height:36px;flex-basis:36px;border-radius:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></span>
-          <div style="flex:1;min-width:0">
-            <h3 style="font-size:13.5px">Xóa dữ liệu học tập</h3>
-            <p style="font-size:11.5px;margin-bottom:9px">Xóa vĩnh viễn hồ sơ học, sổ từ, lịch SRS, phiên roleplay, bài thi thử và learning events.</p>
-            <span class="btn btn-danger-soft" style="font-size:11.5px;padding:8px 11px">Xóa dữ liệu học tập</span>
-          </div>
         </div>
         <section class="card recordings" style="padding:14px">
           <div class="section-head"><div><h3 style="font-size:13.5px">Bản ghi âm giọng nói <span class="chip" style="vertical-align:middle;margin-left:3px">2</span></h3><p style="font-size:11.5px;margin-top:3px">Xóa bản ghi âm chỉ xóa file âm thanh; điểm và nhận xét vẫn được giữ.</p></div></div>
@@ -698,7 +644,7 @@
             <div class="m-rec-actions" style="flex:1 0 100%"><span class="btn btn-outline btn-sm">Tải xuống</span><span class="btn btn-danger-soft btn-sm">Xóa</span></div>
           </div>
         </section>
-        <div class="note" style="margin-top:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><div>Trang này không xóa tài khoản hoặc lịch sử thanh toán.</div></div>
+        <div class="note" style="margin-top:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><div>Trang này chỉ hiển thị dữ liệu học tập; bản ghi âm được quản lý riêng.</div></div>
       </div>
     </section>
   </div>
@@ -742,40 +688,6 @@
             <span class="chip">Roleplay</span>
           </div>
           <span class="btn btn-outline">Bắt đầu gọi</span>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- M5 — Delete learning data bottom sheet, mobile -->
-  <div class="capture mobile">
-    <div class="capture-label"><b>M5</b> · Xác nhận xóa — mobile bottom sheet</div>
-    <section class="artboard" data-artboard="m5-delete-modal" data-theme="light" style="height:844px">
-      <div data-clone-from-artboard="m3-privacy"></div>
-      <div class="m-modal-layer">
-        <div class="m-sheet" role="dialog" aria-modal="true" aria-labelledby="m5-title">
-          <div class="modal-head">
-            <div>
-              <div class="modal-kicker">Xóa dữ liệu học tập</div>
-              <h2 id="m5-title">Xóa vĩnh viễn dữ liệu học tập?</h2>
-            </div>
-            <span class="close" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
-          </div>
-          <p>Hành động này không thể hoàn tác.</p>
-          <div class="keep">
-            <div class="row bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Hồ sơ học, mục tiêu, sổ từ và lịch SRS trên mọi thiết bị</span></div>
-            <div class="row bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Toàn bộ phiên roleplay, bài thi thử và learning events</span></div>
-            <div class="row ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg><span>Không xóa tài khoản, bản ghi âm, bài chấm và thanh toán</span></div>
-          </div>
-          <div class="consent">
-            <span class="checkbox checked">✓</span>
-            <div><div class="txt">Tôi hiểu dữ liệu học tập sẽ bị xóa vĩnh viễn.</div></div>
-          </div>
-          <div class="modal-foot">
-            <span class="link">Xuất dữ liệu trước khi xóa</span>
-            <span class="btn btn-outline">Hủy</span>
-            <span class="btn btn-danger">Xóa vĩnh viễn</span>
-          </div>
         </div>
       </div>
     </section>
@@ -1202,12 +1114,12 @@
     <div class="page-head">
       <div>
         <h1 class="page-title">Dữ liệu học tập của bạn</h1>
-        <p class="sub">Xem dữ liệu đang được lưu, xuất bản sao hoặc xóa vĩnh viễn. Bạn là người quyết định.</p>
+        <p class="sub">Xem dữ liệu học tập EnglaVox đang lưu cho tài khoản của bạn.</p>
       </div>
     </div>
     <div class="callout">
       <span class="icon-tile brand">${svg('shield')}</span>
-      <div class="grow"><div class="callout-title">Dữ liệu của bạn, bạn kiểm soát.</div><div class="callout-sub">Xuất hoặc xóa không ảnh hưởng tài khoản đăng nhập. Bản ghi âm được quản lý riêng và xóa không làm mất điểm hay nhận xét.</div></div>
+      <div class="grow"><div class="callout-title">Minh bạch dữ liệu học tập.</div><div class="callout-sub">Đây là những gì EnglaVox đang lưu cho tài khoản của bạn. Bản ghi âm được quản lý riêng; xóa bản ghi âm không làm mất điểm hay nhận xét.</div></div>
       <img class="mascot" src="../frontend/public/brand/mascot-core/c03_bow_trust.png" alt="">
     </div>
     <div class="stat-grid">
@@ -1216,26 +1128,6 @@
       <div class="card stat"><div class="k">Phiên roleplay</div><div class="v">3</div><div class="s">1 phiên đang dở</div></div>
       <div class="card stat"><div class="k">Bài thi thử</div><div class="v">2</div><div class="s">1 hoàn thành</div></div>
       <div class="card stat"><div class="k">Bản ghi âm</div><div class="v">2</div><div class="s">Tổng 1:10</div></div>
-    </div>
-    <div class="action-grid">
-      <div class="card action-card">
-        <span class="icon-tile brand">${svg('download')}</span>
-        <div style="flex:1;min-width:0">
-          <h3>Xuất dữ liệu học tập</h3>
-          <p>Tải bản sao định dạng JSON gồm hồ sơ học, sổ từ, lịch SRS, phiên roleplay, bài thi thử và learning events.</p>
-          <span class="btn btn-primary">${svg('download')} Xuất dữ liệu (JSON)</span>
-          <div class="fine">Không gồm file âm thanh, email hay dữ liệu thanh toán.</div>
-        </div>
-      </div>
-      <div class="card action-card danger">
-        <span class="icon-tile danger">${svg('trash')}</span>
-        <div style="flex:1;min-width:0">
-          <h3>Xóa dữ liệu học tập</h3>
-          <p>Xóa vĩnh viễn hồ sơ học, sổ từ, lịch SRS, phiên roleplay, bài thi thử và learning events.</p>
-          <span class="btn btn-danger-soft">${svg('trash')} Xóa dữ liệu học tập</span>
-          <div class="fine">Tài khoản, bản ghi âm, bài chấm và lịch sử thanh toán vẫn được giữ.</div>
-        </div>
-      </div>
     </div>
     <section class="card recordings">
       <div class="section-head">
@@ -1252,7 +1144,7 @@
         <div class="rec-actions"><span class="btn btn-outline btn-sm">${svg('download')} Tải xuống</span><span class="btn btn-danger-soft btn-sm">${svg('trash')} Xóa</span></div>
       </div>
     </section>
-    <div class="note" style="margin-top:14px">${svg('lock')}<div><b>Phạm vi H1b:</b> trang này không xóa tài khoản và không xóa lịch sử thanh toán. Roleplay chỉ lưu văn bản nên không có bản ghi âm roleplay trong danh sách.</div></div>
+    <div class="note" style="margin-top:14px">${svg('lock')}<div>Trang này chỉ hiển thị dữ liệu học tập. Bản ghi âm được quản lý riêng ở mục trên; roleplay chỉ lưu văn bản nên không có bản ghi âm roleplay.</div></div>
   `;
 
   CONTENT['d8-resume-card'] = `
@@ -1292,7 +1184,6 @@
     </div>
   `;
 
-  CONTENT['d7-delete-modal'] = CONTENT['d6-privacy'];
   window.__CONTENT = CONTENT;
 </script>
 
@@ -1303,7 +1194,7 @@
       const shellMap = {
         'd1-roleplay-history': 'history', 'd2-roleplay-detail': 'history', 'd3-roleplay-active': 'history',
         'd4-mock-history': 'history', 'd5-mock-detail': 'history', 'd6-privacy': 'account',
-        'd7-delete-modal': 'account', 'd8-resume-card': 'roleplay'
+        'd8-resume-card': 'roleplay'
       };
       document.querySelectorAll('[data-artboard]').forEach((board) => {
         const key = board.getAttribute('data-artboard');
@@ -1320,8 +1211,6 @@
       if (d6 && target) target.innerHTML = d6.querySelector('.app').outerHTML;
 
       const m3 = document.querySelector('[data-artboard="m3-privacy"]');
-      const m5 = document.querySelector('[data-artboard="m5-delete-modal"] [data-clone-from-artboard]');
-      if (m3 && m5) m5.innerHTML = m3.querySelector('.m-app').outerHTML;
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

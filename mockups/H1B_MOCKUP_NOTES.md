@@ -4,22 +4,27 @@
 implementation must not start until the owner explicitly approves these mockups and a separate
 implementation goal is created.
 
-**UI impact:** Large — new History tabs and detail routes, a new Privacy & Data screen, new
-confirmation dialogs and a resume-session flow.
+**UI impact:** Large — new History tabs and detail routes, a new read-only learning-data overview, and a
+resume-session flow.
 
 **Revision 2 — 2027-01-01:** after owner feedback, the roleplay detail now shows “Tiếp tục phiên này”
 for **every** session, including ended sessions. D2 and M2 were updated; the reopen semantics are
-explained in §3 and §6 and still need the owner's confirmation.
+explained in §3 and §6.
+
+**Revision 3 — 2027-01-01:** the owner removed the learning-data export and delete features. D6/M3
+now show the learning-data summary only, and the learning-data delete dialogs (old D7/M5) were
+removed. Voice recordings remain a separate section with their individual play/download/delete
+actions. The mockup set is now 15 boards.
 
 - Source of truth: [`englavox_h1b_history_privacy_mockups.html`](englavox_h1b_history_privacy_mockups.html)
-- Captured PNGs: `englavox_h1b_<artboard-id>.png` in this directory (17 boards).
+- Captured PNGs: `englavox_h1b_<artboard-id>.png` in this directory (15 boards).
 - Capture helper: [`scripts/capture_h1b_mockups.mjs`](scripts/capture_h1b_mockups.mjs)
 
 ## 1. What is being proposed
 
 H1b adds the UI over the H1a learner data: the history screens that read roleplay transcripts and
-mock sessions, the privacy/data controls for learner data and voice recordings, and the ability to
-resume an unfinished roleplay call.
+mock sessions, a read-only learning-data overview with separate voice-recording management, and the
+ability to resume a roleplay call.
 
 | Area | Route (proposed) | Entry point |
 | --- | --- | --- |
@@ -28,39 +33,27 @@ resume an unfinished roleplay call.
 | Roleplay transcript detail | `/history/roleplay/[sessionId]` | Open a roleplay row |
 | Mock history tab | `/history?tab=mock` | History tab “Thi thử” |
 | Mock session detail | `/history/mock/[sessionId]` | Open a mock row |
-| Privacy & data | `/account/data` | Tài khoản → “Dữ liệu học tập của bạn” |
+| Learning-data overview (read-only) | `/account/data` | Tài khoản → “Dữ liệu học tập của bạn” |
 | Resume flow | `/roleplay` + existing call room | Pinned resume card |
 
 The existing `/history` speaking list, its filters, and the existing `/roleplay` scenario grid keep
 working. The tab is a view switch, not a route rename; `/history` remains the default entry. No
 quota, pricing, payment, grading prompt or worker contract is touched.
 
-### 1.1 Why export and delete exist
+### 1.1 Scope decision (owner, 2027-01-01)
 
-These are user-control features, not a scoring or retention feature. Concrete value:
+The learning-data screen is **display-only**. It shows counts for vocabulary, speaking turns,
+roleplay sessions, mock sessions and recordings, and it does not offer export or deletion of
+learning data. For H1b this means:
 
-- **Transparency:** a learner can see and download what EnglaVox keeps about their learning
-  (profile, vocabulary/SRS, roleplay transcripts, mock attempts, learning events).
-- **Backup and portability:** a learner can keep a personal copy before resetting a device, moving
-  accounts, or taking a break; the JSON can be read by the learner or shared with a teacher.
-- **Privacy control:** transcripts and voice recordings are personal data. A learner may want to
-  remove an old roleplay conversation or a recording they no longer want stored while keeping their
-  account and graded results.
-- **Safe destructive actions:** exporting before deleting gives the learner a recovery copy.
-- **Compliance readiness:** access, deletion and portability controls support common personal-data
-  rights under the personal-data-protection rules applicable to EnglaVox's markets; this needs
-  legal review and is not a claim of full compliance.
+- no “Xuất dữ liệu học tập” or “Xoá dữ liệu học tập” controls;
+- no learning-data export endpoint and no delete-learning-data endpoint;
+- no learning-data delete dialog and no export/delete-learning-data toasts.
 
-Scope limits that must be stated in the UI and to the owner:
-
-- “Xóa dữ liệu học tập” is **partial deletion** of H1a learner data. It is not account deletion and
-  does not erase graded speaking submissions, recordings, payments, login or audit records. Full
-  erasure/account deletion is a larger future flow, not H1b.
-- The H1b export is JSON for learning data. Audio is downloadable one recording at a time; a
-  ZIP export that includes audio (which would be needed for full portability) is a possible later
-  addition and is not assumed here.
-- If the owner sees low value in the privacy slice, it can be split out of H1b and deferred; the
-  history and resume work does not depend on it. That is a scope decision, not a code decision.
+Voice recordings are a separate section. Their individual play, download and delete actions stay,
+and deleting a recording removes only the audio file; scores and feedback are kept. Account deletion,
+full personal-data erasure and payment-history deletion are out of H1b scope and need a separate
+owner-approved milestone if desired.
 
 ## 2. Artboards
 
@@ -73,8 +66,7 @@ Scope limits that must be stated in the UI and to the owner:
 | D3 | `englavox_h1b_d3-roleplay-active.png` | Unfinished session detail with resume / end-and-save. |
 | D4 | `englavox_h1b_d4-mock-history.png` | Mock tab with completed and unfinished attempts. |
 | D5 | `englavox_h1b_d5-mock-detail.png` | Questions grouped by Part, links to existing grading; no new scoring. |
-| D6 | `englavox_h1b_d6-privacy.png` | Privacy page: summary counts, export, delete learning data, recordings. |
-| D7 | `englavox_h1b_d7-delete-modal.png` | Delete-learning-data dialog with explicit consent and “what is kept” list. |
+| D6 | `englavox_h1b_d6-privacy.png` | Learning-data overview: summary counts and voice recordings; no export or delete-learning-data actions. |
 | D8 | `englavox_h1b_d8-resume-card.png` | Roleplay picker with the pinned active-session card. |
 | D9 | `englavox_h1b_d9-states.png` | Loading, empty, error and toast states. |
 | D10 | `englavox_h1b_d10-dark-privacy.png` | Privacy page in dark mode using the app dark tokens. |
@@ -85,9 +77,8 @@ Scope limits that must be stated in the UI and to the owner:
 | --- | --- | --- |
 | M1 | `englavox_h1b_m1-roleplay-history.png` | Mobile roleplay history with pinned active card. |
 | M2 | `englavox_h1b_m2-roleplay-detail.png` | Mobile transcript and metadata. |
-| M3 | `englavox_h1b_m3-privacy.png` | Mobile privacy, export/delete cards and recording rows. |
+| M3 | `englavox_h1b_m3-privacy.png` | Mobile learning-data overview: summary counts and recording rows. |
 | M4 | `englavox_h1b_m4-resume-card.png` | Mobile resume card and conflict notice on a scenario card. |
-| M5 | `englavox_h1b_m5-delete-modal.png` | Mobile delete confirmation as a bottom sheet. |
 | M6 | `englavox_h1b_m6-mock-history.png` | Mobile mock history. |
 | M7 | `englavox_h1b_m7-mock-detail.png` | Mobile mock detail and grading links. |
 
@@ -169,47 +160,31 @@ active session exists. It is a dialog, not a silent overwrite:
   under Privacy.
 - Empty/loading/error match D9. “Tạo bài thi thử” / “Làm bài khác” navigates to `/mock`.
 
-## 5. Privacy & data
+## 5. Learning-data overview and recordings
 
 ### Scope of data on the page
 
 - **Dữ liệu học tập** = H1a learner data: profile/goals, vocabulary notebooks/entries, flashcard
   reviews, mock sessions, roleplay sessions/messages and learning events.
 - **Bản ghi âm giọng nói** = audio files belonging to speaking submissions, listed separately.
-- **Không bị xóa bởi “Xóa dữ liệu học tập”**: account, login, graded speaking submissions (bands
-  and feedback), payment orders and subscription history.
-- Counts come from the existing learner APIs plus the speaking history; the stat row shows the live
-  counts and the recordings count is the number of submissions with audio.
+- Learning data on this page is **read-only**: summary counts plus a short explanation. There is no
+  export and no delete-learning-data action.
+- Counts come from the existing learner APIs plus the speaking history; the recordings count is the
+  number of submissions with audio.
+- Account deletion, full personal-data erasure and payment-history deletion are not part of H1b.
+- Roleplay audio never appears here because roleplay stores text only.
 
-### Export
+### Display behaviour
 
-- “Xuất dữ liệu (JSON)” downloads one JSON file (UTF-8, `Content-Disposition` filename such as
-  `englavox-learning-data-2027-01-01.json`).
-- Contents: schema version, exported timestamp, learner profile, vocabulary + SRS state, mock
-  sessions, roleplay sessions/messages, and learning events. It excludes audio blobs/URLs, email,
-  auth tokens, payment/order data and internal storage identifiers that are not needed for the
-  learner copy.
-- While exporting: button shows a busy state and is disabled; a second click does not start a second
-  download. Success shows the “Đã xuất dữ liệu học tập” toast. Failure shows “Không thể xuất dữ
-  liệu” with “Thử lại” and leaves all data untouched.
-- The export is generated server-side and must be authorized by the same `@AuthenticationPrincipal`
-  user scope as the rest of `/api/v1/learner/**`.
-
-### Delete learning data
-
-- “Xóa dữ liệu học tập” opens D7 (desktop) or M5 (mobile) and does not delete anything until the
-  confirmation button is pressed.
-- The modal lists exactly what will be removed and what will be kept. The consent checkbox is
-  required; until checked, “Xóa vĩnh viễn” is disabled. The close X, “Hủy” and Escape close the
-  dialog with no change.
-- “Xuất dữ liệu trước khi xóa” closes the dialog and starts the export flow.
-- On confirmation: the server deletes the learner rows for the authenticated user (messages cascade
-  with roleplay sessions), the client clears the learner local cache and the current list state, and
-  the page refreshes its counts to zero. Success toast: “Đã xóa dữ liệu học tập”.
-- Failure keeps the dialog open, announces the error, leaves data intact and allows retry. The
-  button is not double-submittable while the request is in flight.
-- The operation is permanent and cannot be undone by the client. It does not delete the account or
-  log the user out.
+- The stat row shows: Sổ từ, Lượt luyện nói, Phiên roleplay, Bài thi thử, Bản ghi âm. Each card
+  shows the current count and a short sub-label (for example “1 phiên đang dở”).
+- Counts are loaded from the same user-scoped APIs as the History tabs. While loading, show
+  skeletons of the same card size. If loading fails, show the error state with “Thử lại” and keep
+  any cached counts visible.
+- There are no action buttons in the learning-data block. The page copy explains that this is what
+  EnglaVox is storing for the account.
+- The recordings section follows the learning-data stats. Empty/loading/error states use the D9
+  patterns.
 
 ### Recordings
 
@@ -219,10 +194,11 @@ active session exists. It is a dialog, not a silent overwrite:
   same authorized audio source. Deleting a recording affects only the audio file.
 - Delete confirmation title: “Xóa bản ghi âm này?”; body: “File âm thanh sẽ bị xóa vĩnh viễn.
   Điểm, nhận xét và lịch sử bài làm vẫn được giữ.” The row disappears after success and a toast
-  confirms “Đã xóa bản ghi âm”.
+  confirms “Đã xoá bản ghi âm”.
 - If the last recording is deleted, the recordings card shows the small empty state from D9. The
   recordings count updates in the stat row.
-- Roleplay audio never appears here because roleplay stores text only.
+- Success/error feedback for recording download or deletion uses the toast copy in the notes; the
+  learning-data export/delete toasts were removed together with those features.
 
 ## 6. Resume UX (active card + any-session resume)
 
@@ -267,15 +243,14 @@ old transcript) is more expensive and creates duplicate history, so it is not re
 - Error: same layout as empty with a warning orb, plain-language message and “Thử lại”. Cached data
   is never replaced by an error after a background refresh failure.
 - Toasts: `role="status"` for success, `role="alert"` for errors, auto-dismiss after 6 seconds, no
-  focus move. Errors that need action (export failure) also remain in the affected card until
-  retried. On mobile the toast sits above the safe-area bottom inset and must not cover the primary
-  action.
+  focus move. Errors that need action (for example a failed recording deletion) stay recoverable
+  with a retry. On mobile the toast sits above the safe-area bottom inset and must not cover the
+  primary action.
 - Dialogs: `role="dialog"`, `aria-modal="true"`, labelled by the title and described by the warning
   copy; focus moves to the dialog, is trapped inside, and returns to the trigger on close. Escape
   closes. The destructive button is visually last and is not the initial focus. Background content
   is inert.
-- Keyboard: tabs support Left/Right/Home/End; list rows and buttons have visible focus rings; the
-  checkbox is a real focusable control with a label.
+- Keyboard: tabs support Left/Right/Home/End; list rows and buttons have visible focus rings.
 - Touch targets are at least 44×44 px on mobile even where the mock shows a compact visual.
 - Reduced motion: no pulsing animation on the active-session dot or toasts when
   `prefers-reduced-motion: reduce` is set; only opacity transitions remain.
@@ -289,8 +264,6 @@ listed so scope is explicit before estimating H1b:
 
 | Need | Indicative API | Notes |
 | --- | --- | --- |
-| Export learning data | `GET /api/v1/learner/export` | Authenticated, user-scoped, JSON; excludes audio/email/payments. |
-| Delete learning data | `DELETE /api/v1/learner/data` | Deletes the H1a learner rows for the user. Owner-review (privacy). |
 | Reopen a roleplay session | `POST /api/v1/learner/roleplay/sessions/{id}/reopen` | Clears `ended_at` and returns the stored detail; 409 when another session is active, unless the client first ends it. New, not in H1a. |
 | Delete a roleplay session | `DELETE /api/v1/learner/roleplay/sessions/{id}` | Messages cascade. |
 | Delete a mock session | `DELETE /api/v1/learner/mock-sessions/{id}` | Or by `client_ref`; confirmed in H1b design. |
@@ -298,32 +271,32 @@ listed so scope is explicit before estimating H1b:
 | Delete recording audio | `DELETE /api/v1/learner/recordings/{submissionId}/audio` | Deletes the S3 object and clears the audio reference; keeps grade/feedback. |
 | Audio playback/download | Existing authenticated speaking audio endpoint | H1b can reuse it. |
 
-The final ownership of recording/privacy endpoints (`learner` vs `speaking`) should be decided when
-the H1b implementation goal is approved; the architecture proposal's dependency rules apply. The
-export must not include secrets or internal S3 keys.
+H1b does **not** include export or deletion of learning data: there are no endpoints, dialogs or
+toasts for those actions. The final ownership of recording endpoints (`learner` vs `speaking`)
+should be decided when the H1b implementation goal is approved; the architecture proposal's
+dependency rules apply. Recording responses must not expose internal S3 keys, and deletion is
+limited to the audio object and the submission audio reference.
 
 ## 9. Copy dictionary
 
 - Status: “Phiên đang dở”, “Đã kết thúc”, “Đang dở”, “Đã hoàn thành”, “Chưa hoàn thành”.
 - Buttons: “Tiếp tục cuộc gọi”, “Tiếp tục phiên này”, “Kết thúc & lưu”, “Bắt đầu phiên mới”, “Xóa phiên”, “Làm bài khác”,
-  “Xuất dữ liệu (JSON)”, “Xóa dữ liệu học tập”, “Xóa vĩnh viễn”, “Hủy”, “Thử lại”.
+  “Xóa bản ghi âm”, “Hủy”, “Thử lại”.
 - Tabs: “Luyện nói”, “Roleplay”, “Thi thử”.
-- Privacy: “Dữ liệu học tập của bạn”, “Bản ghi âm giọng nói”, “Không thể hoàn tác”.
+- Overview: “Dữ liệu học tập của bạn”, “Bản ghi âm giọng nói”, “Minh bạch dữ liệu học tập.”
 
 ## 10. Decisions requested from the owner
 
 1. Approve the routes `/history?tab=roleplay`, `/history/roleplay/[sessionId]`,
    `/history?tab=mock`, `/history/mock/[sessionId]` and `/account/data`.
-2. Approve the delete semantics: “Xóa dữ liệu học tập” removes only H1a learner data and keeps the
-   account, graded speaking submissions, recordings and payment history; recordings are deleted
-   separately without losing scores.
-3. Approve allowing deletion of individual roleplay/mock sessions from their detail screens.
-4. Approve JSON-only export with no audio/payment/email data.
-5. Approve resume for **every** roleplay session by reopening the same session (clearing
-   `ended_at` and returning it to “Đang dở”), one active session at a time, with the
-   start-new/continue-conflict dialog. If you prefer a new forked session instead, say so before
-   H1b coding starts.
-6. Approve the copy and layout as shown, or list changes before H1b coding begins.
+2. Approve allowing deletion of individual roleplay/mock sessions from their detail screens. (The
+   global “Xóa dữ liệu học tập” action is removed; see the owner decision in §1.1.)
+3. Confirm resume semantics for every roleplay session: reopening the same session (clearing
+   `ended_at` and returning it to “Đang dở”) is the current mockup. The alternative is to fork a new
+   session and keep the old one ended.
+4. Approve the one-active-session rule and the start-new/continue-conflict dialog.
+5. Approve the copy and layout, including the read-only learning-data overview with recordings
+   managed separately. Export and delete-learning-data are explicitly out of H1b.
 
 Do not implement H1b UI or create its implementation goal until this approval is explicit.
 
