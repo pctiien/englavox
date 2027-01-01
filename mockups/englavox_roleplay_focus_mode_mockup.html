@@ -114,6 +114,18 @@
   .stage-tag.level{background:rgba(236,253,245,.16);border-color:rgba(167,243,208,.3)}
   .ai-mascot{position:absolute;right:18px;bottom:8px;width:430px;height:auto;z-index:1;filter:drop-shadow(0 30px 26px rgba(0,0,0,.2));animation:floatY 5.5s ease-in-out infinite}
   .stage-status{position:absolute;left:38px;bottom:32px;z-index:2;display:flex;align-items:center;gap:14px}
+  .stage-live{position:absolute;left:38px;bottom:28px;z-index:3;width:520px;padding:13px 15px;border-radius:18px;border:1px solid rgba(167,243,208,.24);background:linear-gradient(180deg,rgba(2,27,19,.75),rgba(2,19,14,.88));box-shadow:0 18px 40px -24px rgba(0,0,0,.65);backdrop-filter:blur(14px)}
+  .stage-live .sl-head{display:flex;align-items:center;gap:8px;font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#B7F7D9}
+  .stage-live .sl-badge{margin-left:auto;border:1px solid rgba(167,243,208,.22);border-radius:999px;padding:4px 7px;font-size:8px;letter-spacing:.08em;color:#D1FBEA}
+  .stage-live .sl-text{margin-top:7px;font-size:15px;line-height:1.45;font-weight:700;color:#F3FFF9}
+  .stage-live .sl-hint{margin-top:5px;font-size:10px;color:rgba(213,242,226,.68)}
+  .sl-wave{display:flex;align-items:center;gap:3px;height:15px}
+  .sl-wave i{display:block;width:3px;border-radius:999px;background:#A7F3D0;animation:waveBar 1.05s ease-in-out infinite}
+  .sl-wave i:nth-child(1){height:6px;animation-delay:-.4s}
+  .sl-wave i:nth-child(2){height:13px;animation-delay:-.15s}
+  .sl-wave i:nth-child(3){height:9px;animation-delay:-.55s}
+  .sl-wave i:nth-child(4){height:15px;animation-delay:-.3s}
+  .sl-wave i:nth-child(5){height:8px;animation-delay:-.7s}
   .wave{display:flex;align-items:center;gap:4px;height:30px}
   .wave i{display:block;width:4px;border-radius:999px;background:#B9F8DA;opacity:.95;animation:waveBar 1.05s ease-in-out infinite}
   .wave i:nth-child(1){height:10px;animation-delay:-.4s}
@@ -353,7 +365,7 @@
     </div>
     <div class="cover-chips">
       <span class="cover-chip"><i></i>Nút voice đổi thành “Gửi ngay” khi đang nghe</span>
-      <span class="cover-chip"><i></i>Live transcript hiện dần câu người học đang nói</span>
+      <span class="cover-chip"><i></i>Live transcript trên stage chính; mobile trong tab transcript</span>
       <span class="cover-chip"><i></i>Tốc độ giọng AI 0.75×–1.5×</span>
       <span class="cover-chip"><i></i>Icon kết thúc là handset rõ ràng, không gạch chéo</span>
       <span class="cover-chip"><i></i>Camera mặc định tắt, bật khi cần</span>
@@ -440,7 +452,7 @@
 
         <div class="dock" aria-label="Điều khiển cuộc gọi">
           <button class="ctl primary" type="button" title="Bắt đầu nói và gửi câu trả lời">
-            <span class="circle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="6" height="10" rx="3"/><path d="M3 10a5 5 0 0 0 10 0M8 15v4M5.5 19h5"/></svg></span>
+            <span class="circle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span>
             <span class="lbl">Nói</span>
           </button>
           <button class="ctl" type="button" title="Bật camera">
@@ -470,7 +482,7 @@
       <div class="sec-num">02</div>
       <div>
         <h2>Focus mode — camera bật &amp; đang nghe</h2>
-        <p>Self-view nằm cùng cột với transcript, không che mặt AI. Camera bật bằng nút trong dock, có nhãn “Chỉ trên thiết bị”. Nút voice đổi sang icon gửi và nhãn “Gửi ngay” khi đang nghe; dải “Bạn đang nói” hiện live transcript tạm thời ngay bên dưới hội thoại.</p>
+        <p>Self-view nằm cùng cột với transcript, không che mặt AI. Camera bật bằng nút trong dock, có nhãn “Chỉ trên thiết bị”. Nút voice đổi sang icon gửi và nhãn “Gửi ngay” khi đang nghe; dải “Bạn đang nói” nổi ngay trên stage chính, còn panel bên phải chỉ giữ lịch sử hội thoại.</p>
       </div>
     </div>
     <div class="frame">
@@ -502,9 +514,14 @@
               </div>
             </div>
             <img class="ai-mascot" src="../frontend/public/brand/mascot-core/c11_headset.png" alt="Linh vật EnglaVox đeo tai nghe">
-            <div class="stage-status">
-              <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="status-copy"><b>Đang nghe bạn nói...</b><span>Nhấn “Gửi ngay” hoặc để AI tự gửi khi bạn ngừng nói</span></span>
+            <div class="stage-live" role="status" aria-live="polite">
+              <div class="sl-head">
+                <span class="sl-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                Bạn đang nói
+                <span class="sl-badge">Live transcript</span>
+              </div>
+              <div class="sl-text">“I’m checking in for two nights…”<i class="live-caret"></i></div>
+              <div class="sl-hint">Tự gửi khi bạn ngừng nói · nhấn “Gửi ngay” để gửi luôn</div>
             </div>
           </section>
 
@@ -532,9 +549,9 @@
                 <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
                 <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
               </div>
-              <div class="live-strip" aria-live="polite">
-                <div class="live-strip-head"><i class="dot"></i>Bạn đang nói<span class="live-badge">Live transcript</span></div>
-                <div class="live-strip-text">“I’m checking in for two nights…”<i class="live-caret"></i></div>
+              <div class="hints">
+                <div class="hints-label">Gợi ý</div>
+                <div class="hint-list"><span class="hint">Is breakfast included?</span><span class="hint">What time is check-out?</span></div>
               </div>
               <div class="composer">
                 <div class="field">Nhập câu trả lời…</div>
@@ -576,7 +593,7 @@
       <div class="sec-num">03</div>
       <div>
         <h2>Mobile — sẵn sàng &amp; đang nghe</h2>
-        <p>Bỏ sidebar và thanh điều hướng khỏi màn hình gọi. AI stage ở trên, transcript co giãn ở dưới, dock điều khiển nằm trong vùng ngón cái và chừa safe-area. Bản đang nghe bổ sung dải live transcript ngay phía trên ô nhập.</p>
+        <p>Bỏ sidebar và thanh điều hướng khỏi màn hình gọi. AI stage ở trên, transcript co giãn ở dưới, dock điều khiển nằm trong vùng ngón cái và chừa safe-area. Trên mobile, bản đang nghe giữ live transcript trong tab transcript, ngay phía trên ô nhập.</p>
       </div>
     </div>
     <div class="frame-mobile">
@@ -620,7 +637,7 @@
             </section>
           </div>
           <div class="m-dock" aria-label="Điều khiển cuộc gọi">
-            <button class="m-ctl primary" type="button"><span class="circle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="6" height="10" rx="3"/><path d="M3 10a5 5 0 0 0 10 0M8 15v4M5.5 19h5"/></svg></span><span class="lbl">Nói</span></button>
+            <button class="m-ctl primary" type="button"><span class="circle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span><span class="lbl">Nói</span></button>
             <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="lbl">Bật camera</span></button>
             <button class="m-ctl" type="button"><span class="circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg></span><span class="lbl">Tắt âm AI</span></button>
             <button class="m-ctl speed" type="button"><span class="circle speed-value">1.0×</span><span class="lbl">Tốc độ</span></button>
@@ -703,7 +720,7 @@
     </div>
     <div class="state-grid">
       <div class="state-card">
-        <div class="state-demo"><div class="state-btn"><span class="circle primary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="6" height="10" rx="3"/><path d="M3 10a5 5 0 0 0 10 0M8 15v4M5.5 19h5"/></svg></span><span class="lbl">Nói</span></div></div>
+        <div class="state-demo"><div class="state-btn"><span class="circle primary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span><span class="lbl">Nói</span></div></div>
         <h3>Voice · sẵn sàng</h3>
         <p>Dùng icon micro đơn và nhãn ngắn “Nói”; không còn mũi tên gửi vì trạng thái này chỉ bắt đầu nghe.</p>
       </div>
@@ -729,7 +746,7 @@
         <span class="tag">Voice behavior</span>
         <h3>Tự gửi khi ngừng nói — nói rõ ra, không để người học đoán</h3>
         <p>Hiện tại app dùng Web Speech API với <code>continuous=false</code>; trình duyệt tự chốt một câu khi gặp khoảng lặng và code gửi khi có kết quả cuối. Đây là hành vi nhận dạng giọng nói của trình duyệt, không phải giới hạn file audio của ứng dụng.</p>
-        <p>Mockup giữ trải nghiệm tự nhiên đó nhưng thêm trạng thái <b>“Đang nghe…”</b>, ghi chú <b>“Tự gửi khi bạn ngừng nói”</b> và nút <b>“Gửi ngay”</b> để người học chủ động hơn. Bật <code>interimResults=true</code> để nhận văn bản tạm và hiện dần thành dải <b>“Bạn đang nói”</b>; khi có kết quả cuối, dòng live chốt thành bong bóng “You” và dải live ẩn đi. Nếu trình duyệt không trả interim result, chữ chỉ xuất hiện khi câu đã chốt.</p>
+        <p>Mockup giữ trải nghiệm tự nhiên đó nhưng thêm trạng thái <b>“Đang nghe…”</b>, ghi chú <b>“Tự gửi khi bạn ngừng nói”</b> và nút <b>“Gửi ngay”</b> để người học chủ động hơn. Bật <code>interimResults=true</code> để nhận văn bản tạm và hiện dần thành dải <b>“Bạn đang nói”</b> (desktop: trên stage chính; mobile: trong tab transcript); khi có kết quả cuối, dòng live chốt thành bong bóng “You” và dải live ẩn đi. Nếu trình duyệt không trả interim result, chữ chỉ xuất hiện khi câu đã chốt.</p>
         <p>Nếu muốn câu dài không bị cắt khi ngừng lấy hơi, cần đổi sang chế độ ghi liên tục + gửi thủ công; đó là một thay đổi hành vi riêng cần duyệt.</p>
         <div class="fine">Ứng dụng chỉ nhận transcript từ trình duyệt cho roleplay; không lưu file âm thanh. Nguồn tham khảo: <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/continuous">MDN SpeechRecognition.continuous</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/interimResults">interimResults</a>.</div>
       </div>
