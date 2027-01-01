@@ -1,8 +1,8 @@
 package com.ielts.speaking.admin.controller;
 
-import com.ielts.speaking.dto.DiscountRequest;
-import com.ielts.speaking.dto.DiscountResponse;
-import com.ielts.speaking.service.DiscountService;
+import com.ielts.speaking.billing.dto.DiscountRequest;
+import com.ielts.speaking.billing.dto.DiscountResponse;
+import com.ielts.speaking.billing.service.DiscountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;

@@ -145,7 +145,8 @@ The H1a foundation adds a durable learner model under the authenticated
 `/api/v1/learner/**` endpoints. New backend code lives in feature-first packages under
 `com.ielts.speaking.learner.*` (`profile`, `vocabulary`, `mock`, `roleplay`, `events`, `importer`),
 with each feature split into `controller`, `service`, `repository`, `entity` and `dto` subpackages.
-Existing modules stay in their original layer packages.
+Existing modules initially stayed in their original layer packages; the approved refactor moves
+them in phases (see F).
 
 The legacy `RoleplayController` at `/api/v1/roleplay` remains the stateless AI reply and scenario
 endpoint. The new `learner.roleplay` controller (`/api/v1/learner/roleplay/sessions`) only stores
@@ -181,18 +182,22 @@ and resume-session UX remain separate owner-approved UI slices.
 ### F. Feature-First Refactor Progress
 
 The owner approved the target backend/frontend tree and phased migration in
-`ARCHITECTURE_REFACTOR_PROPOSAL_2027.md`. Phase 1 moved the low-coupling backend features to
-feature-first packages: `com.ielts.speaking.roleplay.{controller,service,dto}`,
-`com.ielts.speaking.speaking.{controller,service,entity,repository,dto}` and
-`com.ielts.speaking.admin.{controller,dto}`. The matching tests moved under
-`src/test/java/com/ielts/speaking/roleplay/service` and `.../speaking/service`. This phase changes
-package/import locations only; API paths, DTOs, schema, quotas, payments, grading and worker
-contracts are unchanged.
+`ARCHITECTURE_REFACTOR_PROPOSAL_2027.md`. The backend move is complete in two phases:
 
-`identity`, `quota`, `billing`, `account`, `auth` and `shared` remain in the legacy layer packages
-until Phase 2; the frontend `features/` + `shared/` move is Phase 3-4. Cross-package imports are
-therefore temporarily mixed between old and new locations. Feature package rules and the
-`account`/`billing` cycle fix are defined in the approved proposal.
+- **Phase 1:** `com.ielts.speaking.roleplay.{controller,service,dto}`,
+  `com.ielts.speaking.speaking.{controller,service,entity,repository,dto}` and
+  `com.ielts.speaking.admin.{controller,dto}`, with matching tests under `roleplay/service` and
+  `speaking/service`.
+- **Phase 2:** `identity`, `quota`, `billing` (including `scheduler` and its own `security`),
+  `account`, `auth` and `shared` (`config`, `security`), with tests under the same feature paths.
+  `PlanQueue*` and `ActivePlanDto` live in `billing`, which removes the former
+  `billing <-> account` cycle.
+
+No backend class remains in the legacy top-level `controller`, `service`, `repository`, `entity`,
+`dto`, `security` or `config` packages. Both phases change package/import locations only; API
+paths, DTOs, schema, quotas, payments, grading and worker contracts are unchanged. The frontend
+`features/` + `shared/` move is Phase 3-4 and is still pending. Feature package rules and the
+dependency graph are defined in the approved proposal.
 
 ---
 

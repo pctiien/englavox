@@ -1,10 +1,10 @@
 package com.ielts.speaking.speaking.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ielts.speaking.entity.QuotaSource;
+import com.ielts.speaking.quota.entity.QuotaSource;
 import com.ielts.speaking.speaking.entity.SpeakingSubmission;
 import com.ielts.speaking.speaking.entity.SubmissionStatus;
-import com.ielts.speaking.repository.QuotaRepository;
+import com.ielts.speaking.quota.repository.QuotaRepository;
 import com.ielts.speaking.speaking.repository.SpeakingSubmissionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,6 @@
 package com.ielts.speaking.speaking.entity;
 
-import com.ielts.speaking.entity.QuotaSource;
+import com.ielts.speaking.quota.entity.QuotaSource;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
