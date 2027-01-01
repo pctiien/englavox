@@ -48,8 +48,8 @@ These are user-control features, not a scoring or retention feature. Concrete va
   account and graded results.
 - **Safe destructive actions:** exporting before deleting gives the learner a recovery copy.
 - **Compliance readiness:** access, deletion and portability controls support common personal-data
-  rights (for example Vietnam's Decree 13/2023/NĐ-CP); this needs legal review and is not a claim of
-  full compliance.
+  rights under the personal-data-protection rules applicable to EnglaVox's markets; this needs
+  legal review and is not a claim of full compliance.
 
 Scope limits that must be stated in the UI and to the owner:
 
