@@ -1,5 +1,10 @@
 # IELTS Speaking AI Platform — Project Requirements & Completion Roadmap
 
+> **Next wave (2027):** Product research and the prioritized five-direction backlog are in
+> [IELTS_COACH_RESEARCH_2027.md](./IELTS_COACH_RESEARCH_2027.md) and
+> [IELTS_COACH_BACKLOG_2027.md](./IELTS_COACH_BACKLOG_2027.md). They are proposals, not shipped
+> scope; schema, quota/pricing and privacy items still require owner approval.
+
 ## Phase 1: Core AI & Grading Pipeline (Local MVP)
 - [x] **Audio Transcription & Word Alignment:** Integrate `WhisperX` (`whisper-large-v3-turbo` / `small.en` INT8) with VAD and phoneme forced alignment to extract exact word timestamps, WPM, and pause durations (`>= 1.0s`).
 - [x] **Pronunciation Scoring (GOP):** Integrate commercial-safe ONNX INT8 phoneme model (`vksbhandary/pronunciation-en`) with `g2p_en` to score word/phoneme pronunciation (0–100) and detect mispronounced phonemes.
