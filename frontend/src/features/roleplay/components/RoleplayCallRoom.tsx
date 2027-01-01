@@ -32,8 +32,8 @@ import {
   formatSpeechRate,
   type RoleplayMessage,
   type RoleplayScenario,
-} from "@/lib/roleplay";
-import type { LocalCamera } from "@/lib/useLocalCamera";
+} from "@/features/roleplay/lib/roleplay";
+import type { LocalCamera } from "@/features/roleplay/lib/useLocalCamera";
 
 interface RoleplayCallRoomProps {
   scenario: RoleplayScenario;

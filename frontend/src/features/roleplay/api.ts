@@ -1,5 +1,5 @@
 import { apiFetch } from "@/shared/api/client";
-import type { RoleplayMessage, RoleplayScenario } from "@/lib/roleplay";
+import type { RoleplayMessage, RoleplayScenario } from "@/features/roleplay/lib/roleplay";
 
 export interface RoleplayReplyResponse {
   reply: string;
