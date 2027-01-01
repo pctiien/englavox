@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import type { HistoryItem, JobStatus, SubmissionStatus, SubmissionResult } from "@/lib/types";
 import { questionsByPart, PART1_TOPICS, PART3_TOPICS, type PracticeQuestion } from "@/lib/questions";
 import { topicKey, useForecastPrefs, orderTopics, topicStatus, questionDoneKey } from "@/lib/forecast";
+import { useHistoryLayer } from "@/lib/useHistoryLayer";
 import { Card, PageTitle } from "@/components/ui";
 import { Recorder } from "@/components/Recorder";
 import { ResultPanel } from "@/components/ResultPanel";
@@ -705,6 +706,8 @@ export default function PracticePage() {
     // when a result closes, so the page-level recorder state is idle too.
     setRecorderState("idle");
   }, [stopPolling]);
+
+  useHistoryLayer(Boolean(result), resetResult, "practice-result");
 
   // Load the most recent graded attempt of a question so selecting a
   // previously practised forecast question shows its result immediately.

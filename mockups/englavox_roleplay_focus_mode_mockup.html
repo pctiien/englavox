@@ -196,7 +196,7 @@
   .dock{
     position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;
     display:flex;align-items:center;gap:13px;height:74px;padding:8px 16px;border-radius:27px;
-    border:1px solid rgba(167,243,208,.18);background:rgba(3,17,13,.9);
+    background:rgba(3,17,13,.9);
     box-shadow:0 24px 50px -20px rgba(0,0,0,.72);backdrop-filter:blur(18px);
   }
   .ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:#D7ECE1;cursor:pointer;padding:0;min-width:58px}
@@ -298,6 +298,12 @@
   .m-speed-sheet{position:absolute;left:12px;right:12px;bottom:94px;z-index:12;padding:15px;border-radius:22px;border:1px solid rgba(167,243,208,.2);background:linear-gradient(180deg,rgba(8,34,26,.985),rgba(4,20,15,.99));box-shadow:0 24px 55px -20px rgba(0,0,0,.82);backdrop-filter:blur(18px)}
   .m-speed-sheet .sp-head b{font-size:12.5px}
   .m-speed-sheet .sp-note{font-size:9px}
+  /* Owner refinement (live UI): dock controls are icon-only and use one icon size. */
+  .dock .lbl,.m-dock .lbl{display:none}
+  .dock .ctl,.m-dock .m-ctl{gap:0}
+  .dock svg,.m-dock svg{width:18px !important;height:18px !important}
+  .dock .ctl.speed .circle{font-size:10px}
+  .m-dock .m-ctl.speed .circle{font-size:9px}
 
   /* =========================================================
      Control states / notes
