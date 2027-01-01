@@ -202,9 +202,10 @@ split into `shared/api/client.ts` plus per-feature `api.ts` modules. `AppShell` 
 `account` and `streak` from the protected app layout so `shared` has no feature imports; the
 layout still runs the history query only after the auth/learner gate. Phase 4a-4c moved the
 auth/landing/dashboard, speaking/practice/history and vocabulary/flashcard pages, components and
-feature libraries under `src/features/**`; their route files are now thin re-exports. Phase 4d-4e
-(roleplay/mock and billing/account/admin) and the final cleanup remain. Feature package rules and
-the dependency graph are defined in the approved proposal.
+feature libraries under `src/features/**`; Phase 4d-4e then moved roleplay/mock and
+billing/account/admin. Every feature route file is now a thin re-export, and the top-level
+`src/components/` and `src/lib/` folders no longer exist. Final cleanup and documentation are
+Phase 5. Feature package rules and the dependency graph are defined in the approved proposal.
 
 ---
 

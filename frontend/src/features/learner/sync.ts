@@ -13,7 +13,7 @@ import {
   saveFlashcardReviews,
   type FlashcardReview,
 } from "@/features/flashcard/lib/flashcard";
-import { listMockSessions } from "@/lib/mock";
+import { listMockSessions } from "@/features/mock/lib/mock";
 import {
   fetchVocabularyState,
   importLegacyApi,
