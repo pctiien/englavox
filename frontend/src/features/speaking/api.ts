@@ -71,3 +71,23 @@ export function getPronunciationCheck(checkId: string) {
 export function getHistory() {
   return apiFetch<HistoryItem[]>("/api/v1/speaking/history");
 }
+
+export interface SpeakingRecording {
+  job_id: string;
+  ielts_part: string;
+  question: string;
+  duration_seconds: number;
+  created_at: string;
+  size_bytes: number | null;
+}
+
+export function listRecordings() {
+  return apiFetch<SpeakingRecording[]>("/api/v1/speaking/recordings");
+}
+
+export function deleteRecordingAudio(jobId: string) {
+  return apiFetch<void>(
+    `/api/v1/speaking/recordings/${encodeURIComponent(jobId)}/audio`,
+    { method: "DELETE" }
+  );
+}

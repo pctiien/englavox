@@ -20,6 +20,9 @@ export interface RoleplayScenario {
 /** Number of recent conversation messages sent to the roleplay backend per request. */
 export const ROLEPLAY_HISTORY_LIMIT = 24;
 
+/** Number of recent transcript messages shown before the "older messages" control. */
+export const ROLEPLAY_TRANSCRIPT_PAGE_SIZE = 8;
+
 /** Speech synthesis rates offered for the EnglaVox voice. */
 export const ROLEPLAY_SPEECH_RATES = [
   { value: 0.75, label: "0.75×", caption: "Chậm" },
