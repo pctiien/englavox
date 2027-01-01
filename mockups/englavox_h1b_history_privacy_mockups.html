@@ -624,7 +624,7 @@
         <span class="back"><span style="transform:rotate(180deg);display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span> Lịch sử Roleplay</span>
         <div class="title-row" style="margin-bottom:4px"><h1 class="page-title" style="font-size:21px">AI Receptionist</h1><span class="chip">Đã kết thúc</span></div>
         <p class="sub" style="margin-bottom:12px">Du lịch · CEFR B1 · 6 lượt</p>
-        <div class="m-actions"><span class="btn btn-outline">Bắt đầu phiên mới</span><span class="btn btn-danger-soft">Xóa phiên</span></div>
+        <div class="m-actions" style="flex-wrap:wrap"><span class="btn btn-primary" style="flex:1 0 100%">Tiếp tục phiên này</span><span class="btn btn-outline">Bắt đầu phiên mới</span><span class="btn btn-danger-soft">Xóa phiên</span></div>
         <section class="card transcript">
           <div class="transcript-head">
             <span class="avatar"><img src="../frontend/public/brand/logo.png" alt=""></span>
@@ -645,7 +645,7 @@
           <div class="info-row"><span class="k">Bắt đầu</span><span class="v">19:32 · 01/01/2027</span></div>
           <div class="info-row"><span class="k">Kết thúc</span><span class="v">19:41 · 01/01/2027</span></div>
           <div class="info-divider"></div>
-          <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><div>Chỉ lưu <b>nội dung văn bản</b>. Không có bản ghi âm roleplay.</div></div>
+          <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><div><b>Tiếp tục phiên này</b> mở lại cuộc gọi với đúng transcript hiện có; phiên trở lại trạng thái “Đang dở”. Chỉ lưu <b>nội dung văn bản</b>, không có bản ghi âm roleplay.</div></div>
         </div>
       </div>
     </section>
@@ -1016,7 +1016,7 @@
         <div class="title-row"><h1 class="page-title">AI Receptionist</h1><span class="chip">Đã kết thúc</span><span class="chip chip-brand">CEFR B1</span></div>
         <p class="sub">Du lịch · Bắt đầu 19:32, 01/01/2027 · Kết thúc 19:41, 01/01/2027</p>
       </div>
-      <div class="session-actions"><span class="btn btn-outline">Bắt đầu phiên mới</span><span class="btn btn-danger-soft">${svg('trash')} Xóa phiên</span></div>
+      <div class="session-actions"><span class="btn btn-primary">Tiếp tục phiên này</span><span class="btn btn-outline">Bắt đầu phiên mới</span><span class="btn btn-danger-soft">${svg('trash')} Xóa phiên</span></div>
     </div>
     <div class="detail-grid">
       <section class="card transcript">
@@ -1043,6 +1043,7 @@
           <div class="info-row"><span class="k">Kết thúc</span><span class="v">19:41 · 01/01/2027</span></div>
           <div class="info-row"><span class="k">Số lượt</span><span class="v">6</span></div>
           <div class="info-divider"></div>
+          <div class="note" style="margin-bottom:10px">${svg('info')}<div><b>Tiếp tục phiên này</b> mở lại cuộc gọi với đúng transcript hiện có; phiên trở lại trạng thái “Đang dở” và được ghim trong Lịch sử. Mỗi lượt mới vẫn dùng quota roleplay.</div></div>
           <div class="note">${svg('lock')}<div>Chỉ lưu <b>nội dung văn bản</b>. Không có bản ghi âm roleplay để phát lại hoặc tải xuống.</div></div>
         </div>
       </aside>

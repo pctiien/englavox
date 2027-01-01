@@ -7,6 +7,10 @@ implementation goal is created.
 **UI impact:** Large — new History tabs and detail routes, a new Privacy & Data screen, new
 confirmation dialogs and a resume-session flow.
 
+**Revision 2 — 2027-01-01:** after owner feedback, the roleplay detail now shows “Tiếp tục phiên này”
+for **every** session, including ended sessions. D2 and M2 were updated; the reopen semantics are
+explained in §3 and §6 and still need the owner's confirmation.
+
 - Source of truth: [`englavox_h1b_history_privacy_mockups.html`](englavox_h1b_history_privacy_mockups.html)
 - Captured PNGs: `englavox_h1b_<artboard-id>.png` in this directory (17 boards).
 - Capture helper: [`scripts/capture_h1b_mockups.mjs`](scripts/capture_h1b_mockups.mjs)
@@ -31,6 +35,33 @@ The existing `/history` speaking list, its filters, and the existing `/roleplay`
 working. The tab is a view switch, not a route rename; `/history` remains the default entry. No
 quota, pricing, payment, grading prompt or worker contract is touched.
 
+### 1.1 Why export and delete exist
+
+These are user-control features, not a scoring or retention feature. Concrete value:
+
+- **Transparency:** a learner can see and download what EnglaVox keeps about their learning
+  (profile, vocabulary/SRS, roleplay transcripts, mock attempts, learning events).
+- **Backup and portability:** a learner can keep a personal copy before resetting a device, moving
+  accounts, or taking a break; the JSON can be read by the learner or shared with a teacher.
+- **Privacy control:** transcripts and voice recordings are personal data. A learner may want to
+  remove an old roleplay conversation or a recording they no longer want stored while keeping their
+  account and graded results.
+- **Safe destructive actions:** exporting before deleting gives the learner a recovery copy.
+- **Compliance readiness:** access, deletion and portability controls support common personal-data
+  rights (for example Vietnam's Decree 13/2023/NĐ-CP); this needs legal review and is not a claim of
+  full compliance.
+
+Scope limits that must be stated in the UI and to the owner:
+
+- “Xóa dữ liệu học tập” is **partial deletion** of H1a learner data. It is not account deletion and
+  does not erase graded speaking submissions, recordings, payments, login or audit records. Full
+  erasure/account deletion is a larger future flow, not H1b.
+- The H1b export is JSON for learning data. Audio is downloadable one recording at a time; a
+  ZIP export that includes audio (which would be needed for full portability) is a possible later
+  addition and is not assumed here.
+- If the owner sees low value in the privacy slice, it can be split out of H1b and deferred; the
+  history and resume work does not depend on it. That is a scope decision, not a code decision.
+
 ## 2. Artboards
 
 ### Desktop
@@ -38,7 +69,7 @@ quota, pricing, payment, grading prompt or worker contract is touched.
 | Board | File | Shows |
 | --- | --- | --- |
 | D1 | `englavox_h1b_d1-roleplay-history.png` | History tabs, active session pinned, ended sessions, roleplay filters. |
-| D2 | `englavox_h1b_d2-roleplay-detail.png` | Ended transcript with bubbles, metadata, delete and start-new actions; text-only notice. |
+| D2 | `englavox_h1b_d2-roleplay-detail.png` | Ended transcript with “Tiếp tục phiên này”, “Bắt đầu phiên mới”, delete, metadata and text-only notice. |
 | D3 | `englavox_h1b_d3-roleplay-active.png` | Unfinished session detail with resume / end-and-save. |
 | D4 | `englavox_h1b_d4-mock-history.png` | Mock tab with completed and unfinished attempts. |
 | D5 | `englavox_h1b_d5-mock-detail.png` | Questions grouped by Part, links to existing grading; no new scoring. |
@@ -91,8 +122,9 @@ uses the existing 240 px sidebar and topbar. Sidebar active states are “Lịch
 
 ### Detail behavior
 
-- Ended: title, status chip, level, topic, started/ended time, message count, delete and
-  “Bắt đầu phiên mới”.
+- Ended: title, status chip, level, topic, started/ended time, message count, “Tiếp tục phiên này”,
+  “Bắt đầu phiên mới”, and delete. Continuing an ended session **reopens the same session** (see
+  §6); it does not copy the transcript into a new row.
 - Active: a callout plus “Tiếp tục cuộc gọi” and “Kết thúc & lưu”. “Tiếp tục cuộc gọi” restores the
   transcript and enters the existing focus call room at the last message; the existing camera and
   microphone behavior is unchanged.
@@ -192,16 +224,31 @@ active session exists. It is a dialog, not a silent overwrite:
   recordings count updates in the stat row.
 - Roleplay audio never appears here because roleplay stores text only.
 
-## 6. Resume-active-session UX
+## 6. Resume UX (active card + any-session resume)
 
-- The resume card is shown on `/roleplay` only when a roleplay session with `ended_at == null`
-  exists for the current user. It is above the topic filters and scenario grid.
+**Rule proposed after owner feedback:** every roleplay history session can be continued. Continuing
+an ended session reopens that same session; the alternative (forking a new session that copies the
+old transcript) is more expensive and creates duplicate history, so it is not recommended.
+
+- **Resume from an ended session:** the detail screen has “Tiếp tục phiên này”. It restores the
+  stored transcript, enters the existing focus call room, and reopens the session: `ended_at` becomes
+  null, the session returns to “Đang dở” and is pinned again. The started time stays; the old
+  end-time is cleared. No new opening message is generated; the stored level and scenario are used.
+  Each new turn still consumes the normal roleplay quota.
+- **Resume from the active card:** the card is shown on `/roleplay` only when a roleplay session with
+  `ended_at == null` exists for the current user. It is above the topic filters and scenario grid.
 - Card contents: kicker “PHIÊN ĐANG DỞ”, scenario title, CEFR level, topic, start time, turn count,
   last message preview (or opening line when there is only one message), “Tiếp tục cuộc gọi” and
   “Kết thúc & lưu”.
 - “Tiếp tục cuộc gọi” restores the stored transcript into the existing call room and continues the
   conversation. No new opening message is generated; the stored level is restored. If the session
   is missing or the API fails, stay on the picker and show an inline error with retry.
+- **One active session still applies.** If a different session is already active and the user
+  presses “Tiếp tục phiên này” on an ended session, show a confirmation: “Bạn đang có một phiên dở”
+  with “Kết thúc phiên cũ & tiếp tục phiên này” and “Hủy”. The old transcript is kept, never
+  deleted. If the user continues the already-active session, open it directly.
+- If the server cannot reopen or restore the session, return to the detail with an inline error and
+  retry; nothing is lost. On success the resume card appears on `/roleplay` after refresh.
 - “Kết thúc & lưu” ends the session without opening the call room, keeps the transcript, removes
   the resume card after the list refreshes, and shows “Đã kết thúc phiên roleplay”.
 - Starting a different scenario while the card exists follows the dialog in §3. Starting the same
@@ -244,6 +291,7 @@ listed so scope is explicit before estimating H1b:
 | --- | --- | --- |
 | Export learning data | `GET /api/v1/learner/export` | Authenticated, user-scoped, JSON; excludes audio/email/payments. |
 | Delete learning data | `DELETE /api/v1/learner/data` | Deletes the H1a learner rows for the user. Owner-review (privacy). |
+| Reopen a roleplay session | `POST /api/v1/learner/roleplay/sessions/{id}/reopen` | Clears `ended_at` and returns the stored detail; 409 when another session is active, unless the client first ends it. New, not in H1a. |
 | Delete a roleplay session | `DELETE /api/v1/learner/roleplay/sessions/{id}` | Messages cascade. |
 | Delete a mock session | `DELETE /api/v1/learner/mock-sessions/{id}` | Or by `client_ref`; confirmed in H1b design. |
 | List recordings | `GET /api/v1/learner/recordings` | Speaking submissions that still have audio. |
@@ -257,7 +305,7 @@ export must not include secrets or internal S3 keys.
 ## 9. Copy dictionary
 
 - Status: “Phiên đang dở”, “Đã kết thúc”, “Đang dở”, “Đã hoàn thành”, “Chưa hoàn thành”.
-- Buttons: “Tiếp tục cuộc gọi”, “Kết thúc & lưu”, “Bắt đầu phiên mới”, “Xóa phiên”, “Làm bài khác”,
+- Buttons: “Tiếp tục cuộc gọi”, “Tiếp tục phiên này”, “Kết thúc & lưu”, “Bắt đầu phiên mới”, “Xóa phiên”, “Làm bài khác”,
   “Xuất dữ liệu (JSON)”, “Xóa dữ liệu học tập”, “Xóa vĩnh viễn”, “Hủy”, “Thử lại”.
 - Tabs: “Luyện nói”, “Roleplay”, “Thi thử”.
 - Privacy: “Dữ liệu học tập của bạn”, “Bản ghi âm giọng nói”, “Không thể hoàn tác”.
@@ -271,7 +319,10 @@ export must not include secrets or internal S3 keys.
    separately without losing scores.
 3. Approve allowing deletion of individual roleplay/mock sessions from their detail screens.
 4. Approve JSON-only export with no audio/payment/email data.
-5. Approve the start-new-while-active dialog and the rule of one active roleplay session at a time.
+5. Approve resume for **every** roleplay session by reopening the same session (clearing
+   `ended_at` and returning it to “Đang dở”), one active session at a time, with the
+   start-new/continue-conflict dialog. If you prefer a new forked session instead, say so before
+   H1b coding starts.
 6. Approve the copy and layout as shown, or list changes before H1b coding begins.
 
 Do not implement H1b UI or create its implementation goal until this approval is explicit.
