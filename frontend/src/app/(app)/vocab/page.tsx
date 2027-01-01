@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PageTitle } from "@/components/ui";
 import { CloseIcon, PauseIcon, PlayIcon } from "@/components/Icons";
 import { PronunciationModal } from "@/components/PronunciationModal";
+import { useHistoryLayer } from "@/lib/useHistoryLayer";
 import {
   addEntry,
   createNotebook,
@@ -94,6 +95,9 @@ export default function VocabPage() {
   const [showNewNotebook, setShowNewNotebook] = useState(false);
   const [notebookMenuId, setNotebookMenuId] = useState<string | null>(null);
   const [pronWord, setPronWord] = useState<{ word: string; meaning?: string } | null>(null);
+  useHistoryLayer(Boolean(pronWord), () => setPronWord(null), "vocab-pronunciation");
+  useHistoryLayer(showAdd, () => setShowAdd(false), "vocab-add");
+  useHistoryLayer(showNewNotebook, () => setShowNewNotebook(false), "vocab-new-notebook");
   // ---- TTS (play / pause / resume) shared by review + entry buttons ----
   const [speaking, setSpeaking] = useState<{ key: string | null; playing: boolean }>({
     key: null,

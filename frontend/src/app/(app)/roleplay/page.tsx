@@ -6,18 +6,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, PageTitle, Skeleton } from "@/components/ui";
 import { EnglaVoxMascot } from "@/components/EnglaVoxMascot";
 import { EnglaVoxCoreMascot } from "@/components/EnglaVoxCoreMascot";
+import { RoleplayCallRoom } from "@/components/RoleplayCallRoom";
+import { HeadphonesIcon } from "@/components/Icons";
 import { ApiError, getRoleplayReply, getRoleplayScenarios } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useLocalCamera } from "@/lib/useLocalCamera";
+import { useHistoryLayer } from "@/lib/useHistoryLayer";
 import {
-  AlertTriangleIcon,
-  HeadphonesIcon,
-  MicIcon,
-  PhoneOffIcon,
-  SendIcon,
-  Volume2Icon,
-  VolumeXIcon,
-} from "@/components/Icons";
-import {
+  DEFAULT_ROLEPLAY_SPEECH_RATE,
   ROLEPLAY_HISTORY_LIMIT,
   type RoleplayMessage,
   type RoleplayScenario,
@@ -114,6 +110,7 @@ function ScenarioCard({
 
 export default function RoleplayPage() {
   const { account, refreshAccount } = useAuth();
+  const camera = useLocalCamera();
   const scenariosQuery = useQuery({
     queryKey: ["roleplay-scenarios"],
     queryFn: ({ signal }) => getRoleplayScenarios(signal),
@@ -121,6 +118,7 @@ export default function RoleplayPage() {
   });
   const scenarios = scenariosQuery.data ?? [];
   const [phase, setPhase] = useState<Phase>("pick");
+  const [focusMode, setFocusMode] = useState(false);
   const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
   const [sessionLevel, setSessionLevel] = useState<string | null>(null);
   const [topic, setTopic] = useState<string | null>(null);
@@ -132,6 +130,8 @@ export default function RoleplayPage() {
   const [muted, setMuted] = useState(false);
   const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
   const [speechSupported, setSpeechSupported] = useState(false);
+  const [liveTranscript, setLiveTranscript] = useState("");
+  const [speechRate, setSpeechRate] = useState<number>(DEFAULT_ROLEPLAY_SPEECH_RATE);
   const [elapsed, setElapsed] = useState(0);
   const [roleplayQuota, setRoleplayQuota] = useState<{
     limit: number | null;
@@ -144,9 +144,12 @@ export default function RoleplayPage() {
   const levelRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
   const mutedRef = useRef(false);
+  const speechRateRef = useRef<number>(DEFAULT_ROLEPLAY_SPEECH_RATE);
+  const liveTranscriptRef = useRef("");
+  const manualVoiceSendRef = useRef(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+  const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const w = window as unknown as {
@@ -163,6 +166,10 @@ export default function RoleplayPage() {
   useEffect(() => {
     scenarioRef.current = scenario;
   }, [scenario]);
+
+  useEffect(() => {
+    speechRateRef.current = speechRate;
+  }, [speechRate]);
 
   useEffect(() => {
     if (phase !== "active") return;
@@ -237,7 +244,7 @@ export default function RoleplayPage() {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-US";
-    utterance.rate = 0.95;
+    utterance.rate = speechRateRef.current;
     utterance.onstart = () => setSpeaking(true);
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
@@ -245,11 +252,15 @@ export default function RoleplayPage() {
   }, []);
 
   const stopListening = useCallback(() => {
+    manualVoiceSendRef.current = true;
     try {
-      recognitionRef.current?.stop();
+      recognitionRef.current?.abort();
     } catch {
       /* ignore */
     }
+    recognitionRef.current = null;
+    liveTranscriptRef.current = "";
+    setLiveTranscript("");
     setListening(false);
   }, []);
 
@@ -327,10 +338,6 @@ export default function RoleplayPage() {
       setVoiceMsg("Trình duyệt này không hỗ trợ nhận diện giọng nói — bạn có thể nhập câu trả lời.");
       return;
     }
-    if (listening) {
-      stopListening();
-      return;
-    }
     const w = window as unknown as {
       SpeechRecognition?: SpeechRecognitionCtor;
       webkitSpeechRecognition?: SpeechRecognitionCtor;
@@ -341,16 +348,28 @@ export default function RoleplayPage() {
       const rec = new Ctor();
       rec.lang = "en-US";
       rec.continuous = false;
-      rec.interimResults = false;
+      rec.interimResults = true;
+      let finalized = false;
       rec.onresult = (event) => {
-        let text = "";
+        if (manualVoiceSendRef.current || finalized) return;
+        let finalText = "";
+        let interimText = "";
         for (let i = 0; i < event.results.length; i += 1) {
           const result = event.results[i];
-          if (result.isFinal && result[0]?.transcript) text += result[0].transcript;
+          const piece = result[0]?.transcript ?? "";
+          if (result.isFinal) finalText += piece;
+          else interimText += piece;
         }
-        if (text.trim()) {
+        const combined = (finalText + interimText).trim();
+        liveTranscriptRef.current = combined;
+        setLiveTranscript(combined);
+        if (finalText.trim()) {
+          finalized = true;
           setListening(false);
-          void sendMessage(text);
+          setVoiceMsg(null);
+          liveTranscriptRef.current = "";
+          setLiveTranscript("");
+          void sendMessage(finalText.trim());
         }
       };
       rec.onerror = (event) => {
@@ -363,18 +382,52 @@ export default function RoleplayPage() {
         } else {
           setVoiceMsg("Không nhận diện được giọng nói. Bạn có thể nhập câu trả lời.");
         }
+        liveTranscriptRef.current = "";
+        setLiveTranscript("");
         setListening(false);
       };
-      rec.onend = () => setListening(false);
+      rec.onend = () => {
+        setListening(false);
+        liveTranscriptRef.current = "";
+        setLiveTranscript("");
+        if (recognitionRef.current === rec) recognitionRef.current = null;
+      };
+      manualVoiceSendRef.current = false;
       recognitionRef.current = rec;
+      setLiveTranscript("");
+      liveTranscriptRef.current = "";
       rec.start();
       setListening(true);
       setVoiceMsg(null);
     } catch {
       setVoiceMsg("Không thể bật micro. Bạn có thể nhập câu trả lời.");
       setListening(false);
+      liveTranscriptRef.current = "";
+      setLiveTranscript("");
     }
-  }, [speechSupported, listening, sendMessage, stopListening]);
+  }, [sendMessage, speechSupported]);
+
+  const sendVoiceNow = useCallback(() => {
+    if (sendingRef.current || quotaExhausted) return;
+    const text = liveTranscriptRef.current.trim();
+    manualVoiceSendRef.current = true;
+    stopListening();
+    if (text) {
+      setVoiceMsg(null);
+      void sendMessage(text);
+    } else {
+      setVoiceMsg("Chưa nghe thấy bạn nói. Hãy thử lại.");
+    }
+  }, [quotaExhausted, sendMessage, stopListening]);
+
+  const handleVoice = useCallback(() => {
+    if (listening) {
+      sendVoiceNow();
+    } else {
+      setVoiceMsg(null);
+      startListening();
+    }
+  }, [listening, sendVoiceNow, startListening]);
 
   const startSession = useCallback(
     (next: RoleplayScenario, chosenLevel?: string) => {
@@ -382,6 +435,7 @@ export default function RoleplayPage() {
       abortRef.current = null;
       sendingRef.current = false;
       setSending(false);
+      camera.stop();
       stopSpeaking();
       stopListening();
       const level = chosenLevel && next.levels.includes(chosenLevel) ? chosenLevel : next.level;
@@ -394,11 +448,14 @@ export default function RoleplayPage() {
       messagesRef.current = [opening];
       setDraft("");
       setVoiceMsg(null);
+      setLiveTranscript("");
+      liveTranscriptRef.current = "";
       setElapsed(0);
+      setFocusMode(true);
       setPhase("active");
       speakReply(next.opening);
     },
-    [speakReply, stopListening, stopSpeaking]
+    [camera.stop, speakReply, stopListening, stopSpeaking]
   );
 
   const endSession = useCallback(() => {
@@ -406,16 +463,20 @@ export default function RoleplayPage() {
     abortRef.current = null;
     sendingRef.current = false;
     setSending(false);
+    setFocusMode(false);
+    camera.stop();
     stopListening();
     stopSpeaking();
     setPhase("ended");
-  }, [stopListening, stopSpeaking]);
+  }, [camera.stop, stopListening, stopSpeaking]);
 
   const resetToPicker = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
     sendingRef.current = false;
     setSending(false);
+    setFocusMode(false);
+    camera.stop();
     stopListening();
     stopSpeaking();
     setScenario(null);
@@ -425,7 +486,9 @@ export default function RoleplayPage() {
     messagesRef.current = [];
     setVoiceMsg(null);
     setPhase("pick");
-  }, [stopListening, stopSpeaking]);
+  }, [camera.stop, stopListening, stopSpeaking]);
+
+  useHistoryLayer(phase !== "pick", resetToPicker, "roleplay-call");
 
   const toggleMute = () => {
     const next = !mutedRef.current;
@@ -434,17 +497,16 @@ export default function RoleplayPage() {
     if (next) stopSpeaking();
   };
 
+  const toggleFocusMode = useCallback(() => {
+    setFocusMode((current) => !current);
+  }, []);
+
+  const handleSpeechRateChange = useCallback((rate: number) => {
+    setSpeechRate(rate);
+  }, []);
+
   const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
   const userTurns = messages.filter((m) => m.role === "user").length;
-  const status = sending
-    ? "AI đang trả lời…"
-    : listening
-      ? "Đang nghe bạn nói…"
-      : speaking
-        ? "AI đang nói…"
-        : quotaExhausted
-          ? "Hết lượt hôm nay"
-          : "AI đang chờ bạn…";
   const quotaPill = quotaText ? (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-muted">
       <HeadphonesIcon size={12} /> {quotaText}
@@ -620,200 +682,38 @@ export default function RoleplayPage() {
   if (!scenario) return null;
 
   return (
-    <div className="max-w-6xl">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">Live AI call</div>
-          <h1 className="mt-1 text-2xl font-extrabold text-ink">{scenario.title}</h1>
-          <p className="mt-1 text-sm text-muted">{scenario.subtitle}</p>
-          {(levelPill || quotaPill) && (
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {levelPill}
-              {quotaPill}
-            </div>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={resetToPicker}
-          className="rounded-xl border border-line bg-surface px-3.5 py-2 text-[12.5px] font-bold text-ink hover:bg-surface-3"
-        >
-          Đổi tình huống
-        </button>
-      </div>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:items-start">
-        <div className="space-y-4">
-          <div className="relative min-h-[280px] overflow-hidden rounded-card border border-[#A7F3D0] bg-[linear-gradient(135deg,#053B2C_0%,#065F46_42%,#059669_78%,#10B981_110%)] p-5 text-white">
-            <div
-              className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(110,231,183,.36),transparent_65%)]"
-              aria-hidden
-            />
-            <div className="relative z-10 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.1em] text-white/80">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#F87171]" aria-hidden />
-              Đang diễn ra
-              <span className="ml-auto rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-bold normal-case tracking-normal tabular">
-                {mmss}
-              </span>
-            </div>
-            <div className="relative z-10 mt-2 max-w-[70%]">
-              <div className="text-[20px] font-extrabold">{scenario.title}</div>
-              <div className="mt-0.5 text-[12px] text-white/80">{scenario.subtitle}</div>
-            </div>
-            <div className="pointer-events-none absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 sm:block">
-              <div className="grid h-[168px] w-[168px] place-items-center overflow-hidden rounded-[30px] border border-white/40 bg-gradient-to-b from-[#ECFDF5] to-[#D1FAE5] shadow-[0_22px_38px_-18px_rgba(0,0,0,.4)]">
-                <EnglaVoxCoreMascot pose="headset" height={140} motion="float" />
-              </div>
-            </div>
-            <div className="absolute inset-x-5 bottom-5 z-10 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={startListening}
-                aria-pressed={listening}
-                aria-label={listening ? "Dừng nghe" : "Bắt đầu nói"}
-                title={speechSupported ? (listening ? "Dừng nghe" : "Nói câu trả lời") : "Trình duyệt không hỗ trợ nhận diện giọng nói"}
-                disabled={sending || quotaExhausted}
-                className={`grid h-10 w-10 place-items-center rounded-full border transition-colors disabled:opacity-40 ${
-                  listening
-                    ? "border-brand bg-brand text-white"
-                    : "border-white/25 bg-white/10 text-white hover:bg-white/20"
-                }`}
-              >
-                <MicIcon size={17} />
-              </button>
-              <button
-                type="button"
-                onClick={endSession}
-                aria-label="Kết thúc cuộc gọi"
-                title="Kết thúc cuộc gọi"
-                className="grid h-10 w-10 place-items-center rounded-full border border-danger bg-danger text-white shadow-[0_10px_20px_-8px_rgba(244,63,94,.65)]"
-              >
-                <PhoneOffIcon size={17} />
-              </button>
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
-                aria-pressed={muted}
-                title={muted ? "Bật âm thanh" : "Tắt âm thanh"}
-                className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20"
-              >
-                {muted ? <VolumeXIcon size={17} /> : <Volume2Icon size={17} />}
-              </button>
-              {listening && (
-                <span className="wavebar text-[#A7F3D0]" aria-hidden>
-                  <i /><i /><i /><i /><i />
-                </span>
-              )}
-              <span className="ml-auto text-[11px] text-white/80" aria-live="polite">
-                {status}
-              </span>
-            </div>
-          </div>
-
-          {quotaExhausted ? (
-            quotaNotice
-          ) : (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                void sendMessage(draft);
-              }}
-              className="flex gap-2 rounded-card border border-line bg-surface p-2.5"
-            >
-              <label htmlFor="roleplay-draft" className="sr-only">
-                Câu trả lời của bạn
-              </label>
-              <input
-                id="roleplay-draft"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder={scenario.placeholder}
-                autoComplete="off"
-                disabled={sending}
-                className="min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm"
-              />
-              <button
-                type="submit"
-                disabled={sending || !draft.trim()}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {sending ? "Đang gửi…" : (
-                  <>
-                    <SendIcon size={15} /> Gửi
-                  </>
-                )}
-              </button>
-            </form>
-          )}
-
-          {!quotaExhausted && !speechSupported && (
-            <p className="text-[11.5px] text-muted">
-              Trình duyệt này không hỗ trợ nhận diện giọng nói — bạn vẫn có thể nhập câu trả lời.
-            </p>
-          )}
-          {voiceMsg && (
-            <p role="alert" className="flex items-start gap-1.5 text-[12px] text-amber-deep">
-              <AlertTriangleIcon size={14} className="mt-0.5 shrink-0" /> {voiceMsg}
-            </p>
-          )}
-
-          {!quotaExhausted && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11.5px] font-semibold text-muted">Gợi ý:</span>
-              {scenario.hints.map((hint) => (
-                <button
-                  key={hint}
-                  type="button"
-                  onClick={() => void sendMessage(hint)}
-                  disabled={sending}
-                  className="rounded-full border border-line bg-surface px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-surface-3 disabled:opacity-50"
-                >
-                  {hint}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <aside className="rounded-card border border-line bg-surface p-4">
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <div>
-              <div className="text-[11px] font-extrabold uppercase tracking-[.08em] text-muted">Transcript</div>
-              <div className="mt-0.5 text-[11.5px] text-muted">AI trả lời bằng tiếng Anh · bạn có thể nói hoặc gõ</div>
-            </div>
-          </div>
-          <div className="max-h-[440px] space-y-2.5 overflow-y-auto pr-1" aria-live="polite">
-            {messages.map((m, i) =>
-              m.role === "assistant" ? (
-                <div key={i} className="flex items-start gap-2">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-brand-soft text-[10px] font-extrabold text-brand-deep">
-                    AI
-                  </span>
-                  <p className="max-w-[85%] rounded-xl border border-line bg-surface-2 px-3 py-2 text-[12.5px] leading-relaxed text-ink">
-                    {m.content}
-                  </p>
-                </div>
-              ) : (
-                <div key={i} className="flex items-start justify-end gap-2">
-                  <p className="max-w-[85%] rounded-xl border border-[#A7F3D0] bg-brand-soft px-3 py-2 text-[12.5px] leading-relaxed text-brand-deep">
-                    {m.content}
-                  </p>
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-surface-3 text-[10px] font-extrabold text-muted">
-                    You
-                  </span>
-                </div>
-              )
-            )}
-            <div ref={transcriptEndRef} />
-          </div>
-          {sending && (
-            <div className="mt-3 flex items-center gap-2 text-[11.5px] text-muted">
-              <EnglaVoxMascot state="analyzing" size={38} motion="float" />
-              AI đang soạn câu trả lời…
-            </div>
-          )}
-        </aside>
-      </div>
-    </div>
+    <RoleplayCallRoom
+      scenario={scenario}
+      level={sessionLevel ?? scenario.level}
+      focusMode={focusMode}
+      elapsed={mmss}
+      messages={messages}
+      liveTranscript={liveTranscript}
+      draft={draft}
+      onDraftChange={setDraft}
+      onSend={(event) => {
+        event.preventDefault();
+        void sendMessage(draft);
+      }}
+      onQuickReply={(text) => void sendMessage(text)}
+      sending={sending}
+      listening={listening}
+      speaking={speaking}
+      speechSupported={speechSupported}
+      voiceMsg={voiceMsg}
+      muted={muted}
+      onToggleMute={toggleMute}
+      onVoice={handleVoice}
+      onEnd={endSession}
+      onToggleFocus={toggleFocusMode}
+      onResetToPicker={resetToPicker}
+      quotaExhausted={quotaExhausted}
+      quotaText={quotaText}
+      quotaNotice={quotaNotice}
+      camera={camera}
+      speechRate={speechRate}
+      onSpeechRateChange={handleSpeechRateChange}
+      transcriptEndRef={transcriptEndRef}
+    />
   );
 }

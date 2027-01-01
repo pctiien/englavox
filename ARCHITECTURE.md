@@ -111,6 +111,20 @@ keeps the chosen level for the active/ended screens and replay. Level-specific p
 vocabulary, sentence-complexity guidance, follow-up questions and reply word limit; they remain
 server-side and per-scenario, so the IELTS grading worker prompt contract is unchanged.
 
+Starting a call opens a full-viewport focus room (the regular app chrome is covered). "Thu nhỏ"
+returns to the in-page call layout without ending the session; browser Back closes the call's
+temporary history entry and returns to the scenario picker. The call's camera is an optional,
+default-off local self-view from `getUserMedia`; it is not uploaded, sent to the AI provider or
+used for grading. The microphone still uses Web Speech API with `continuous=false` and
+auto-sends a final utterance; `interimResults=true` streams the learner's partial words into a
+live caption on the desktop main stage (mobile keeps the live strip in the transcript sheet).
+The speaker/mute, text input, quota handling and transcript avatar (EnglaVox) remain browser-side.
+The speed control changes `SpeechSynthesisUtterance.rate` for the AI voice (0.75×-1.5×, default 1.0×)
+and applies to the next utterance; it does not alter the learner's microphone or recognition.
+Other in-page layers (practice results, history results, mock-test setup and vocabulary modals)
+use the same history-layer pattern so browser Back closes the layer instead of leaving the route.
+No roleplay API, provider prompt, rating/quota or database contract is changed by the call-room UI.
+
 ---
 
 ## 3. Database Schema Summary (PostgreSQL)

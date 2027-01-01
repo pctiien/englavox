@@ -261,6 +261,68 @@ export function PhoneOffIcon(p: P) {
   );
 }
 
+export function CallEndIcon(p: P) {
+  return (
+    <svg {...base(p)} fill="currentColor" stroke="none">
+      <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9Z" />
+    </svg>
+  );
+}
+
+export function ArrowUpIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+    </svg>
+  );
+}
+
+export function CameraIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M4 7h3l2-2h6l2 2h3v12H4Z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}
+
+export function SwitchCameraIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M4 8h3l2-2h6l2 2h3v11H4Z" />
+      <path d="M9.5 13a2.5 2.5 0 0 1 4.3-1.7M14.5 13a2.5 2.5 0 0 1-4.3 1.7" />
+      <path d="M14 10.5h1.5V12M10 15.5H8.5V14" />
+    </svg>
+  );
+}
+
+export function MinimizeIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="M8 12h8" />
+    </svg>
+  );
+}
+
+export function ExpandIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5" />
+      <path d="M4 9l5-5M20 9l-5-5M20 15l-5 5M4 15l5 5" />
+    </svg>
+  );
+}
+
+export function LockIcon(p: P) {
+  return (
+    <svg {...base(p)}>
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
 export function SendIcon(p: P) {
   return (
     <svg {...base(p)}>

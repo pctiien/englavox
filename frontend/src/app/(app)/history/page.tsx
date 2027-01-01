@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { getHistory, getStatus, getSubmissionAudio } from "@/lib/api";
+import { useHistoryLayer } from "@/lib/useHistoryLayer";
 import type { HistoryItem, SubmissionResult } from "@/lib/types";
 import { Card, NotesEmptyIllustration, PageTitle, Skeleton } from "@/components/ui";
 import { ResultPanel } from "@/components/ResultPanel";
@@ -71,6 +72,8 @@ export default function HistoryPage() {
     }
     return null;
   }, [groups, selectedJobId]);
+
+  useHistoryLayer(Boolean(selected), () => setSelectedJobId(null), "history-result");
 
   const openAttempt = async (h: HistoryItem) => {
     setSelectedJobId(h.job_id);

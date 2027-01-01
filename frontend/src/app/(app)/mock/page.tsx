@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Card, PageTitle } from "@/components/ui";
 import { EnglaVoxMascotRun } from "@/components/EnglaVoxMascot";
 import { listMockSessions } from "@/lib/mock";
+import { useHistoryLayer } from "@/lib/useHistoryLayer";
 
 const MODES = [
   { id: "full", name: "Full test", desc: "Part 1, 2, 3 như thi thật · 10 câu", mins: "11–14 phút", hot: true },
@@ -27,6 +28,8 @@ export default function MockPage() {
   const [configMode, setConfigMode] = useState<string | null>(null);
   const [cfg, setCfg] = useState<MockConfig>({ count: 6, handsFree: false, seconds: 40, voice: "en-US" });
   const sessions = typeof window !== "undefined" ? listMockSessions() : [];
+
+  useHistoryLayer(Boolean(configMode), () => setConfigMode(null), "mock-config");
 
   const start = () => {
     if (!configMode) return;

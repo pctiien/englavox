@@ -238,6 +238,17 @@ selector (defaulting to the scenario's `level`), and the selected level is sent 
 request. The active and ended screens show the chosen CEFR level, and "Luyện lại tình huống này"
 reuses it.
 
+Starting a call enters the focus call room. `Thu nhỏ` returns to the in-page call view without
+ending the call; browser Back closes the call and returns to the scenario list. The optional
+camera is local-only and off by default, and asks for browser permission when enabled. The voice
+button is "Nói" while idle and "Gửi ngay" while listening; live transcript is shown on the main
+stage on desktop and in the transcript sheet on mobile. The "Tốc độ" control sets the AI speech
+synthesis rate to 0.75×, 1.0×, 1.25× or 1.5× (default 1.0×) for the next utterance. These features
+need microphone/camera permissions where applicable (browser secure context), and remain
+independent of the backend roleplay API or quota. A camera error is shown inline with a retry
+action. The same history behavior is used by Practice results, History results, Mock test setup
+and Vocabulary modals: browser Back closes the open layer first.
+
 ### 6c. Edit the roleplay scenarios
 
 The single source of truth is
