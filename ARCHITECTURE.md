@@ -178,6 +178,22 @@ ended. Roleplay and transcript persistence are best-effort and never block the c
 The H1a UI impact is limited to the existing loading gate; history screens, privacy/data controls
 and resume-session UX remain separate owner-approved UI slices.
 
+### F. Feature-First Refactor Progress
+
+The owner approved the target backend/frontend tree and phased migration in
+`ARCHITECTURE_REFACTOR_PROPOSAL_2027.md`. Phase 1 moved the low-coupling backend features to
+feature-first packages: `com.ielts.speaking.roleplay.{controller,service,dto}`,
+`com.ielts.speaking.speaking.{controller,service,entity,repository,dto}` and
+`com.ielts.speaking.admin.{controller,dto}`. The matching tests moved under
+`src/test/java/com/ielts/speaking/roleplay/service` and `.../speaking/service`. This phase changes
+package/import locations only; API paths, DTOs, schema, quotas, payments, grading and worker
+contracts are unchanged.
+
+`identity`, `quota`, `billing`, `account`, `auth` and `shared` remain in the legacy layer packages
+until Phase 2; the frontend `features/` + `shared/` move is Phase 3-4. Cross-package imports are
+therefore temporarily mixed between old and new locations. Feature package rules and the
+`account`/`billing` cycle fix are defined in the approved proposal.
+
 ---
 
 ## 3. Database Schema Summary (PostgreSQL)
