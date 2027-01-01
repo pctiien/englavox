@@ -15,6 +15,7 @@ import {
   ArrowUpIcon,
   CallEndIcon,
   CameraIcon,
+  CheckIcon,
   ExpandIcon,
   HeadphonesIcon,
   LockIcon,
@@ -27,6 +28,7 @@ import {
 } from "@/components/Icons";
 import {
   ROLEPLAY_SPEECH_RATES,
+  ROLEPLAY_VOICE_GRACE_MS,
   formatSpeechRate,
   type RoleplayMessage,
   type RoleplayScenario,
@@ -49,6 +51,11 @@ interface RoleplayCallRoomProps {
   speaking: boolean;
   speechSupported: boolean;
   voiceMsg: string | null;
+  autoSend: boolean;
+  onToggleAutoSend: (next: boolean) => void;
+  voiceWaiting: boolean;
+  voiceWaitKey: number;
+  voiceDraftNotice: boolean;
   muted: boolean;
   onToggleMute: () => void;
   onVoice: () => void;
@@ -74,10 +81,18 @@ function statusCopy(
   sending: boolean,
   listening: boolean,
   speaking: boolean,
-  quotaExhausted: boolean
+  quotaExhausted: boolean,
+  voiceWaiting: boolean,
+  autoSend: boolean
 ) {
   if (sending) return { title: "AI đang trả lời...", hint: "Đang chờ phản hồi từ EnglaVox" };
-  if (listening) return { title: "Đang nghe bạn nói...", hint: "Tự gửi khi bạn ngừng nói" };
+  if (listening && voiceWaiting) {
+    return {
+      title: "Đang chờ bạn nói tiếp...",
+      hint: autoSend ? "Tự gửi sau 1,5s" : "Sẽ đưa vào ô nhập",
+    };
+  }
+  if (listening) return { title: "Đang nghe bạn nói...", hint: "Nói tiếp hoặc nhấn Gửi ngay" };
   if (speaking) return { title: "AI đang nói...", hint: "Bạn có thể nói hoặc gõ câu trả lời" };
   if (quotaExhausted) return { title: "Hết lượt hôm nay", hint: "Nâng cấp Pro để tiếp tục luyện" };
   return { title: "AI đang chờ bạn...", hint: "Nhấn “Nói” để bắt đầu trả lời" };
@@ -99,6 +114,11 @@ export function RoleplayCallRoom({
   speaking,
   speechSupported,
   voiceMsg,
+  autoSend,
+  onToggleAutoSend,
+  voiceWaiting,
+  voiceWaitKey,
+  voiceDraftNotice,
   muted,
   onToggleMute,
   onVoice,
@@ -122,7 +142,14 @@ export function RoleplayCallRoom({
   const cameraRequesting = camera.status === "requesting";
   const cameraError = camera.error;
   const voiceDisabled = sending || quotaExhausted;
-  const status = statusCopy(sending, listening, speaking, quotaExhausted);
+  const status = statusCopy(
+    sending,
+    listening,
+    speaking,
+    quotaExhausted,
+    voiceWaiting,
+    autoSend
+  );
   const liveText = liveTranscript.trim() || "Đang nghe…";
 
   useEffect(() => {
@@ -349,7 +376,7 @@ export function RoleplayCallRoom({
                 <span className="wavebar -ml-1 origin-left scale-75 text-[#A7F3D0]" aria-hidden>
                   <i /><i /><i /><i /><i />
                 </span>
-                Bạn đang nói
+                {voiceWaiting ? "Đang chờ bạn nói tiếp" : "Bạn đang nói"}
                 <span className="ml-auto rounded-full border border-[#A7F3D0]/20 px-1.5 py-1 text-[7.5px] tracking-[.08em] text-[#D1FBEA]">
                   Live transcript
                 </span>
@@ -358,8 +385,19 @@ export function RoleplayCallRoom({
                 “{liveText}”
                 <span className="ml-0.5 inline-block h-3.5 w-0.5 animate-pulse bg-[#6EE7B7] align-[-2px]" aria-hidden />
               </p>
+              {voiceWaiting && (
+                <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-white/10" aria-hidden>
+                  <i
+                    key={voiceWaitKey}
+                    className="voice-wait-bar block h-full w-full rounded-full bg-[#6EE7B7]"
+                    style={{ animationDuration: `${ROLEPLAY_VOICE_GRACE_MS}ms` }}
+                  />
+                </div>
+              )}
               <p className="mt-1 text-[9.5px] text-[#D5F2E2]/65">
-                Tự gửi khi bạn ngừng nói · nhấn “Gửi ngay” để gửi luôn
+                {autoSend
+                  ? "Chờ 1,5s không có chữ mới rồi tự gửi · nhấn “Gửi ngay” để gửi luôn"
+                  : "Nói xong sẽ đưa vào ô nhập để bạn kiểm tra"}
               </p>
             </div>
           )}
@@ -512,6 +550,15 @@ export function RoleplayCallRoom({
               </p>
             )}
 
+            {voiceDraftNotice && (
+              <p
+                role="status"
+                className="mx-4 mb-2 flex items-start gap-2 rounded-[12px] border border-[#A7F3D0]/20 bg-[#10B981]/10 px-2.5 py-2 text-[10px] leading-relaxed text-[#C9FBE5]"
+              >
+                <CheckIcon size={13} className="mt-0.5 shrink-0" /> Đã nghe xong. Kiểm tra lại câu rồi bấm Gửi.
+              </p>
+            )}
+
             {listening && (
               <div
                 className="mx-4 mb-2 rounded-[14px] border border-dashed border-[#A7F3D0]/25 bg-[linear-gradient(180deg,rgba(16,185,129,.1),rgba(16,185,129,.035))] px-3 py-2.5 lg:hidden"
@@ -520,7 +567,7 @@ export function RoleplayCallRoom({
               >
                 <div className="flex items-center gap-2 text-[8px] font-extrabold uppercase tracking-[.11em] text-[#A7F3D0]">
                   <i className="block h-1.5 w-1.5 animate-pulse rounded-full bg-[#34D399]" aria-hidden />
-                  Bạn đang nói
+                  {voiceWaiting ? "Đang chờ bạn nói tiếp" : "Bạn đang nói"}
                   <span className="ml-auto rounded-full border border-[#A7F3D0]/20 px-1.5 py-1 tracking-[.08em] text-[#C9FBE5]">
                     Live transcript
                   </span>
@@ -529,6 +576,15 @@ export function RoleplayCallRoom({
                   “{liveText}”
                   <span className="ml-0.5 inline-block h-3 w-0.5 animate-pulse bg-[#6EE7B7] align-[-2px]" aria-hidden />
                 </p>
+                {voiceWaiting && (
+                  <div className="mt-1.5 h-[2px] overflow-hidden rounded-full bg-white/10" aria-hidden>
+                    <i
+                      key={voiceWaitKey}
+                      className="voice-wait-bar block h-full w-full rounded-full bg-[#6EE7B7]"
+                      style={{ animationDuration: `${ROLEPLAY_VOICE_GRACE_MS}ms` }}
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -540,9 +596,52 @@ export function RoleplayCallRoom({
 
             {!quotaExhausted && (
               <div className="border-t border-white/[0.065] px-4 pb-3 pt-2.5">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-extrabold text-[#D4EBDD]">
+                      Tự động gửi khi hết câu
+                    </span>
+                    <span className="mt-0.5 block text-[8.5px] leading-snug text-[#8CA99B]">
+                      {autoSend ? "Nói xong 1,5s thì gửi" : "Nói xong sẽ đưa vào ô nhập"}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <span className="rounded-full border border-white/10 px-1.5 py-0.5 text-[8px] font-bold text-[#9BB8AA]">
+                      1,5s
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={autoSend}
+                      aria-label="Tự động gửi khi hết câu"
+                      title={autoSend ? "Đang bật: tự gửi sau 1,5s" : "Đang tắt: đưa câu vào ô nhập"}
+                      onClick={() => onToggleAutoSend(!autoSend)}
+                      disabled={sending}
+                      className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 text-[8.5px] font-bold text-[#CBE4D7] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <span
+                        className={`relative block h-[18px] w-[32px] rounded-full transition-colors ${
+                          autoSend ? "bg-[#10B981]" : "bg-white/15"
+                        }`}
+                        aria-hidden
+                      >
+                        <span
+                          className={`absolute top-[2px] block h-[14px] w-[14px] rounded-full bg-[#F4FFF9] transition-all ${
+                            autoSend ? "left-[16px]" : "left-[2px]"
+                          }`}
+                        />
+                      </span>
+                      {autoSend ? "Bật" : "Tắt"}
+                    </button>
+                  </span>
+                </div>
                 <div
                   className={`mb-2 flex flex-wrap gap-1.5 ${
-                    cameraOn || cameraRequesting ? "hidden lg:flex" : ""
+                    listening || voiceDraftNotice
+                      ? "hidden"
+                      : cameraOn || cameraRequesting
+                        ? "hidden lg:flex"
+                        : ""
                   }`}
                 >
                   <span className="mr-1 text-[9px] font-extrabold uppercase tracking-[.1em] text-[#8FAEA0]">

@@ -30,6 +30,12 @@ export const ROLEPLAY_SPEECH_RATES = [
 
 export const DEFAULT_ROLEPLAY_SPEECH_RATE = 1;
 
+/** App-level grace period after the recognizer finalizes/speech ends. */
+export const ROLEPLAY_VOICE_GRACE_MS = 1500;
+
+/** Guard against tight onend/start loops from a misbehaving recognizer. */
+export const ROLEPLAY_VOICE_MAX_EMPTY_ENDS = 4;
+
 /** Show one decimal for whole rates (1.0×) and preserve two decimals for 0.75×. */
 export function formatSpeechRate(rate: number) {
   return `${Number.isInteger(rate) ? rate.toFixed(1) : String(rate)}×`;
