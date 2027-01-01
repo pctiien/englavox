@@ -143,6 +143,8 @@
   .msg.user{justify-content:flex-end}
   .msg-av{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:9px;font-weight:800;color:#BFF7DF;background:rgba(16,185,129,.16);border:1px solid rgba(167,243,208,.16);margin-top:2px}
   .msg.user .msg-av{background:rgba(255,255,255,.07);color:#B8CDBF;border-color:rgba(255,255,255,.1)}
+  .msg-av.engl{overflow:hidden;padding:0;background:#059669;border-color:rgba(167,243,208,.25)}
+  .msg-av.engl img{width:100%;height:100%;display:block;object-fit:cover}
   .bubble{max-width:84%;padding:9px 11px;border-radius:15px;font-size:12px;line-height:1.45;color:#EAF8F0;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.075);border-top-left-radius:5px}
   .msg.user .bubble{background:rgba(16,185,129,.15);border-color:rgba(110,231,183,.22);border-top-left-radius:15px;border-top-right-radius:5px;color:#D7FCEB}
   .interim{align-self:flex-end;display:inline-flex;align-items:center;gap:8px;border:1px dashed rgba(167,243,208,.24);background:rgba(16,185,129,.05);border-radius:13px;padding:7px 10px;font-size:10.5px;color:#BCDCCB;margin-top:0}
@@ -395,13 +397,13 @@
           <div class="side-col">
             <section class="panel" aria-label="Transcript">
               <div class="panel-head">
-                <div><span class="panel-kicker">Transcript</span><b>Cuộc hội thoại</b><small>AI trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div>
+                <div><span class="panel-kicker">Transcript</span><b>Cuộc hội thoại</b><small>EnglaVox trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div>
                 <span class="live-caption"><i></i>Live</span>
               </div>
               <div class="messages">
-                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
                 <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
-                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
               </div>
               <div class="hints">
                 <div class="hints-label">Gợi ý</div>
@@ -497,13 +499,13 @@
 
             <section class="panel" aria-label="Transcript">
               <div class="panel-head">
-                <div><span class="panel-kicker">Transcript</span><b>Cuộc hội thoại</b><small>AI trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div>
+                <div><span class="panel-kicker">Transcript</span><b>Cuộc hội thoại</b><small>EnglaVox trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div>
                 <span class="live-caption"><i></i>Live</span>
               </div>
               <div class="messages">
-                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
                 <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
-                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
               </div>
               <div class="live-strip" aria-live="polite">
                 <div class="live-strip-head"><i class="dot"></i>Bạn đang nói<span class="live-badge">Live transcript</span></div>
@@ -578,11 +580,11 @@
               </div>
             </section>
             <section class="m-sheet" aria-label="Transcript">
-              <div class="m-sheet-head"><div><b>Transcript</b><small>AI trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div><span class="live-caption"><i></i>Live</span></div>
+              <div class="m-sheet-head"><div><b>Transcript</b><small>EnglaVox trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div><span class="live-caption"><i></i>Live</span></div>
               <div class="messages">
-                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
                 <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
-                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
               </div>
               <div class="m-hints"><span>Is breakfast included?</span><span>What time is check-out?</span></div>
               <div class="m-composer"><div class="field">Nhập câu trả lời…</div><span class="send" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span></div>
@@ -625,11 +627,11 @@
               </div>
             </section>
             <section class="m-sheet" aria-label="Transcript">
-              <div class="m-sheet-head"><div><b>Transcript</b><small>AI trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div><span class="live-caption"><i></i>Live</span></div>
+              <div class="m-sheet-head"><div><b>Transcript</b><small>EnglaVox trả lời tiếng Anh · bạn có thể nói hoặc gõ</small></div><span class="live-caption"><i></i>Live</span></div>
               <div class="messages">
-                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Good evening! Welcome to the Grand Hotel. How can I help you?</div></div>
                 <div class="msg user"><div class="bubble">Hi, I have a reservation for two nights under the name Lan.</div><span class="msg-av">You</span></div>
-                <div class="msg ai"><span class="msg-av">AI</span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
+                <div class="msg ai"><span class="msg-av engl"><img src="../frontend/public/brand/logo.png" alt="EnglaVox"></span><div class="bubble">Welcome, Lan. May I see your passport, please?</div></div>
               </div>
               <div class="m-live-strip" aria-live="polite">
                 <div class="live-strip-head"><i class="dot"></i>Bạn đang nói<span class="live-badge">Live transcript</span></div>
