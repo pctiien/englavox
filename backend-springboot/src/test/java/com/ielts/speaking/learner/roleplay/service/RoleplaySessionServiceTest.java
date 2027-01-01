@@ -3,12 +3,14 @@ package com.ielts.speaking.learner.roleplay.service;
 import com.ielts.speaking.learner.roleplay.dto.RoleplayMessageRequest;
 import com.ielts.speaking.learner.roleplay.dto.RoleplayMessageResponse;
 import com.ielts.speaking.learner.roleplay.dto.RoleplaySessionCreateRequest;
+import com.ielts.speaking.learner.roleplay.dto.RoleplaySessionDetailResponse;
 import com.ielts.speaking.learner.roleplay.dto.RoleplaySessionResponse;
 import com.ielts.speaking.learner.roleplay.entity.RoleplayMessage;
 import com.ielts.speaking.learner.roleplay.entity.RoleplaySession;
 import com.ielts.speaking.learner.roleplay.repository.RoleplayMessageRepository;
 import com.ielts.speaking.learner.roleplay.repository.RoleplaySessionRepository;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,9 +22,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -91,6 +95,58 @@ class RoleplaySessionServiceTest {
                         new RoleplayMessageRequest("user", "One more thing.")));
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+    }
+
+    @Test
+    void reopensAnEndedSessionAndReturnsTheTranscript() {
+        RoleplaySession session = activeSession();
+        session.setEndedAt(Instant.now());
+        session.setMessageCount(1);
+        RoleplayMessage message = new RoleplayMessage();
+        message.setId(1L);
+        message.setRole("assistant");
+        message.setContent("Welcome.");
+        message.setSeq(1);
+        message.setCreatedAt(Instant.now());
+        when(sessionRepository.findByIdAndUserId(SESSION_ID, USER_ID)).thenReturn(Optional.of(session));
+        when(sessionRepository.findByUserIdAndEndedAtIsNullOrderByStartedAtDesc(USER_ID)).thenReturn(List.of());
+        when(messageRepository.findBySessionIdOrderBySeqAsc(SESSION_ID)).thenReturn(List.of(message));
+
+        RoleplaySessionDetailResponse detail = service.reopen(USER_ID, SESSION_ID);
+
+        assertNull(session.getEndedAt());
+        assertNull(detail.session().ended_at());
+        assertEquals(1, detail.messages().size());
+        assertEquals("Welcome.", detail.messages().get(0).content());
+        verify(sessionRepository).save(session);
+    }
+
+    @Test
+    void refusesToReopenWhenAnotherSessionIsActive() {
+        RoleplaySession session = activeSession();
+        session.setEndedAt(Instant.now());
+        RoleplaySession other = activeSession();
+        other.setId(UUID.randomUUID());
+        when(sessionRepository.findByIdAndUserId(SESSION_ID, USER_ID)).thenReturn(Optional.of(session));
+        when(sessionRepository.findByUserIdAndEndedAtIsNullOrderByStartedAtDesc(USER_ID))
+                .thenReturn(List.of(other));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> service.reopen(USER_ID, SESSION_ID));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        assertNotNull(session.getEndedAt());
+        verify(sessionRepository, never()).save(session);
+    }
+
+    @Test
+    void deletesAnOwnedSession() {
+        RoleplaySession session = activeSession();
+        when(sessionRepository.findByIdAndUserId(SESSION_ID, USER_ID)).thenReturn(Optional.of(session));
+
+        service.delete(USER_ID, SESSION_ID);
+
+        verify(sessionRepository).delete(session);
     }
 
     private RoleplaySession activeSession() {

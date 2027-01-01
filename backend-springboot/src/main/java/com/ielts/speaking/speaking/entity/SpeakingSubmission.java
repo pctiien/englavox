@@ -30,7 +30,7 @@ public class SpeakingSubmission {
     @Column(name = "question_text", nullable = false, columnDefinition = "TEXT")
     private String questionText;
 
-    @Column(name = "audio_storage_key", nullable = false)
+    @Column(name = "audio_storage_key")
     private String audioStorageKey;
 
     @Column(name = "duration_seconds", nullable = false)

@@ -101,6 +101,34 @@ public class RoleplaySessionService {
         return toResponse(session);
     }
 
+    @Transactional
+    public RoleplaySessionDetailResponse reopen(UUID userId, UUID sessionId) {
+        RoleplaySession session = requireOwned(userId, sessionId);
+        boolean anotherActive = sessionRepository
+                .findByUserIdAndEndedAtIsNullOrderByStartedAtDesc(userId)
+                .stream()
+                .anyMatch(candidate -> !candidate.getId().equals(sessionId));
+        if (anotherActive) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Another roleplay session is already active.");
+        }
+        if (session.getEndedAt() != null) {
+            session.setEndedAt(null);
+            sessionRepository.save(session);
+        }
+        return new RoleplaySessionDetailResponse(
+                toResponse(session),
+                messageRepository.findBySessionIdOrderBySeqAsc(sessionId).stream()
+                        .map(RoleplaySessionService::toResponse)
+                        .toList());
+    }
+
+    @Transactional
+    public void delete(UUID userId, UUID sessionId) {
+        RoleplaySession session = requireOwned(userId, sessionId);
+        // roleplay_messages.session_id has ON DELETE CASCADE in V5.
+        sessionRepository.delete(session);
+    }
+
     private RoleplaySession requireOwned(UUID userId, UUID sessionId) {
         return sessionRepository.findByIdAndUserId(sessionId, userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Roleplay session not found."));

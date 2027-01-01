@@ -31,7 +31,7 @@ ielts-speaking-ai-project/
 ├── backend-springboot/                   # Spring Boot 3.x REST API
 │   ├── pom.xml
 │   └── src/
-│       ├── main/resources/               # application.yml, Flyway db/migration (V1..V5)
+│       ├── main/resources/               # application.yml, Flyway db/migration (V1..V6)
 │       ├── main/java/com/ielts/speaking/
 │       │   ├── SpeakingGraderApplication.java
 │       │   ├── shared/{config,security}  # OpenApi/S3 config; JWT/security + UserRole

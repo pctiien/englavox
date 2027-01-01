@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class MockSessionServiceTest {
@@ -91,5 +92,27 @@ class MockSessionServiceTest {
                         "mock-local", "full", "abandoned", List.of(), List.of(), null)));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+    }
+
+    @Test
+    void deletesAnOwnedSession() {
+        MockSession existing = new MockSession();
+        existing.setId(SESSION_ID);
+        existing.setUserId(USER_ID);
+        when(repository.findByIdAndUserId(SESSION_ID, USER_ID)).thenReturn(Optional.of(existing));
+
+        service.delete(USER_ID, SESSION_ID);
+
+        verify(repository).delete(existing);
+    }
+
+    @Test
+    void rejectsDeletingAnotherUsersSession() {
+        when(repository.findByIdAndUserId(SESSION_ID, USER_ID)).thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> service.delete(USER_ID, SESSION_ID));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
     }
 }

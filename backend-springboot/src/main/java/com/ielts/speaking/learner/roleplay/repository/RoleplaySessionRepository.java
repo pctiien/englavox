@@ -12,5 +12,7 @@ public interface RoleplaySessionRepository extends JpaRepository<RoleplaySession
 
     List<RoleplaySession> findByUserIdOrderByStartedAtDesc(UUID userId);
 
+    List<RoleplaySession> findByUserIdAndEndedAtIsNullOrderByStartedAtDesc(UUID userId);
+
     Optional<RoleplaySession> findByIdAndUserId(UUID id, UUID userId);
 }

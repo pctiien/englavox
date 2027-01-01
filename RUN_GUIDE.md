@@ -310,6 +310,24 @@ clears the previous user's local learning cache before loading the new user's da
 
 H1a deliberately does not add history/privacy screens; those need approved UI mockups before code.
 
+### 6e. H1b history and recording APIs
+
+H1b adds the backend foundation for roleplay history, recording management and resume:
+
+- `POST /api/v1/learner/roleplay/sessions/{sessionId}/reopen` — restores an ended roleplay
+  session (clears `ended_at`) and returns its detail/transcript. Returns `409` if another session
+  is active; reopening an already-active owned session is idempotent.
+- `DELETE /api/v1/learner/roleplay/sessions/{sessionId}` — hard-deletes the owned session;
+  messages cascade.
+- `DELETE /api/v1/learner/mock-sessions/{sessionId}` — existing H1a endpoint used by H1b history.
+- `GET /api/v1/speaking/recordings` — lists the owner's speaking submissions that still have
+  audio, with part, question, duration, creation time and S3 object size.
+- `DELETE /api/v1/speaking/recordings/{submissionId}/audio` — removes the S3 audio object and
+  clears the stored audio reference while keeping the submission, grade and feedback.
+- `GET /api/v1/speaking/history` now includes `has_audio`; streaming a deleted recording returns
+  `404`. Flyway V6 only makes `speaking_submissions.audio_storage_key` nullable. No
+  export-learning-data or delete-learning-data endpoint is part of H1b.
+
 ---
 
 ## 7. Run the Unit Tests

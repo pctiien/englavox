@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -74,5 +75,22 @@ public class RoleplaySessionController {
             @PathVariable UUID sessionId
     ) {
         return ResponseEntity.ok(service.end(userId, sessionId));
+    }
+
+    @PostMapping("/{sessionId}/reopen")
+    public ResponseEntity<RoleplaySessionDetailResponse> reopen(
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable UUID sessionId
+    ) {
+        return ResponseEntity.ok(service.reopen(userId, sessionId));
+    }
+
+    @DeleteMapping("/{sessionId}")
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable UUID sessionId
+    ) {
+        service.delete(userId, sessionId);
+        return ResponseEntity.noContent().build();
     }
 }
