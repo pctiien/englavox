@@ -120,6 +120,7 @@ export interface HistoryItem {
   status: SubmissionStatus;
   overall_band: number | null;
   created_at: string;
+  has_audio: boolean;
 }
 
 export interface PlanQueueItem {

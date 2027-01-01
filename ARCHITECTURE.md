@@ -215,6 +215,25 @@ controller isolation; pre-existing cross-feature entity/repository imports and t
 controller-to-repository cleanup remain follow-ups. The script allowlists are the canonical
 current feature graph.
 
+### G. H1b Backend APIs (roleplay session management and recording deletion)
+
+The backend foundation for H1b adds only the endpoints needed by the approved history/privacy/resume
+flow; it does not add learning-data export or delete-learning-data APIs.
+
+| Capability | Endpoint | Contract |
+| --- | --- | --- |
+| Reopen a roleplay session | `POST /api/v1/learner/roleplay/sessions/{sessionId}/reopen` | Owned session only. Clears `ended_at`, returns the session detail plus the transcript, and returns `409` if another session is active. Reopening an already-active session is idempotent. |
+| Delete a roleplay session | `DELETE /api/v1/learner/roleplay/sessions/{sessionId}` | Owned session only; hard delete. `roleplay_messages` cascade through the V5 foreign key. |
+| Delete a mock session | `DELETE /api/v1/learner/mock-sessions/{sessionId}` | Existing H1a endpoint; hard delete of the session metadata. |
+| List voice recordings | `GET /api/v1/speaking/recordings` | Owner-scoped speaking submissions that still have audio; includes part, question, duration, creation time and object size when S3 metadata is available. |
+| Delete recording audio | `DELETE /api/v1/speaking/recordings/{submissionId}/audio` | Removes only the S3 object and clears `audio_storage_key`; the submission, grade, feedback and payment records remain. Idempotent when the audio is already gone. |
+
+`GET /api/v1/speaking/history` now includes `has_audio`. The existing authenticated audio stream
+returns `404` after the recording audio is deleted. Flyway `V6__allow_deleted_recording_audio.sql`
+only drops the `NOT NULL` constraint on `speaking_submissions.audio_storage_key`; existing rows
+are unchanged. The H1b frontend history/privacy/resume screens consume these APIs in a later
+implementation phase.
+
 ---
 
 ## 3. Database Schema Summary (PostgreSQL)

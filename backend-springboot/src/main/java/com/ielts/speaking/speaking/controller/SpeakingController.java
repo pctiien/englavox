@@ -117,11 +117,16 @@ public class SpeakingController {
             response.sendError(HttpStatus.NOT_FOUND.value());
             return;
         }
+        String audioStorageKey = submission.getAudioStorageKey();
+        if (audioStorageKey == null || audioStorageKey.isBlank()) {
+            response.sendError(HttpStatus.NOT_FOUND.value());
+            return;
+        }
         try {
             java.nio.file.Path temp = java.nio.file.Files.createTempFile("ielts-audio-", ".tmp");
             try {
                 try (ResponseInputStream<GetObjectResponse> obj = s3Client.getObject(
-                        GetObjectRequest.builder().bucket(bucketName).key(submission.getAudioStorageKey()).build())) {
+                        GetObjectRequest.builder().bucket(bucketName).key(audioStorageKey).build())) {
                     java.nio.file.Files.copy(obj, temp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                     String contentType = obj.response().contentType();
                     if (contentType != null && !contentType.isBlank()) {
@@ -192,6 +197,7 @@ public class SpeakingController {
                 s.getDurationSeconds(),
                 s.getStatus().name(),
                 s.getOverallBand(),
-                s.getCreatedAt());
+                s.getCreatedAt(),
+                s.getAudioStorageKey() != null && !s.getAudioStorageKey().isBlank());
     }
 }

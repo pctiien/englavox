@@ -11,6 +11,7 @@ public record PronunciationHistoryItem(
         Integer duration_seconds,
         String status,
         BigDecimal overall_band,
-        Instant created_at
+        Instant created_at,
+        boolean has_audio
 ) {
 }
