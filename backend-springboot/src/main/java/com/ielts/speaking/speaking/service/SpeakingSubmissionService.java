@@ -2,7 +2,7 @@ package com.ielts.speaking.speaking.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ielts.speaking.speaking.dto.SubmitAudioResponse;
-import com.ielts.speaking.billing.entity.PlanType;
+import com.ielts.speaking.identity.entity.PlanType;
 import com.ielts.speaking.quota.entity.QuotaSource;
 import com.ielts.speaking.speaking.entity.SpeakingSubmission;
 import com.ielts.speaking.speaking.entity.SubmissionStatus;

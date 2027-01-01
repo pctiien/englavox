@@ -3,7 +3,7 @@ package com.ielts.speaking.account.service;
 import com.ielts.speaking.billing.service.PlanQueueService;
 import com.ielts.speaking.account.dto.AccountResponse;
 import com.ielts.speaking.quota.entity.DailyUsageQuota;
-import com.ielts.speaking.billing.entity.PlanType;
+import com.ielts.speaking.identity.entity.PlanType;
 import com.ielts.speaking.identity.entity.User;
 import com.ielts.speaking.quota.repository.QuotaRepository;
 import com.ielts.speaking.identity.repository.UserRepository;

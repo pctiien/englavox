@@ -2,7 +2,7 @@ package com.ielts.speaking.roleplay.service;
 
 import com.ielts.speaking.billing.service.PlanQueueService;
 import com.ielts.speaking.quota.entity.DailyUsageQuota;
-import com.ielts.speaking.billing.entity.PlanType;
+import com.ielts.speaking.identity.entity.PlanType;
 import com.ielts.speaking.identity.entity.User;
 import com.ielts.speaking.quota.repository.QuotaRepository;
 import com.ielts.speaking.identity.repository.UserRepository;

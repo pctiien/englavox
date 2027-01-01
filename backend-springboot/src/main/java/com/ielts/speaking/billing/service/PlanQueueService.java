@@ -3,7 +3,7 @@ package com.ielts.speaking.billing.service;
 import com.ielts.speaking.billing.dto.ActivePlanDto;
 import com.ielts.speaking.billing.dto.PlanQueueItemDto;
 import com.ielts.speaking.billing.entity.PlanQueueStatus;
-import com.ielts.speaking.billing.entity.PlanType;
+import com.ielts.speaking.identity.entity.PlanType;
 import com.ielts.speaking.billing.entity.SubscriptionPackage;
 import com.ielts.speaking.identity.entity.User;
 import com.ielts.speaking.billing.entity.UserPlanQueue;

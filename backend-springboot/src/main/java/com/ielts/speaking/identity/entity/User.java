@@ -1,5 +1,6 @@
 package com.ielts.speaking.identity.entity;
-import com.ielts.speaking.billing.entity.PlanType;
+import com.ielts.speaking.shared.security.UserRole;
+import com.ielts.speaking.identity.entity.PlanType;
 
 import jakarta.persistence.*;
 import lombok.Getter;

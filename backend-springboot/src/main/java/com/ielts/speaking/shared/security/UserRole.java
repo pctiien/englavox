@@ -1,4 +1,4 @@
-package com.ielts.speaking.identity.entity;
+package com.ielts.speaking.shared.security;
 
 /**
  * Application-level role names stored in the {@code users.role} column.
