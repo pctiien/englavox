@@ -5,6 +5,7 @@ import com.ielts.speaking.learner.mistake.dto.MistakeListResponse;
 import com.ielts.speaking.learner.mistake.dto.MistakeResponse;
 import com.ielts.speaking.learner.mistake.dto.UpdateMistakeStatusRequest;
 import com.ielts.speaking.learner.mistake.service.MistakeBankService;
+import com.ielts.speaking.learner.mistake.service.MistakeBackfillService;
 import com.ielts.speaking.learner.mistake.service.OneFixService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
@@ -26,10 +27,16 @@ public class MistakeController {
 
     private final OneFixService oneFixService;
     private final MistakeBankService mistakeBankService;
+    private final MistakeBackfillService backfillService;
 
-    public MistakeController(OneFixService oneFixService, MistakeBankService mistakeBankService) {
+    public MistakeController(
+            OneFixService oneFixService,
+            MistakeBankService mistakeBankService,
+            MistakeBackfillService backfillService
+    ) {
         this.oneFixService = oneFixService;
         this.mistakeBankService = mistakeBankService;
+        this.backfillService = backfillService;
     }
 
     @GetMapping("/one-fix")
@@ -37,6 +44,7 @@ public class MistakeController {
             @AuthenticationPrincipal UUID userId,
             @RequestParam("source_job_id") UUID sourceJobId
     ) {
+        backfillService.backfillSource(userId, sourceJobId);
         return ResponseEntity.ok(oneFixService.recommend(userId, sourceJobId));
     }
 
@@ -48,6 +56,7 @@ public class MistakeController {
             @RequestParam(value = "from", required = false) Instant from,
             @RequestParam(value = "to", required = false) Instant to
     ) {
+        backfillService.backfillUser(userId, 20);
         return ResponseEntity.ok(mistakeBankService.list(userId, type, status, from, to));
     }
 

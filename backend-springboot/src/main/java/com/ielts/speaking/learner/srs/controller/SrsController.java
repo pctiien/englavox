@@ -4,6 +4,7 @@ import com.ielts.speaking.learner.srs.dto.ReviewSrsCardRequest;
 import com.ielts.speaking.learner.srs.dto.SrsQueueResponse;
 import com.ielts.speaking.learner.srs.dto.SrsReviewResponse;
 import com.ielts.speaking.learner.srs.service.SrsService;
+import com.ielts.speaking.learner.mistake.service.MistakeBackfillService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -21,9 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class SrsController {
 
     private final SrsService service;
+    private final MistakeBackfillService backfillService;
 
-    public SrsController(SrsService service) {
+    public SrsController(SrsService service, MistakeBackfillService backfillService) {
         this.service = service;
+        this.backfillService = backfillService;
     }
 
     @GetMapping("/due")
@@ -33,6 +36,7 @@ public class SrsController {
             @RequestParam(value = "mode", required = false, defaultValue = "due") String mode,
             @RequestParam(value = "limit", required = false, defaultValue = "50") Integer limit
     ) {
+        backfillService.backfillUser(userId, 20);
         return ResponseEntity.ok(service.queue(userId, source, mode, limit));
     }
 

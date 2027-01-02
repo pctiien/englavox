@@ -1,11 +1,13 @@
 package com.ielts.speaking.learner.mistake.service;
 
 import com.ielts.speaking.learner.mistake.entity.Mistake;
+import com.ielts.speaking.learner.mistake.entity.MistakeIngestion;
 import com.ielts.speaking.learner.mistake.entity.MistakeOccurrence;
 import com.ielts.speaking.learner.mistake.entity.MistakeStatus;
 import com.ielts.speaking.learner.mistake.entity.MistakeType;
 import com.ielts.speaking.learner.mistake.repository.MistakeOccurrenceRepository;
 import com.ielts.speaking.learner.mistake.repository.MistakeRepository;
+import com.ielts.speaking.learner.mistake.repository.MistakeIngestionRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,7 @@ class MistakeIngestionServiceTest {
     private MistakeNormalizer normalizer;
     private MistakeRepository mistakeRepository;
     private MistakeOccurrenceRepository occurrenceRepository;
+    private MistakeIngestionRepository ingestionRepository;
     private MistakeIngestionService service;
     private final UUID userId = UUID.randomUUID();
     private final UUID submissionId = UUID.randomUUID();
@@ -39,7 +42,9 @@ class MistakeIngestionServiceTest {
         normalizer = Mockito.mock(MistakeNormalizer.class);
         mistakeRepository = Mockito.mock(MistakeRepository.class);
         occurrenceRepository = Mockito.mock(MistakeOccurrenceRepository.class);
-        service = new MistakeIngestionService(normalizer, mistakeRepository, occurrenceRepository);
+        ingestionRepository = Mockito.mock(MistakeIngestionRepository.class);
+        service = new MistakeIngestionService(normalizer, mistakeRepository, occurrenceRepository, ingestionRepository);
+        when(ingestionRepository.save(any(MistakeIngestion.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test
@@ -151,13 +156,28 @@ class MistakeIngestionServiceTest {
     }
 
     @Test
-    void noCandidatesCausesNoWrites() {
+    void noCandidatesMarksTheSubmissionProcessedWithoutMistakeWrites() {
         when(normalizer.normalize(any())).thenReturn(List.of());
 
         service.ingestResult(userId, submissionId, "Part 1", "Question", Map.of(), Instant.now());
 
         verify(mistakeRepository, never()).save(any());
         verify(occurrenceRepository, never()).save(any());
+        ArgumentCaptor<MistakeIngestion> marker = ArgumentCaptor.forClass(MistakeIngestion.class);
+        verify(ingestionRepository).save(marker.capture());
+        assertEquals(submissionId, marker.getValue().getSubmissionId());
+        assertEquals(userId, marker.getValue().getUserId());
+    }
+
+    @Test
+    void anAlreadyProcessedSubmissionIsSkippedWithoutNormalizingAgain() {
+        when(ingestionRepository.existsBySubmissionId(submissionId)).thenReturn(true);
+
+        service.ingestResult(userId, submissionId, "Part 1", "Question", Map.of(), Instant.now());
+
+        verify(normalizer, never()).normalize(any());
+        verify(mistakeRepository, never()).save(any());
+        verify(ingestionRepository, never()).save(any());
         assertTrue(true);
     }
 

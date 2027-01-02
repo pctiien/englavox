@@ -289,6 +289,7 @@ app through thin route files:
 | `learning_events` | Versioned product events | `event_name`, `schema_version`, `properties (JSONB)`, `occurred_at`, `received_at`; PII-free by contract |
 | `mistake_reviews` | H2.5 FSRS memory state for normalized mistake cards | `mistake_id` PK/FK cascade, `user_id`, scheduler, difficulty, stability, reps, lapses, last_rating, last_reviewed_at, due_at, elapsed_days |
 | `srs_review_logs` | Append-only audit of accepted SRS ratings | owner, opaque `card_type`/`card_id`, scheduler, rating, elapsed days, previous/next difficulty and stability, next interval, timestamps; no card text or PII |
+| `learner_mistake_ingestions` | Marker that a completed result was normalized (including zero-mistake results) | `submission_id` PK/FK cascade, `user_id`, `ingested_at`; drives bounded historical backfill without re-processing empty results |
 | `learner_mistakes` / `learner_mistake_occurrences` | H2 normalized speaking mistakes and their distinct source attempts | `user_id`, `type`, `normalized_key`, title/explanation, source submission/question/part, structured `evidence (JSONB)`, status, occurrence count and first/last seen; unique per user+key and per mistake+submission |
 
 H2.1 adds `V7__learner_mistakes.sql`. The normalizer reads only the structured result contract
@@ -334,6 +335,15 @@ owner-scoped, contains only OPEN mistakes and all saved phrases, treats cards wi
 new/due now, and returns per-rating next-interval previews. The legacy vocabulary boolean review
 endpoint remains and maps known=true to Good (3), known=false to Again (1), updating the same FSRS
 state and audit log.
+
+H2.1 historical backfill is lazy and owner-scoped. `MistakeBackfillService` asks the
+`HistoricalResultSource` port for one requested source attempt or a bounded batch of the current
+user's completed results that lack an ingestion marker, then runs the same idempotent normalizer and
+transactional ingestion used by callbacks. The one-fix endpoint backfills its source attempt; the
+Sổ lỗi list and SRS queue backfill up to 20 recent results for the current user. There is no startup
+scan across users. `V10__mistake_ingestion_markers.sql` records processed submissions, backfills
+markers for existing occurrences, and prevents results with no structured mistakes from being
+retried forever.
 
 ---
 

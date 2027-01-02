@@ -1,8 +1,10 @@
 package com.ielts.speaking.learner.mistake.service;
 
 import com.ielts.speaking.learner.mistake.entity.Mistake;
+import com.ielts.speaking.learner.mistake.entity.MistakeIngestion;
 import com.ielts.speaking.learner.mistake.entity.MistakeOccurrence;
 import com.ielts.speaking.learner.mistake.entity.MistakeStatus;
+import com.ielts.speaking.learner.mistake.repository.MistakeIngestionRepository;
 import com.ielts.speaking.learner.mistake.repository.MistakeOccurrenceRepository;
 import com.ielts.speaking.learner.mistake.repository.MistakeRepository;
 import java.time.Instant;
@@ -23,15 +25,18 @@ public class MistakeIngestionService {
     private final MistakeNormalizer normalizer;
     private final MistakeRepository mistakeRepository;
     private final MistakeOccurrenceRepository occurrenceRepository;
+    private final MistakeIngestionRepository ingestionRepository;
 
     public MistakeIngestionService(
             MistakeNormalizer normalizer,
             MistakeRepository mistakeRepository,
-            MistakeOccurrenceRepository occurrenceRepository
+            MistakeOccurrenceRepository occurrenceRepository,
+            MistakeIngestionRepository ingestionRepository
     ) {
         this.normalizer = normalizer;
         this.mistakeRepository = mistakeRepository;
         this.occurrenceRepository = occurrenceRepository;
+        this.ingestionRepository = ingestionRepository;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -44,8 +49,12 @@ public class MistakeIngestionService {
             Instant attemptAt
     ) {
         if (userId == null || submissionId == null || result == null) return;
+        if (ingestionRepository.existsBySubmissionId(submissionId)) return;
         List<MistakeCandidate> candidates = normalizer.normalize(result);
-        if (candidates.isEmpty()) return;
+        if (candidates.isEmpty()) {
+            markProcessed(userId, submissionId);
+            return;
+        }
 
         Instant now = Instant.now();
         Instant seenAt = attemptAt == null ? now : attemptAt;
@@ -72,6 +81,15 @@ public class MistakeIngestionService {
             applyOccurrence(mistake, submissionId, safePart, safeQuestion, candidate, seenAt, now);
             mistakeRepository.save(mistake);
         }
+        markProcessed(userId, submissionId);
+    }
+
+    private void markProcessed(UUID userId, UUID submissionId) {
+        MistakeIngestion marker = new MistakeIngestion();
+        marker.setSubmissionId(submissionId);
+        marker.setUserId(userId);
+        marker.setIngestedAt(Instant.now());
+        ingestionRepository.save(marker);
     }
 
     private static Mistake createMistake(

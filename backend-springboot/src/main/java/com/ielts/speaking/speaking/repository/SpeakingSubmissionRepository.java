@@ -9,12 +9,32 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface SpeakingSubmissionRepository extends JpaRepository<SpeakingSubmission, UUID> {
 
     List<SpeakingSubmission> findByUserIdOrderByCreatedAtDesc(UUID userId);
+
+    Optional<SpeakingSubmission> findByIdAndUserId(UUID id, UUID userId);
+
+    @Query(value = """
+        SELECT s.id
+        FROM speaking_submissions s
+        WHERE s.user_id = :userId
+          AND s.status = 'COMPLETED'
+          AND s.result_json IS NOT NULL
+          AND NOT EXISTS (
+              SELECT 1 FROM learner_mistake_ingestions i WHERE i.submission_id = s.id
+          )
+        ORDER BY s.created_at DESC
+        LIMIT :limit
+        """, nativeQuery = true)
+    List<UUID> findCompletedIdsWithoutMistakeIngestion(
+            @Param("userId") UUID userId,
+            @Param("limit") int limit
+    );
 
     @Modifying
     @Query(value = """
