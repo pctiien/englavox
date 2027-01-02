@@ -1713,7 +1713,6 @@ export function ResultPanel(
         <OneFixCard
           sourceJobId={context?.audioJobId}
           part={context?.part}
-          question={context?.question}
           entry={oneFixEntry}
         />
         {leftExtra}

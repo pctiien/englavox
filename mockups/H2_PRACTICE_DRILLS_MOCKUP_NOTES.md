@@ -139,3 +139,11 @@ Mobile:
 2. Choose the short-shadowing technical path: additive phrase-check support or listen-and-repeat self-check.
 3. Choose the grammar/vocabulary question source: curated bank, offline-reviewed bank, or a later AI-assisted option.
 4. Confirm whether full-answer focused retry stays as a secondary “Luyện lại cả câu” action.
+
+## 10. Implementation note (2027-01-02)
+
+The merged design was implemented with a deterministic bank + structured-evidence fallback and no
+runtime AI. Shadowing word-match uses the existing browser Web Speech API (the same capability used
+by roleplay), with the listen/repeat/self-check fallback when recognition is unavailable; no
+fabricated score is shown. The phrase-level pronunciation-check worker contract is unchanged. The
+default drill route is `/practice?drill=<mistakeId>&set=A|B`; full-answer retry remains secondary.
