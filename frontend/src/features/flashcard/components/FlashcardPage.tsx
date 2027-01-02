@@ -1,166 +1,182 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  getSrsQueue,
+  reviewSrsCardApi,
+  type ApiSrsCard,
+} from "@/features/learner/api";
+import { trackEvent } from "@/features/learner/events";
 import { Card } from "@/shared/ui/ui";
 import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
-import { CheckIcon, FlameIcon, PlayIcon } from "@/shared/ui/Icons";
-import { getIpaForText } from "@/features/speaking/api";
-import { loadVocabWithMigration, type VocabEntry, type VocabNotebook } from "@/features/vocabulary/lib/vocab";
 import {
-  getFlashcardProgress,
-  isDue,
-  loadExcludedNotebooks,
-  loadFlashcardReviews,
-  markFlashcard,
-  saveExcludedNotebooks,
-  type FlashcardProgress,
-} from "@/features/flashcard/lib/flashcard";
+  AlertTriangleIcon,
+  CheckIcon,
+  MicIcon,
+  PlayIcon,
+  SparklesIcon,
+  VocabIcon,
+} from "@/shared/ui/Icons";
 import { GRAMMAR_QUESTIONS } from "@/features/flashcard/lib/grammar";
+
+type QueueMode = "due" | "all";
+type SourceFilter = "all" | "phrases" | "mistakes";
+
+const SOURCE_OPTIONS: { value: SourceFilter; label: string }[] = [
+  { value: "all", label: "Tất cả nguồn" },
+  { value: "phrases", label: "Từ đã lưu" },
+  { value: "mistakes", label: "Lỗi cần sửa" },
+];
+
+const RATINGS = [
+  { value: 1 as const, label: "Lại", key: "again" as const },
+  { value: 2 as const, label: "Khó", key: "hard" as const },
+  { value: 3 as const, label: "Tốt", key: "good" as const },
+  { value: 4 as const, label: "Dễ", key: "easy" as const },
+];
+
+function cardKey(card: Pick<ApiSrsCard, "card_type" | "card_id">) {
+  return `${card.card_type}:${card.card_id}`;
+}
 
 function speak(text: string) {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US";
-  window.speechSynthesis.speak(u);
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  window.speechSynthesis.speak(utterance);
 }
 
-type QueueMode = "due" | "all";
+function cardTypeLabel(card: ApiSrsCard) {
+  if (card.card_type === "phrase") return "Từ đã lưu";
+  const evidence = card.evidence ?? {};
+  if (typeof evidence.word === "string" || typeof evidence.ipa === "string") return "Phát âm";
+  if (typeof evidence.original_sentence === "string" || typeof evidence.corrected_sentence === "string") {
+    return "Ngữ pháp";
+  }
+  if (typeof evidence.suggested === "string" || typeof evidence.original === "string") return "Từ vựng";
+  return "Lỗi cần sửa";
+}
+
+function typeIcon(card: ApiSrsCard) {
+  const label = cardTypeLabel(card);
+  if (card.card_type === "phrase") return <VocabIcon size={14} />;
+  if (label === "Phát âm") return <MicIcon size={14} />;
+  if (label === "Từ vựng") return <VocabIcon size={14} />;
+  if (label === "Ngữ pháp") return null;
+  return <AlertTriangleIcon size={14} />;
+}
+
+function typeChipClass(card: ApiSrsCard) {
+  const label = cardTypeLabel(card);
+  if (label === "Phát âm") {
+    return "bg-[#f3e8ff] text-[#6d28d9] dark:bg-[#2e1065] dark:text-[#c4b5fd]";
+  }
+  if (label === "Ngữ pháp") {
+    return "bg-[#eff6ff] text-[#1d4ed8] dark:bg-[#172554] dark:text-[#93c5fd]";
+  }
+  if (label === "Từ vựng" || card.card_type === "phrase") {
+    return "bg-[#fff7ed] text-[#b45309] dark:bg-[#431e11] dark:text-[#fdba74]";
+  }
+  return "bg-surface-3 text-muted";
+}
+
+function partParam(part: string | null | undefined) {
+  if (part === "Part 2") return "2";
+  if (part === "Part 3") return "3";
+  return "1";
+}
+
+function mistakeTypeWire(card: ApiSrsCard) {
+  const label = cardTypeLabel(card);
+  if (label === "Phát âm") return "pronunciation";
+  if (label === "Ngữ pháp") return "grammar";
+  if (label === "Từ vựng") return "vocabulary";
+  return "mistake";
+}
+
+function evidenceChips(card: ApiSrsCard) {
+  const evidence = card.evidence ?? {};
+  const chips: string[] = [];
+  if (typeof evidence.ipa === "string" && evidence.ipa) chips.push(evidence.ipa);
+  if (typeof evidence.score === "number") chips.push(`${evidence.score}/100`);
+  if (typeof evidence.detected_phonemes === "string" && evidence.detected_phonemes) {
+    chips.push(evidence.detected_phonemes);
+  }
+  if (card.occurrences > 1) chips.push(`Lặp lại ${card.occurrences} lần`);
+  if (typeof evidence.suggested === "string") chips.push(`Gợi ý: ${evidence.suggested}`);
+  return chips.slice(0, 4);
+}
+
+function elapsedLabel(card: ApiSrsCard) {
+  if (card.is_new) return "Thẻ mới";
+  if (!card.due_at) return "Đang ôn";
+  return `Hẹn ${new Date(card.due_at).toLocaleDateString("vi-VN")}`;
+}
 
 export default function FlashcardPage() {
-  const [entries, setEntries] = useState<VocabEntry[]>([]);
-  const [notebooks, setNotebooks] = useState<VocabNotebook[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [excluded, setExcluded] = useState<Set<string>>(new Set());
-  const [queueIds, setQueueIds] = useState<string[]>([]);
-  const [idx, setIdx] = useState(0);
+  const queryClient = useQueryClient();
   const [mode, setMode] = useState<QueueMode>("due");
-  const [ipaById, setIpaById] = useState<Record<string, string>>({});
-  const requestedIpa = useRef<Set<string>>(new Set());
-  const [progress, setProgress] = useState<FlashcardProgress | null>(null);
-
+  const [source, setSource] = useState<SourceFilter>("all");
+  const [ratedKeys, setRatedKeys] = useState<Set<string>>(new Set());
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [grammarIdx, setGrammarIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
 
+  const query = useQuery({
+    queryKey: ["srs-queue", source, mode],
+    queryFn: () => getSrsQueue({ source, mode, limit: 50 }),
+    staleTime: 10_000,
+  });
+  const reviewMutation = useMutation({
+    mutationFn: reviewSrsCardApi,
+    onSuccess: (data, variables) => {
+      const label = RATINGS.find((item) => item.value === data.rating)?.label ?? "Đã ghi nhận";
+      setError(null);
+      setMessage(`Đã ghi nhận: ${label} · lần tới ${data.next_interval_days} ngày`);
+      setRatedKeys((current) =>
+        new Set(current).add(cardKey({ card_type: variables.card_type, card_id: variables.card_id }))
+      );
+      void queryClient.invalidateQueries({ queryKey: ["srs-queue"] });
+    },
+    onError: () => {
+      setError("Chưa ghi nhận được đánh giá. Thẻ vẫn ở nguyên trong hàng đợi; vui lòng thử lại.");
+    },
+  });
+
   useEffect(() => {
-    const { notebooks: savedNotebooks, entries: savedEntries } = loadVocabWithMigration();
-    setNotebooks(savedNotebooks);
-    setEntries(savedEntries);
-    setExcluded(new Set(loadExcludedNotebooks()));
-    setProgress(getFlashcardProgress());
-    setLoaded(true);
-  }, []);
+    setRatedKeys(new Set());
+    setMessage(null);
+    setError(null);
+  }, [mode, source]);
 
-  const notebookCounts = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const entry of entries) {
-      map.set(entry.notebookId, (map.get(entry.notebookId) ?? 0) + 1);
-    }
-    return map;
-  }, [entries]);
-
-  const availableNotebooks = useMemo(
-    () => notebooks.filter((n) => (notebookCounts.get(n.id) ?? 0) > 0),
-    [notebooks, notebookCounts]
+  const data = query.data;
+  const counts = data?.counts;
+  const visible = useMemo(
+    () => (data?.items ?? []).filter((card) => !ratedKeys.has(cardKey(card))),
+    [data, ratedKeys]
   );
-  const selectedNotebooks = useMemo(
-    () => availableNotebooks.filter((n) => !excluded.has(n.id)),
-    [availableNotebooks, excluded]
-  );
-  const selectedIds = useMemo(() => new Set(selectedNotebooks.map((n) => n.id)), [selectedNotebooks]);
-  const selectedEntries = useMemo(
-    () => entries.filter((e) => selectedIds.has(e.notebookId)),
-    [entries, selectedIds]
-  );
-  const selectedWords = selectedEntries.length;
-  const notebookNames = useMemo(() => new Map(notebooks.map((n) => [n.id, n.name])), [notebooks]);
-
-  // Rebuild the due queue whenever the notebook selection changes; marking a
-  // card does not change this dependency, so the queue does not jump mid-card.
-  useEffect(() => {
-    if (!loaded) return;
-    const reviews = loadFlashcardReviews();
-    setMode("due");
-    setIdx(0);
-    setQueueIds(selectedEntries.filter((e) => isDue(reviews[e.id])).map((e) => e.id));
-  }, [loaded, selectedEntries]);
-
-  const current = useMemo(
-    () => entries.find((e) => e.id === queueIds[idx]) ?? null,
-    [entries, queueIds, idx]
-  );
-
-  // Fetch IPA lazily for saved phrases that were stored without a transcription.
-  useEffect(() => {
-    if (!current || current.ipa || ipaById[current.id] || requestedIpa.current.has(current.id)) return;
-    requestedIpa.current.add(current.id);
-    let cancelled = false;
-    getIpaForText(current.phrase)
-      .then((res) => {
-        if (!cancelled && res.ipa) setIpaById((prev) => ({ ...prev, [current.id]: res.ipa }));
-      })
-      .catch(() => {
-        /* IPA is optional; the card still works without it. */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [current, ipaById]);
-
-  const toggleNotebook = (id: string) => {
-    const next = new Set(excluded);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setExcluded(next);
-    saveExcludedNotebooks(Array.from(next));
-  };
-
-  const selectAllNotebooks = () => {
-    setExcluded(new Set());
-    saveExcludedNotebooks([]);
-  };
-
-  const clearAllNotebooks = () => {
-    const next = new Set(availableNotebooks.map((n) => n.id));
-    setExcluded(next);
-    saveExcludedNotebooks(Array.from(next));
-  };
+  const current = visible[0] ?? null;
+  const refreshingError = query.isError && Boolean(data);
+  const emptySource = counts?.total === 0;
+  const finished = Boolean(current === null && counts && counts.total > 0);
 
   const startQueue = (nextMode: QueueMode) => {
-    const reviews = loadFlashcardReviews();
     setMode(nextMode);
-    setQueueIds(
-      nextMode === "all"
-        ? selectedEntries.map((e) => e.id)
-        : selectedEntries.filter((e) => isDue(reviews[e.id])).map((e) => e.id)
-    );
-    setIdx(0);
+    setRatedKeys(new Set());
+    setMessage(null);
+    setError(null);
   };
 
-  const markCurrent = (known: boolean) => {
-    if (!current) return;
-    markFlashcard(current.id, known);
-    setProgress(getFlashcardProgress());
-    setIdx((i) => i + 1);
+  const rate = (rating: 1 | 2 | 3 | 4) => {
+    if (!current || reviewMutation.isPending) return;
+    setMessage(null);
+    setError(null);
+    reviewMutation.mutate({ card_type: current.card_type, card_id: current.card_id, rating });
   };
-
-  const phrase = current?.phrase ?? "";
-  const ipa = current ? current.ipa || ipaById[current.id] || "" : "";
-  const empty = loaded && entries.length === 0;
-  const noSelection = loaded && entries.length > 0 && selectedNotebooks.length === 0;
-  const finished = loaded && selectedEntries.length > 0 && idx >= queueIds.length;
-  const allSelected =
-    availableNotebooks.length > 0 && selectedNotebooks.length === availableNotebooks.length;
-  const summary =
-    availableNotebooks.length === 0
-      ? "Chưa có sổ nào có từ"
-      : selectedNotebooks.length === 0
-        ? "Chưa chọn sổ nào"
-        : `Đang luyện ${selectedNotebooks.length}/${availableNotebooks.length} sổ · ${selectedWords} từ`;
-
-  const progressDays = progress?.days ?? [];
-  const dayMax = Math.max(1, ...progressDays.map((d) => d.count));
 
   const g = GRAMMAR_QUESTIONS[grammarIdx];
   const answered = picked !== null;
@@ -171,309 +187,370 @@ export default function FlashcardPage() {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-ink">Flashcard</h1>
-          <p className="mt-1 text-sm text-muted">Ôn nhanh từ đã lưu và ngữ pháp trọng tâm — mỗi ngày một ít.</p>
+          <p className="mt-1 text-sm text-muted">
+            Ôn từ đã lưu và lỗi cần sửa — mỗi ngày một ít.
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden text-right text-[10.5px] leading-tight text-muted sm:block">
-            <b className="block font-bold text-[#334155]">Thêm từ mới tại Sổ từ vựng</b>
-            Không thêm từ trực tiếp ở Flashcard
-          </span>
-          <Link
-            href="/vocab"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-[13px] font-bold text-white shadow-[0_10px_20px_-12px_rgba(5,150,105,.65)]"
-          >
-            <span aria-hidden>＋</span> Thêm từ mới
-          </Link>
-        </div>
+        <Link
+          href="/mistakes"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink hover:bg-surface-3"
+        >
+          <AlertTriangleIcon size={14} /> Mở Sổ lỗi
+        </Link>
       </div>
 
-      <div className="mb-5 grid gap-4 lg:grid-cols-[1.07fr_.93fr] lg:items-stretch">
-        {/* ---- Notebook selector ---- */}
-        <Card className="flex h-full flex-col p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-[.1em] text-muted">Bộ thẻ đang luyện</div>
-              <h2 className="mt-1 text-[18px] font-extrabold tracking-tight text-ink">Chọn sổ từ vựng</h2>
-            </div>
-            <div className="shrink-0 text-right">
-              <span className="block whitespace-nowrap text-[12px] font-extrabold text-brand-deep">{summary}</span>
-              {availableNotebooks.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => (allSelected ? clearAllNotebooks() : selectAllNotebooks())}
-                  className="mt-0.5 text-[11.5px] font-bold text-brand-deep underline underline-offset-2"
-                >
-                  {allSelected ? "Bỏ chọn tất cả" : "Chọn tất cả"}
-                </button>
-              )}
-            </div>
-          </div>
-
-          {notebooks.length === 0 ? (
-            <p className="mt-4 text-[12px] leading-relaxed text-muted">
-              Chưa có sổ từ vựng nào. Hãy thêm sổ và từ mới trong trang Sổ từ vựng để bắt đầu ôn Flashcard.
-            </p>
-          ) : (
-            <div className="mt-3.5 grid max-h-[188px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-              {notebooks.map((nb) => {
-                const count = notebookCounts.get(nb.id) ?? 0;
-                const on = count > 0 && !excluded.has(nb.id);
-                return (
-                  <button
-                    key={nb.id}
-                    type="button"
-                    disabled={count === 0}
-                    aria-pressed={on}
-                    onClick={() => toggleNotebook(nb.id)}
-                    className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-[12px] font-bold transition-colors ${
-                      on
-                        ? "border-brand bg-brand-soft text-brand-deep"
-                        : "border-line bg-surface text-[#334155] hover:bg-surface-3"
-                    } ${count === 0 ? "cursor-not-allowed opacity-45" : ""}`}
-                  >
-                    <span
-                      className={`grid h-[18px] w-[18px] flex-none place-items-center rounded-[6px] border ${
-                        on ? "border-brand bg-brand text-white" : "border-[#CBD5E1] bg-white text-transparent"
-                      }`}
-                      aria-hidden
-                    >
-                      <CheckIcon size={11} />
-                    </span>
-                    <span className="min-w-0 truncate">{nb.name}</span>
-                    <span className={`ml-auto flex-none text-[10.5px] font-semibold ${on ? "text-brand-deep" : "text-muted"}`}>
-                      {count} từ
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+      <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-line" role="tablist" aria-label="Hàng đợi ôn tập">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "due"}
+          onClick={() => startQueue("due")}
+          className={`px-3.5 py-2.5 text-sm font-bold ${
+            mode === "due"
+              ? "border-b-2 border-brand text-brand-deep"
+              : "text-muted hover:text-ink"
+          }`}
+        >
+          Đến hạn hôm nay
+          {counts && (
+            <span className="ml-1.5 rounded-full bg-surface-3 px-2 py-0.5 text-[10.5px] font-extrabold">
+              {counts.due}
+            </span>
           )}
-
-          <div className="mt-auto flex flex-wrap justify-between gap-x-3 gap-y-1 pt-3 text-[10.5px] text-muted">
-            <span>
-              <b className="font-bold text-[#475569]">Chọn một hoặc nhiều sổ.</b> Bộ thẻ và số từ cập nhật ngay.
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "all"}
+          onClick={() => startQueue("all")}
+          className={`px-3.5 py-2.5 text-sm font-bold ${
+            mode === "all"
+              ? "border-b-2 border-brand text-brand-deep"
+              : "text-muted hover:text-ink"
+          }`}
+        >
+          Tất cả thẻ
+          {counts && (
+            <span className="ml-1.5 rounded-full bg-surface-3 px-2 py-0.5 text-[10.5px] font-extrabold">
+              {counts.total}
             </span>
-            <span>Lựa chọn được ghi nhớ cho lần sau.</span>
-          </div>
-        </Card>
-
-        {/* ---- Daily progress tracker ---- */}
-        <Card className="flex h-full flex-col p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-[.1em] text-muted">Tiến độ</div>
-              <h2 className="mt-1 text-[18px] font-extrabold tracking-tight text-ink">Flashcard</h2>
-            </div>
-            <span className="rounded-full border border-line bg-surface-3 px-2.5 py-0.5 text-[10.5px] font-extrabold text-muted">
-              Tất cả sổ
-            </span>
-          </div>
-
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <div className="min-w-0 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
-              <div className="text-[9.5px] font-extrabold uppercase tracking-[.08em] text-muted">Hôm nay</div>
-              <b className="mt-1 flex items-baseline gap-1 text-[23px] font-extrabold leading-none tracking-tight text-ink tabular">
-                {progress?.today ?? 0} <small className="text-[10.5px] font-semibold text-muted">từ</small>
-              </b>
-            </div>
-            <div className="min-w-0 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
-              <div className="text-[9.5px] font-extrabold uppercase tracking-[.08em] text-muted">7 ngày qua</div>
-              <b className="mt-1 flex items-baseline gap-1 text-[23px] font-extrabold leading-none tracking-tight text-ink tabular">
-                {progress?.last7 ?? 0} <small className="text-[10.5px] font-semibold text-muted">từ</small>
-              </b>
-            </div>
-            <div className="min-w-0 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
-              <div className="text-[9.5px] font-extrabold uppercase tracking-[.08em] text-muted">Chuỗi ngày</div>
-              <b className="mt-1 flex items-baseline gap-1 text-[23px] font-extrabold leading-none tracking-tight text-ink tabular">
-                <FlameIcon size={18} className="self-center text-amber" /> {progress?.streak ?? 0}{" "}
-                <small className="text-[10.5px] font-semibold text-muted">ngày</small>
-              </b>
-            </div>
-          </div>
-
-          <div className="mt-3.5 grid h-[126px] grid-cols-7 items-end gap-2 border-b border-line px-0.5">
-            {progressDays.map((day) => (
-              <div key={day.key} className="flex h-full min-w-0 flex-col items-center justify-end gap-1">
-                <span className="h-[13px] text-[10px] font-extrabold text-[#475569] tabular">
-                  {day.count > 0 ? day.count : ""}
-                </span>
-                {day.count > 0 ? (
-                  <span
-                    className={`w-8 max-w-full rounded-b-[4px] rounded-t-[8px] ${
-                      day.isToday
-                        ? "bg-gradient-to-b from-brand to-brand-deep shadow-[0_6px_14px_-8px_rgba(5,150,105,.7)]"
-                        : "bg-gradient-to-b from-[#A7F3D0] to-mint"
-                    }`}
-                    style={{ height: `${Math.max(8, Math.round((day.count / dayMax) * 80))}px` }}
-                  />
-                ) : (
-                  <span className="h-1 w-8 max-w-full rounded-[3px] bg-surface-3" />
-                )}
-                <span className={`mt-1 text-[10.5px] font-bold ${day.isToday ? "text-brand-deep" : "text-muted"}`}>
-                  {day.label}
-                </span>
-              </div>
-            ))}
-            {progressDays.length === 0 &&
-              Array.from({ length: 7 }).map((_, i) => (
-                <div key={i} className="flex h-full items-end justify-center">
-                  <span className="h-1 w-8 rounded-[3px] bg-surface-3" />
-                </div>
-              ))}
-          </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted">
-            <span>Số từ khác nhau đã ôn mỗi ngày · tính cả “Đã thuộc” và “Ôn lại sau”.</span>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <i className="block h-[9px] w-[9px] rounded-[3px] bg-gradient-to-b from-brand to-brand-deep" />
-              Hôm nay
-            </span>
-          </div>
-        </Card>
+          )}
+        </button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.1fr_.9fr] lg:items-start">
-        {/* ---- Vocabulary flashcards ---- */}
-        <Card className="relative overflow-hidden p-5 lg:p-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">
-              Flashcard
-            </span>
-            <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-bold text-muted">
-              {selectedNotebooks.length} sổ · {selectedWords} từ
-            </span>
-            {loaded && selectedEntries.length > 0 && (
-              <span className="rounded-full border border-[#FED7AA] bg-amber-soft px-2.5 py-1 text-[11px] font-extrabold text-amber-deep">
-                {mode === "due" ? "Đến hạn hôm nay" : "Tất cả từ đã lưu"} · {Math.min(idx + 1, queueIds.length) || 0}/
-                {queueIds.length}
-              </span>
-            )}
-          </div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc nguồn thẻ">
+          {SOURCE_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={source === option.value}
+              onClick={() => setSource(option.value)}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+                source === option.value
+                  ? "bg-brand text-white"
+                  : "border border-line bg-surface text-muted hover:text-ink"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        {counts && (
+          <span className="ml-auto text-xs font-semibold text-muted">
+            Đang đến hạn: {counts.due} thẻ
+          </span>
+        )}
+      </div>
 
-          {!loaded ? (
-            <div className="mt-6 space-y-3">
-              <div className="skeleton h-9 w-2/3" />
-              <div className="skeleton h-4 w-1/3" />
-              <div className="skeleton h-4 w-1/2" />
-            </div>
-          ) : empty ? (
-            <div className="flex flex-col items-center py-8 text-center">
-              <EnglaVoxMascot state="vocab_review" size={140} motion="none" />
-              <h3 className="mt-2 text-lg font-extrabold text-ink">Chưa có từ nào để ôn</h3>
-              <p className="mt-1 max-w-[320px] text-sm text-muted">
-                Lưu từ hoặc cụm từ từ kết quả chấm, hoặc thêm mới trong Sổ từ vựng — sau đó quay lại đây để ôn.
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <Link href="/vocab" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">
-                  ＋ Thêm từ mới
-                </Link>
-                <Link href="/practice" className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink">
-                  Luyện nói ngay
-                </Link>
+      {refreshingError && (
+        <div className="mb-4 rounded-xl border border-amber/40 bg-amber-soft px-4 py-3 text-xs font-semibold text-amber-deep">
+          Không làm mới được hàng đợi. Thẻ đã tải vẫn được giữ nguyên.
+          <button
+            type="button"
+            onClick={() => void query.refetch()}
+            className="ml-2 font-extrabold underline"
+          >
+            Thử lại
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" className="mb-4 rounded-xl border border-danger/40 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">
+          {error}
+        </div>
+      )}
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(290px,.9fr)] lg:items-start">
+        <Card className="min-h-[430px] p-5 lg:p-6">
+          {query.isLoading ? (
+            <div aria-busy="true">
+              <div className="skeleton h-7 w-40 rounded-full" />
+              <div className="mt-4 skeleton h-8 w-2/3" />
+              <div className="mt-3 skeleton h-4 w-full" />
+              <div className="mt-2 skeleton h-4 w-4/5" />
+              <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[0, 1, 2, 3].map((index) => (
+                  <div key={index} className="skeleton h-16 rounded-xl" />
+                ))}
               </div>
             </div>
-          ) : noSelection ? (
-            <div className="flex flex-col items-center py-8 text-center">
-              <EnglaVoxMascot state="vocab_review" size={140} motion="none" />
-              <h3 className="mt-2 text-lg font-extrabold text-ink">Chọn ít nhất một sổ để bắt đầu</h3>
-              <p className="mt-1 max-w-[320px] text-sm text-muted">
-                Flashcard chỉ lấy từ trong các sổ được chọn. Bật một sổ ở trên, hoặc chọn tất cả.
+          ) : query.isError && !data ? (
+            <div role="alert" className="flex min-h-[340px] flex-col items-center justify-center text-center">
+              <EnglaVoxMascot state="audio_error" size={126} motion="none" />
+              <h2 className="mt-2 text-lg font-extrabold text-ink">Chưa tải được hàng đợi ôn tập</h2>
+              <p className="mt-1 max-w-md text-sm text-muted">
+                Kết nối hoặc máy chủ đang gián đoạn. Lịch ôn và tiến độ của bạn không bị thay đổi.
               </p>
               <button
                 type="button"
-                onClick={selectAllNotebooks}
-                className="mt-4 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white"
+                onClick={() => void query.refetch()}
+                className="mt-4 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white"
               >
-                Chọn tất cả sổ
+                Thử lại
               </button>
             </div>
+          ) : emptySource ? (
+            <div className="flex min-h-[340px] flex-col items-center justify-center text-center">
+              <EnglaVoxMascot state="vocab_review" size={130} motion="none" />
+              <h2 className="mt-2 text-lg font-extrabold text-ink">
+                {source === "mistakes"
+                  ? "Chưa có lỗi nào cần ôn"
+                  : source === "phrases"
+                    ? "Chưa có từ nào để ôn"
+                    : "Chưa có thẻ nào để ôn"}
+              </h2>
+              <p className="mt-1 max-w-md text-sm text-muted">
+                {source === "all"
+                  ? "Lỗi từ bài chấm và từ bạn lưu sẽ cùng xuất hiện trong hàng đợi này."
+                  : "Thử đổi bộ lọc nguồn hoặc quay lại sau khi có thêm dữ liệu."}
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <Link href="/practice" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white">
+                  Luyện nói ngay
+                </Link>
+                <Link href="/vocab" className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-bold text-ink">
+                  Mở Sổ từ vựng
+                </Link>
+              </div>
+            </div>
           ) : finished ? (
-            <div className="flex flex-col items-center py-8 text-center">
-              <EnglaVoxMascot state="victory" size={140} motion="none" />
-              <h3 className="mt-2 text-lg font-extrabold text-ink">Bạn đã ôn xong hôm nay</h3>
-              <p className="mt-1 max-w-[330px] text-sm text-muted">
-                Các từ đã thuộc sẽ quay lại sau 3–7 ngày. Bạn có thể ôn lại toàn bộ nếu muốn chắc hơn.
+            <div className="flex min-h-[340px] flex-col items-center justify-center text-center">
+              <EnglaVoxMascot state="victory" size={130} motion="none" />
+              <h2 className="mt-2 text-lg font-extrabold text-ink">Bạn đã ôn xong hôm nay</h2>
+              <p className="mt-1 max-w-md text-sm text-muted">
+                Các thẻ sẽ quay lại theo lịch FSRS-5. Bạn có thể ôn lại toàn bộ nếu muốn chắc hơn.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => startQueue("all")}
-                  className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white"
+                  className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white"
                 >
                   Ôn lại tất cả
                 </button>
                 <button
                   type="button"
                   onClick={() => startQueue("due")}
-                  className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink"
+                  className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-bold text-ink"
                 >
-                  Ôn từ đến hạn
+                  Ôn thẻ đến hạn
                 </button>
               </div>
             </div>
           ) : current ? (
-            <div className="relative mt-4">
-              <EnglaVoxMascot
-                state="vocab_review"
-                size={132}
-                motion="none"
-                className="pointer-events-none absolute right-0 top-0 hidden md:block"
-              />
-              <div className="max-w-[72%]">
-                <div className="break-words text-[32px] font-extrabold leading-tight tracking-[-.02em] text-ink">
-                  {phrase}
-                </div>
-                <div className="mt-1 font-serif text-[15px] font-bold text-brand-deep">{ipa || "Chưa có phiên âm"}</div>
-                <div className="mt-4 text-[14px] font-bold text-ink">
-                  {current.meaning || "Chưa có nghĩa — bổ sung trong Sổ từ vựng."}
-                </div>
-                {current.question && (
-                  <p className="mt-2 text-[12.5px] leading-relaxed text-muted">Ngữ cảnh: {current.question}</p>
-                )}
-                <div className="mt-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[10px] font-bold text-muted">
-                    Từ sổ: {notebookNames.get(current.notebookId) ?? "Chưa rõ"}
-                  </span>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => speak(phrase)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-[12.5px] font-bold text-ink hover:bg-surface-3"
-                  >
-                    <PlayIcon size={14} /> Nghe phát âm
-                  </button>
-                  <Link
-                    href="/vocab"
-                    className="inline-flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 text-[12.5px] font-bold text-ink hover:bg-surface-3"
-                  >
-                    Mở trong Sổ từ vựng
-                  </Link>
-                </div>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-4">
-                <button
-                  type="button"
-                  onClick={() => markCurrent(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white"
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${typeChipClass(current)}`}
                 >
-                  <CheckIcon size={15} /> Đã thuộc
-                </button>
-                <button
-                  type="button"
-                  onClick={() => markCurrent(false)}
-                  className="rounded-xl border border-[#FED7AA] bg-amber-soft px-4 py-2.5 text-sm font-semibold text-amber-deep"
-                >
-                  Ôn lại sau
-                </button>
-                <span className="self-center text-[11.5px] text-muted">
-                  “Đã thuộc” hẹn ôn lại sau 3–7 ngày · “Ôn lại sau” hẹn ngày mai.
+                  {typeIcon(current)} {cardTypeLabel(current)}
                 </span>
+                <span className="rounded-full bg-amber-soft px-2.5 py-1 text-[11px] font-extrabold text-amber-deep">
+                  {current.is_new ? "Mới · đến hạn hôm nay" : elapsedLabel(current)}
+                </span>
+                <span className="ml-auto rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[10.5px] font-bold text-muted">
+                  FSRS-5 · mục tiêu 90%
+                </span>
+              </div>
+
+              <h2 className="mt-4 break-words text-[26px] font-extrabold leading-tight tracking-[-.01em] text-ink">
+                {current.title}
+              </h2>
+              {current.ipa && (
+                <div className="mt-1 font-serif text-[15px] font-bold text-brand-deep">{current.ipa}</div>
+              )}
+              {current.card_type === "phrase" && current.detail && (
+                <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink">{current.detail}</p>
+              )}
+
+              {current.source_question && (
+                <div className="mt-4 rounded-xl border border-line bg-surface-2 p-3">
+                  <div className="text-[10.5px] font-extrabold uppercase tracking-[.08em] text-muted">
+                    Từ câu hỏi
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-ink">{current.source_question}</div>
+                </div>
+              )}
+
+              {current.card_type === "mistake" && (
+                <div className="mt-3 rounded-xl border border-line bg-surface-2 p-3">
+                  <div className="text-[10.5px] font-extrabold uppercase tracking-[.08em] text-muted">
+                    Điều cần nhớ
+                  </div>
+                  <div className="mt-1 text-sm leading-relaxed text-ink">
+                    {current.detail ?? "Xem lại câu gốc và âm/câu cần sửa trong bài chấm."}
+                  </div>
+                </div>
+              )}
+
+              {current.card_type === "mistake" && evidenceChips(current).length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {evidenceChips(current).map((chip) => (
+                    <span
+                      key={chip}
+                      className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-bold text-muted"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {current.card_type === "phrase" ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => speak(current.title)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink"
+                    >
+                      <PlayIcon size={14} /> Nghe phát âm
+                    </button>
+                    <Link
+                      href="/vocab"
+                      className="inline-flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink"
+                    >
+                      Mở trong Sổ từ vựng
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    {current.source_job_id && (
+                      <Link
+                        href={`/practice?part=${partParam(current.source_part)}&q=${encodeURIComponent(
+                          current.source_question ?? ""
+                        )}&retry=${encodeURIComponent(current.source_job_id)}&fix=${encodeURIComponent(
+                          current.card_id
+                        )}`}
+                        onClick={() =>
+                          trackEvent("fix_selected", {
+                            result_id: current.source_job_id,
+                            fix_id: current.card_id,
+                            fix_type: mistakeTypeWire(current),
+                            rule_version: "h2-one-fix-v1",
+                            entry: "flashcard",
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-deep"
+                      >
+                        <SparklesIcon size={14} /> Luyện lỗi này
+                      </Link>
+                    )}
+                    {current.source_job_id && (
+                      <Link
+                        href={`/history?view=${encodeURIComponent(current.source_job_id)}`}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink"
+                      >
+                        <PlayIcon size={14} /> Nghe lần làm gốc
+                      </Link>
+                    )}
+                    <Link
+                      href="/mistakes"
+                      className="inline-flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink"
+                    >
+                      Xem trong Sổ lỗi
+                    </Link>
+                  </>
+                )}
+              </div>
+
+              <div className="mt-5 border-t border-line pt-4">
+                <div className="text-[11px] font-extrabold uppercase tracking-[.08em] text-muted">
+                  Lần ôn kế tiếp
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {RATINGS.map((item) => {
+                    const days = current.next_intervals[item.key];
+                    return (
+                      <button
+                        key={item.value}
+                        type="button"
+                        onClick={() => rate(item.value)}
+                        disabled={reviewMutation.isPending}
+                        aria-label={`${item.label} · lần tới ${days} ngày`}
+                        className="flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface px-2 py-2.5 text-center hover:border-brand hover:bg-brand-soft disabled:cursor-wait disabled:opacity-60"
+                      >
+                        <b className="text-[13px] font-extrabold text-ink">{item.label}</b>
+                        <small className="text-[10.5px] font-bold text-muted">
+                          {days} ngày
+                        </small>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div aria-live="polite" role="status" className="mt-3 min-h-[20px] text-xs font-semibold text-brand-deep">
+                  {message}
+                </div>
               </div>
             </div>
           ) : null}
         </Card>
 
-        {/* ---- Grammar quiz ---- */}
+        <aside className="rounded-card border border-line bg-surface p-5">
+          <h2 className="text-[17px] font-extrabold text-ink">Hôm nay</h2>
+          <div className="mt-3 space-y-2 text-sm">
+            <div className="flex items-center justify-between rounded-xl bg-surface-2 px-3 py-2.5">
+              <span className="text-muted">Lỗi cần sửa</span>
+              <b className="text-ink tabular">{counts?.due_mistakes ?? 0}</b>
+            </div>
+            <div className="flex items-center justify-between rounded-xl bg-surface-2 px-3 py-2.5">
+              <span className="text-muted">Từ đã lưu</span>
+              <b className="text-ink tabular">{counts?.due_phrases ?? 0}</b>
+            </div>
+            <div className="flex items-center justify-between border-t border-line pt-3 text-base">
+              <span className="font-bold text-ink">Đến hạn</span>
+              <span className="font-extrabold text-brand-deep tabular">{counts?.due ?? 0} thẻ</span>
+            </div>
+          </div>
+          <div className="mt-4 rounded-xl border border-line bg-surface-2 p-3 text-[11.5px] leading-relaxed text-muted">
+            Thẻ đến hạn được xếp theo lịch. Mỗi lần đánh giá, khoảng cách đến lần ôn kế tiếp được
+            tính lại theo lịch sử của chính thẻ này.
+          </div>
+          <div className="mt-3 rounded-xl border border-line bg-surface-2 p-3 text-[11.5px] leading-relaxed text-muted">
+            Lịch 1/3/7 ngày hiện tại đã được chuyển sang FSRS-5; ngày đến hạn cũ được giữ nguyên và
+            không tạo thẻ trùng.
+          </div>
+          <Link
+            href="/mistakes"
+            className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-bold text-ink hover:bg-surface-3"
+          >
+            <AlertTriangleIcon size={15} /> Mở Sổ lỗi
+          </Link>
+        </aside>
+      </div>
+
+      <div className="mt-4 rounded-card border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
+        <span className="mr-1.5 inline-flex align-middle text-brand-deep">
+          <SparklesIcon size={14} />
+        </span>
+        Sổ lỗi giữ danh sách đầy đủ để lọc, đổi trạng thái và mở bài gốc; Flashcard chỉ là phiên ôn
+        các thẻ đến hạn hôm nay. Thẻ lỗi và từ đã lưu dùng chung hàng đợi, luôn kèm nguồn và câu hỏi
+        gốc để bạn nhớ vì sao mình đang ôn thẻ này.
+      </div>
+
+      <section className="mt-6">
         <Card className="p-5 lg:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-extrabold text-muted">
@@ -546,7 +623,7 @@ export default function FlashcardPage() {
             </button>
           </div>
         </Card>
-      </div>
+      </section>
     </div>
   );
 }

@@ -51,9 +51,10 @@ const FRONTEND_ALLOWED = {
   landing: ["auth"],
   learner: ["flashcard", "mock", "vocabulary"],
   mock: ["auth", "learner", "speaking"],
-  practice: ["auth", "speaking"],
+  mistakes: ["learner"], // H2.4: Sổ lỗi reads/writes learner mistake APIs
+  practice: ["auth", "learner", "speaking"], // H2.3: focused retry reads the selected fix
   roleplay: ["auth", "learner"],
-  speaking: ["vocabulary"],
+  speaking: ["learner", "vocabulary"], // H2.2: one-fix card reads learner mistake API
   vocabulary: ["learner", "speaking"],
 };
 

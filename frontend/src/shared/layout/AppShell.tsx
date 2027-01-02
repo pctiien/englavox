@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
+  AlertTriangleIcon,
   CardIcon,
   ExamIcon,
   FlameIcon,
@@ -26,6 +27,7 @@ const NAV = [
     { href: "/roleplay", label: "Live AI", Icon: HeadphonesIcon },
     { href: "/mock", label: "Thi thử", Icon: ExamIcon },
     { href: "/history", label: "Lịch sử", Icon: HistoryIcon },
+    { href: "/mistakes", label: "Sổ lỗi", Icon: AlertTriangleIcon },
     { href: "/vocab", label: "Sổ từ vựng", Icon: VocabIcon },
     { href: "/flashcard", label: "Flashcard", Icon: SparklesIcon },
   ]},

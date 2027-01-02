@@ -268,6 +268,35 @@ app through thin route files:
   transcripts remain text-only and never show an audio player.
 - **Boundaries:** intentional H1b edges are `history → learner/roleplay/speaking` and
   `account → learner/speaking`; `scripts/check-architecture.mjs` is the canonical list.
+
+### I. H2 Frontend Surface (one-fix, retry, Sổ lỗi and SRS)
+
+H2 frontend work reaches the app through existing routes plus `/mistakes`:
+
+- **Result one-fix:** `OneFixCard` renders inside `ResultPanel` for practice and history results.
+  It fetches the deterministic one-fix response, emits UI `feedback_viewed` / `fix_selected` events,
+  and links to focused retry `/practice?part=…&q=…&retry=<sourceJobId>&fix=<mistakeId>`.
+- **Focused retry and compare:** Practice locks the source question while retry metadata is present
+  and forwards `retry_source_job_id` / `retry_fix_id` on the existing submit call. After completion,
+  `AttemptCompare` shows absolute overall/criterion values and deltas without creating new scores.
+  History links two completed attempts with `?view=<attempt>&compare=<otherAttempt>`.
+- **Sổ lỗi (`/mistakes`):** default OPEN/newest list with type/status/date filters, whole-account
+  counts, source links, resolve/ignore/reopen and a primary “Luyện lỗi này” action on every row. It
+  returns a 404-state and an error/retry state without replacing cached rows.
+- **Flashcard (`/flashcard`):** the shared FSRS-5 due queue from `/api/v1/learner/srs/due` replaces
+  the old fixed 1/3/7-day phrase-only queue. Tabs are “Đến hạn hôm nay” / “Tất cả thẻ”, source filter
+  is all/phrases/mistakes, and each card exposes four ratings with server-computed next intervals.
+  The grammar quiz remains below the queue.
+- **Library vs review:** Sổ lỗi is the full management list; Flashcard is the daily due-review
+  session. This division is intentional: every normalized OPEN mistake can be listed and managed
+  in Sổ lỗi, while Flashcard only shows cards due today for spaced review. New cards are due
+  immediately, so a new mistake can appear in both. Flashcard mistake cards show one “Điều cần nhớ”
+  (no duplicate description) plus a primary “Luyện lỗi này” CTA.
+- **Visual tokens:** the Sổ lỗi nav/link icon is the mockup alert-triangle. Type chips follow the
+  mockup tokens: pronunciation purple, grammar blue, vocabulary orange (with light/dark variants).
+- **Boundaries:** intentional H2 frontend edges are `speaking → learner` (one-fix/read APIs),
+  `practice → learner` (selected fix), `mistakes → learner`, `flashcard → learner` and `history →
+  learner/speaking`. `scripts/check-architecture.mjs` is the canonical list.
   History and privacy components live under their feature folders; the new app routes are thin
   re-exports.
 

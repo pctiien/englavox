@@ -330,6 +330,11 @@ H1b adds the backend foundation for roleplay history, recording management and r
 
 ---
 
+H2 frontend entry points: `/mistakes` (Sổ lỗi), `/flashcard` (shared SRS due queue), result
+one-fix cards inside `/practice` and `/history?view=<jobId>`, focused retry through
+`/practice?part=<n>&q=<question>&retry=<sourceJobId>&fix=<mistakeId>`, and history comparison
+through `/history?view=<attemptId>&compare=<otherAttemptId>`.
+
 ### 6f. H2 one-fix, Sổ lỗi, SRS and retry event APIs
 
 All routes require the learner access token. H2 responses use snake_case.

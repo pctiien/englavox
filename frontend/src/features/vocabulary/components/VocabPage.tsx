@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { PageTitle } from "@/shared/ui/ui";
-import { CloseIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
+import { AlertTriangleIcon, CloseIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
 import { PronunciationModal } from "@/features/vocabulary/components/PronunciationModal";
 import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
 import {
@@ -197,6 +197,12 @@ export default function VocabPage() {
       <PageTitle title="Sổ từ vựng" />
 
       <div className="mb-4 flex items-center justify-end gap-2">
+        <Link
+          href="/mistakes"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-[13px] font-bold text-ink hover:bg-surface-3"
+        >
+          <AlertTriangleIcon size={14} /> Sổ lỗi
+        </Link>
         <button
           type="button"
           onClick={() => setShowNewNotebook(true)}
