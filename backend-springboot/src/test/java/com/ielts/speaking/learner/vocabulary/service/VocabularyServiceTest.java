@@ -12,6 +12,7 @@ import com.ielts.speaking.learner.vocabulary.entity.VocabNotebook;
 import com.ielts.speaking.learner.vocabulary.repository.FlashcardReviewRepository;
 import com.ielts.speaking.learner.vocabulary.repository.VocabEntryRepository;
 import com.ielts.speaking.learner.vocabulary.repository.VocabNotebookRepository;
+import com.ielts.speaking.learner.srs.service.SrsService;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
@@ -40,6 +41,7 @@ class VocabularyServiceTest {
     private VocabNotebookRepository notebookRepository;
     private VocabEntryRepository entryRepository;
     private FlashcardReviewRepository reviewRepository;
+    private SrsService srsService;
     private VocabularyService service;
 
     @BeforeEach
@@ -47,7 +49,8 @@ class VocabularyServiceTest {
         notebookRepository = Mockito.mock(VocabNotebookRepository.class);
         entryRepository = Mockito.mock(VocabEntryRepository.class);
         reviewRepository = Mockito.mock(FlashcardReviewRepository.class);
-        service = new VocabularyService(notebookRepository, entryRepository, reviewRepository);
+        srsService = Mockito.mock(SrsService.class);
+        service = new VocabularyService(notebookRepository, entryRepository, reviewRepository, srsService);
         when(notebookRepository.save(any(VocabNotebook.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(entryRepository.save(any(VocabEntry.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(reviewRepository.save(any(FlashcardReview.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -82,27 +85,38 @@ class VocabularyServiceTest {
     }
 
     @Test
-    void reviewUsesTheExistingSrsSchedule() {
-        when(entryRepository.findByIdAndUserId(ENTRY_ID, USER_ID)).thenReturn(Optional.of(new VocabEntry()));
+    void legacyReviewDelegatesToFsrsAndKeepsTheResponseShape() {
         FlashcardReview existing = new FlashcardReview();
         existing.setEntryId(ENTRY_ID);
         existing.setUserId(USER_ID);
-        existing.setKnown(1);
+        existing.setKnown(2);
         existing.setAgain(1);
-        existing.setStreak(2);
-        when(reviewRepository.findByEntryIdAndUserId(ENTRY_ID, USER_ID)).thenReturn(Optional.of(existing));
-        Instant before = Instant.now();
+        existing.setStreak(3);
+        existing.setReps(3);
+        existing.setLapses(1);
+        existing.setDifficulty(6.0);
+        existing.setStability(18.0);
+        existing.setScheduler("FSRS-5");
+        existing.setLastRating(3);
+        existing.setLastReviewedAt(Instant.now());
+        existing.setDueAt(existing.getLastReviewedAt().plus(18, ChronoUnit.DAYS));
+        when(srsService.reviewPhraseLegacy(USER_ID, ENTRY_ID, true)).thenReturn(existing);
 
         FlashcardReviewResponse response = service.reviewEntry(USER_ID, ENTRY_ID,
                 new ReviewVocabEntryRequest(true));
 
-        Instant after = Instant.now();
         assertEquals(3, response.streak());
         assertEquals(2, response.known());
         assertEquals(1, response.again());
-        assertTrue(!response.due_at().isBefore(before.plus(7, ChronoUnit.DAYS)));
-        assertTrue(!response.due_at().isAfter(after.plus(7, ChronoUnit.DAYS)));
-        verify(reviewRepository).save(any(FlashcardReview.class));
+        assertEquals(18, ChronoUnit.DAYS.between(response.last_reviewed_at(), response.due_at()));
+        assertEquals("FSRS-5", response.scheduler());
+        assertEquals(6.0, response.difficulty());
+        assertEquals(18.0, response.stability());
+        assertEquals(3, response.reps());
+        assertEquals(1, response.lapses());
+        assertEquals(3, response.last_rating());
+        verify(srsService).reviewPhraseLegacy(USER_ID, ENTRY_ID, true);
+        verify(reviewRepository, never()).save(any(FlashcardReview.class));
     }
 
     @Test

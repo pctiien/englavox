@@ -287,6 +287,8 @@ app through thin route files:
 | `mock_sessions` | Mock-session composition and result references | UUID id, `user_id`, `client_ref`, `mode`, `status`, `questions (JSONB)`, `answers (JSONB)` |
 | `roleplay_sessions` / `roleplay_messages` | Text roleplay history | Session metadata plus ordered `role`/`content` messages with a unique sequence per session |
 | `learning_events` | Versioned product events | `event_name`, `schema_version`, `properties (JSONB)`, `occurred_at`, `received_at`; PII-free by contract |
+| `mistake_reviews` | H2.5 FSRS memory state for normalized mistake cards | `mistake_id` PK/FK cascade, `user_id`, scheduler, difficulty, stability, reps, lapses, last_rating, last_reviewed_at, due_at, elapsed_days |
+| `srs_review_logs` | Append-only audit of accepted SRS ratings | owner, opaque `card_type`/`card_id`, scheduler, rating, elapsed days, previous/next difficulty and stability, next interval, timestamps; no card text or PII |
 | `learner_mistakes` / `learner_mistake_occurrences` | H2 normalized speaking mistakes and their distinct source attempts | `user_id`, `type`, `normalized_key`, title/explanation, source submission/question/part, structured `evidence (JSONB)`, status, occurrence count and first/last seen; unique per user+key and per mistake+submission |
 
 H2.1 adds `V7__learner_mistakes.sql`. The normalizer reads only the structured result contract
@@ -316,6 +318,22 @@ Learning event names live in `LearningEventName` (learner/events/entity), not in
 string set. The enum preserves every existing lowercase wire value exactly, rejects unknown names
 and differently-cased input, and the service stores `wireName()` so the API, database and frontend
 names remain unchanged.
+
+H2.5 adds `V8__srs_fsrs5.sql` and `V9__srs_rating_integer.sql`. Saved phrases keep their
+`flashcard_reviews` row and gain FSRS-5 memory columns; existing rows are backfilled in place so
+`due_at`, `last_reviewed_at`, `known`, `again` and `streak` are unchanged. Stability is the existing
+scheduled interval in days (so reviewing at the old due date keeps the same interval at 0.9
+retention), difficulty is derived from the historical again ratio, reps/lapses keep the totals, and
+the unknown last rating stays NULL. No card is copied or reset. Mistake cards use a separate
+`mistake_reviews` row keyed by mistake id; a new row is created on the first rating and cascade
+deletes with the mistake. Every accepted rating also appends to `srs_review_logs`.
+
+The shared SRS API is `GET /api/v1/learner/srs/due` (source all|mistakes|phrases, mode due|all,
+limit 1..100) and `POST /api/v1/learner/srs/reviews` (card_type, card_id, rating 1..4). The queue is
+owner-scoped, contains only OPEN mistakes and all saved phrases, treats cards without FSRS state as
+new/due now, and returns per-rating next-interval previews. The legacy vocabulary boolean review
+endpoint remains and maps known=true to Good (3), known=false to Again (1), updating the same FSRS
+state and audit log.
 
 ---
 

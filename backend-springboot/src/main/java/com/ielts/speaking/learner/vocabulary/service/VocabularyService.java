@@ -7,6 +7,7 @@ import com.ielts.speaking.learner.vocabulary.dto.ReviewVocabEntryRequest;
 import com.ielts.speaking.learner.vocabulary.dto.VocabEntryResponse;
 import com.ielts.speaking.learner.vocabulary.dto.VocabNotebookResponse;
 import com.ielts.speaking.learner.vocabulary.dto.VocabularyStateResponse;
+import com.ielts.speaking.learner.srs.service.SrsService;
 import com.ielts.speaking.learner.vocabulary.entity.FlashcardReview;
 import com.ielts.speaking.learner.vocabulary.entity.VocabEntry;
 import com.ielts.speaking.learner.vocabulary.entity.VocabNotebook;
@@ -14,7 +15,6 @@ import com.ielts.speaking.learner.vocabulary.repository.FlashcardReviewRepositor
 import com.ielts.speaking.learner.vocabulary.repository.VocabEntryRepository;
 import com.ielts.speaking.learner.vocabulary.repository.VocabNotebookRepository;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -31,15 +31,18 @@ public class VocabularyService {
     private final VocabNotebookRepository notebookRepository;
     private final VocabEntryRepository entryRepository;
     private final FlashcardReviewRepository reviewRepository;
+    private final SrsService srsService;
 
     public VocabularyService(
             VocabNotebookRepository notebookRepository,
             VocabEntryRepository entryRepository,
-            FlashcardReviewRepository reviewRepository
+            FlashcardReviewRepository reviewRepository,
+            SrsService srsService
     ) {
         this.notebookRepository = notebookRepository;
         this.entryRepository = entryRepository;
         this.reviewRepository = reviewRepository;
+        this.srsService = srsService;
     }
 
     @Transactional(readOnly = true)
@@ -139,29 +142,7 @@ public class VocabularyService {
         if (request == null || request.known() == null) {
             throw badRequest("known is required.");
         }
-        entryRepository.findByIdAndUserId(entryId, userId)
-                .orElseThrow(() -> notFound("Vocabulary entry not found."));
-        Instant now = Instant.now();
-        FlashcardReview review = reviewRepository.findByEntryIdAndUserId(entryId, userId)
-                .orElseGet(() -> {
-                    FlashcardReview created = new FlashcardReview();
-                    created.setEntryId(entryId);
-                    created.setUserId(userId);
-                    created.setKnown(0);
-                    created.setAgain(0);
-                    created.setStreak(0);
-                    return created;
-                });
-        boolean known = request.known();
-        int streak = known ? (review.getStreak() == null ? 0 : review.getStreak()) + 1 : 0;
-        int intervalDays = known ? (streak >= 3 ? 7 : 3) : 1;
-        review.setKnown((review.getKnown() == null ? 0 : review.getKnown()) + (known ? 1 : 0));
-        review.setAgain((review.getAgain() == null ? 0 : review.getAgain()) + (known ? 0 : 1));
-        review.setStreak(streak);
-        review.setLastReviewedAt(now);
-        review.setDueAt(now.plus(intervalDays, ChronoUnit.DAYS));
-        review.setUpdatedAt(now);
-        return toResponse(reviewRepository.save(review));
+        return toResponse(srsService.reviewPhraseLegacy(userId, entryId, request.known()));
     }
 
     static VocabNotebookResponse toResponse(VocabNotebook notebook) {
@@ -195,7 +176,13 @@ public class VocabularyService {
                 review.getAgain() == null ? 0 : review.getAgain(),
                 review.getStreak() == null ? 0 : review.getStreak(),
                 review.getLastReviewedAt(),
-                review.getDueAt());
+                review.getDueAt(),
+                review.getDifficulty(),
+                review.getStability(),
+                review.getReps() == null ? 0 : review.getReps(),
+                review.getLapses() == null ? 0 : review.getLapses(),
+                review.getScheduler(),
+                review.getLastRating());
     }
 
     public static String normalizeSource(String source) {

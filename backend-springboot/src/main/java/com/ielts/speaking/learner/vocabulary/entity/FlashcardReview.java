@@ -37,6 +37,27 @@ public class FlashcardReview {
     @Column(name = "due_at", nullable = false)
     private Instant dueAt;
 
+    @Column(nullable = false, length = 20)
+    private String scheduler = "FSRS-5";
+
+    @Column(name = "difficulty")
+    private Double difficulty;
+
+    @Column(name = "stability")
+    private Double stability;
+
+    @Column(nullable = false)
+    private Integer reps = 0;
+
+    @Column(nullable = false)
+    private Integer lapses = 0;
+
+    @Column(name = "last_rating")
+    private Integer lastRating;
+
+    @Column(name = "elapsed_days")
+    private Integer elapsedDays;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 }
