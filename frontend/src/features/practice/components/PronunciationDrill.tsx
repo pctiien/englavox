@@ -136,8 +136,9 @@ export function PronunciationDrill({
           </div>
           <div className="mt-0.5 text-sm font-extrabold text-ink">{drill.title}</div>
           <div className="mt-0.5 text-[11.5px] leading-snug text-muted">
-            {pronunciation.issue ??
-              "Ba bước: đọc từ, nhại cụm ngắn rồi nhại đoạn dài. Bước nào xong mới xanh bước đó."}
+            {pronunciation.issue
+              ? `Lỗi của bạn: ${pronunciation.issue}`
+              : "Ba bước: đọc từ, nhại cụm ngắn rồi nhại đoạn dài. Bước nào xong mới xanh bước đó."}
           </div>
         </div>
         <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${drillTypeChipClass(drill.type)}`}>
@@ -160,7 +161,6 @@ export function PronunciationDrill({
               <PronunciationWordCheck
                 word={pronunciation.word}
                 ipa={pronunciation.ipa}
-                issue={pronunciation.issue}
                 onChecked={(result) => {
                   setWordScore(result.result?.score ?? null);
                   setCurrentStep(1);

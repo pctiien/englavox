@@ -31,7 +31,6 @@ const SOURCE_OPTIONS: { value: SourceFilter; label: string }[] = [
 ];
 
 const RATINGS = [
-  { value: 1 as const, label: "Lại", key: "again" as const },
   { value: 2 as const, label: "Khó", key: "hard" as const },
   { value: 3 as const, label: "Tốt", key: "good" as const },
   { value: 4 as const, label: "Dễ", key: "easy" as const },
@@ -365,9 +364,6 @@ export default function FlashcardPage() {
                 <span className="rounded-full bg-amber-soft px-2.5 py-1 text-[11px] font-extrabold text-amber-deep">
                   {current.is_new ? "Mới · đến hạn hôm nay" : elapsedLabel(current)}
                 </span>
-                <span className="ml-auto rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[10.5px] font-bold text-muted">
-                  FSRS-5 · mục tiêu 90%
-                </span>
               </div>
 
               {inlineLoading ? (
@@ -378,21 +374,23 @@ export default function FlashcardPage() {
                 </div>
               ) : inlineAvailable && inlineDrill ? (
                 <>
-                  {inlineDrill.type === "pronunciation" ? (
-                    <PronunciationDrill
-                      compact
-                      drill={inlineDrill}
-                      ratingIntervals={current.next_intervals}
-                      onRated={handleInlineRated}
-                    />
-                  ) : (
-                    <GrammarVocabularyDrill
-                      compact
-                      drill={inlineDrill}
-                      ratingIntervals={current.next_intervals}
-                      onRated={handleInlineRated}
-                    />
-                  )}
+                  <div className="practice-drill">
+                    {inlineDrill.type === "pronunciation" ? (
+                      <PronunciationDrill
+                        compact
+                        drill={inlineDrill}
+                        ratingIntervals={current.next_intervals}
+                        onRated={handleInlineRated}
+                      />
+                    ) : (
+                      <GrammarVocabularyDrill
+                        compact
+                        drill={inlineDrill}
+                        ratingIntervals={current.next_intervals}
+                        onRated={handleInlineRated}
+                      />
+                    )}
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {current.source_job_id && (
                       <Link
@@ -420,15 +418,6 @@ export default function FlashcardPage() {
               )}
               {current.card_type === "phrase" && current.detail && (
                 <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink">{current.detail}</p>
-              )}
-
-              {current.source_question && (
-                <div className="mt-4 rounded-xl border border-line bg-surface-2 p-3">
-                  <div className="text-[10.5px] font-extrabold uppercase tracking-[.08em] text-muted">
-                    Từ câu hỏi
-                  </div>
-                  <div className="mt-1 text-sm font-semibold text-ink">{current.source_question}</div>
-                </div>
               )}
 
               {current.card_type === "mistake" && (
@@ -476,6 +465,14 @@ export default function FlashcardPage() {
                   <>
                     {current.source_job_id && (
                       <Link
+                        href={`/practice?drill=${encodeURIComponent(current.card_id)}&set=A`}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-deep"
+                      >
+                        <SparklesIcon size={14} /> Luyện lỗi này
+                      </Link>
+                    )}
+                    {current.source_job_id && (
+                      <Link
                         href={`/history?view=${encodeURIComponent(current.source_job_id)}`}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink"
                       >
@@ -496,7 +493,7 @@ export default function FlashcardPage() {
                 <div className="text-[11px] font-extrabold uppercase tracking-[.08em] text-muted">
                   Lần ôn kế tiếp
                 </div>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {RATINGS.map((item) => {
                     const days = current.next_intervals[item.key];
                     return (
@@ -541,14 +538,6 @@ export default function FlashcardPage() {
               <span className="font-bold text-ink">Đến hạn</span>
               <span className="font-extrabold text-brand-deep tabular">{counts?.due ?? 0} thẻ</span>
             </div>
-          </div>
-          <div className="mt-4 rounded-xl border border-line bg-surface-2 p-3 text-[11.5px] leading-relaxed text-muted">
-            Thẻ đến hạn được xếp theo lịch. Mỗi lần đánh giá, khoảng cách đến lần ôn kế tiếp được
-            tính lại theo lịch sử của chính thẻ này.
-          </div>
-          <div className="mt-3 rounded-xl border border-line bg-surface-2 p-3 text-[11.5px] leading-relaxed text-muted">
-            Lịch 1/3/7 ngày hiện tại đã được chuyển sang FSRS-5; ngày đến hạn cũ được giữ nguyên và
-            không tạo thẻ trùng.
           </div>
           <Link
             href="/mistakes"

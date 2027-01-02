@@ -189,7 +189,8 @@ Rules to preserve in the implementation:
 
 **Owner decision required: FSRS vs SM-2.** The boards use a **4-grade FSRS-style rating row**
 (“Lại / Khó / Tốt / Dễ” with the next interval shown). This is a recommendation, not an
-implementation choice.
+implementation choice. The revision 4.3 owner follow-up (2027-01-02) later removed the “Lại”
+option from the self-rating UI while keeping the four-grade SRS API and scheduler contract.
 
 | Option | Recommendation | Notes |
 | --- | --- | --- |

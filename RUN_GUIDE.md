@@ -381,7 +381,7 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 157 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+Expected: 159 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
 roleplay scenario config loading, level-specific prompting, validation/quota, account roleplay
 quota fields, the DeepSeek roleplay client, plus H1a learner profile, vocabulary/SRS, mock/roleplay
 session, event ingestion and legacy-import service tests).

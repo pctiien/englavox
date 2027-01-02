@@ -284,16 +284,20 @@ H2 frontend work reaches the app through existing routes plus `/mistakes`:
   returns a 404-state and an error/retry state without replacing cached rows.
 - **Flashcard (`/flashcard`):** the shared FSRS-5 due queue from `/api/v1/learner/srs/due` replaces
   the old fixed 1/3/7-day phrase-only queue. Tabs are “Đến hạn hôm nay” / “Tất cả thẻ”, source filter
-  is all/phrases/mistakes, and each card exposes four ratings with server-computed next intervals.
+  is all/phrases/mistakes, and each card exposes the Khó/Tốt/Dễ self-rating options with
+  server-computed next intervals (rating 1/Again remains supported by the SRS API and scheduler
+  but is not offered in this UI).
   The standalone grammar quiz was removed from Flashcard by owner request (2027-01-02); the page is now focused on the shared due queue only.
 - **Library vs review:** Sổ lỗi is the full management list; Flashcard is the daily due-review
   session. This division is intentional: every normalized OPEN mistake can be listed and managed
   in Sổ lỗi, while Flashcard only shows cards due today for spaced review. New cards are due
   immediately, so a new mistake can appear in both. Revision 4.3 renders mistake practice inline on
   the Flashcard; the answer title, suggestion and “Điều cần nhớ” stay hidden until the attempt, and
-  the learner rates the card at the bottom of the card. The old “Luyện lỗi này” CTA is gone from
-  Flashcard mistake cards; saved-phrase cards keep their existing behaviour. If drill data is not
-  available, the card falls back to the existing answer/rating view.
+  the learner rates the card at the bottom of the card. Inline mistake cards have no “Luyện lỗi
+  này” CTA. If drill data is not available, the card falls back to the existing answer/rating view
+  and keeps a “Luyện lỗi này” CTA pointing to `/practice?drill=<mistakeId>&set=A` (never directly
+  to the full-answer speaking retry). Saved-phrase cards keep their existing behaviour. Flashcard
+  cards no longer render the legacy “Từ câu hỏi” box or the “FSRS-5 · mục tiêu 90%” chip.
 - **Visual tokens:** the Sổ lỗi nav/link icon is the mockup alert-triangle. Type chips follow the
   mockup tokens: pronunciation purple, grammar blue, vocabulary orange (with light/dark variants).
 - **Boundaries:** intentional H2 frontend edges are `speaking → learner` (one-fix/read APIs),
@@ -352,7 +356,9 @@ boards are in `mockups/englavox_h2_drill_revision4_mockups.html`; the behaviour 
   word transcript, IPA and phoneme segments. The UI shows the learner's transcript and IPA,
   reddens weak/mismatching IPA segments, and shows a transparent “Điểm khớp từ”. Long shadowing
   uses a 10–15 second `sample_answer` passage (or transcript excerpt fallback) and shows transcript
-  plus word-match score, without IPA comparison.
+  plus word-match score, without IPA comparison. The learner's pronunciation issue is shown once,
+  in the focus box, prefixed “Lỗi của bạn”; the duplicate note under the word-check controls is not
+  rendered.
 - **Shadowing gate:** at least 80% word match is required to finish a shadowing step. Below 80%
   the step stays current, the finish button is hidden, mismatches are red, and only nghe mẫu /
   thu lại remain. The self-rating box at the bottom of the card remains available to record the
@@ -360,15 +366,24 @@ boards are in `mockups/englavox_h2_drill_revision4_mockups.html`; the behaviour 
 - **Self-rating:** `DrillRatingPanel` is at the bottom of the main card at every step, never in
   the right sidebar. It shows “Luyện lại sau X ngày” from the existing SRS next-interval preview
   and records through the existing `POST /api/v1/learner/srs/reviews`; FSRS scheduling is not
-  changed and nothing is auto-rated.
+  changed and nothing is auto-rated. The panel offers Khó / Tốt / Dễ; the Lại (Again) option is
+  intentionally not shown, although the API and scheduler still support rating 1. The same three
+  options are used by the Flashcard fallback rating row. The explanatory example strip under the
+  buttons is not rendered; only the buttons and the live status message remain.
 - **Flashcard:** mistake cards embed the compact `PronunciationDrill`/`GrammarVocabularyDrill`
   inline. Answers stay hidden until the attempt; no “Luyện lỗi này” CTA is shown for inline
-  mistakes. Saved-phrase cards are unchanged; if drill data is unavailable the existing answer
-  view remains.
+  mistakes. The compact exercise uses the shared drill styling and spans the full card content
+  width (the compact grammar/vocabulary grid is single-column). Saved-phrase cards are unchanged;
+  if drill data is unavailable the existing answer view remains with the CTA pointing to the
+  type-specific drill page. The Flashcard sidebar no longer shows the schedule and legacy-migration
+  explanation boxes.
 - **Vocabulary:** banked upgrades keep a context and four choices. Unbanked upgrades return a
   `free_recall` question with the blanked original sentence, intended meaning, an `answer` and a
   placeholder; the UI compares the free-text entry, reveals the suggestion/nuance, then records
   the learner's own SRS rating. The old confusing “Cụm nào phù hợp với ý sau?” fallback is gone.
+  When the evidence has no `original_sentence`, the service reads the learner's completed source
+  result and uses the sentence from its transcript that contains the original phrase. If no such
+  sentence exists, the drill stays unavailable rather than inventing context.
 - **Grammar:** the audio “Nghe hai câu” action is removed; the deterministic A/B question sets
   remain.
 - **Read-only boundaries:** drill definitions remain owner-scoped and read-only; only the existing

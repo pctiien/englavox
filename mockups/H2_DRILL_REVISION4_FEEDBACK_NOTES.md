@@ -51,9 +51,10 @@ interaction inside those screens.
 
 ## 4. Confirmed decisions and behaviour
 
-- **Self-rating:** after completing the exercise the learner chooses **Lại / Khó / Tốt / Dễ**. The
-  system does not auto-rate the card. The existing SRS review endpoint and FSRS schedule remain
-  the source of truth.
+- **Self-rating:** after completing the exercise the learner chooses **Khó / Tốt / Dễ** (the owner
+  removed the “Lại” option in the 2027-01-02 follow-up; the SRS API and scheduler still support
+  rating 1). The system does not auto-rate the card. The existing SRS review endpoint and FSRS
+  schedule remain the source of truth.
 - **Rating at any step:** the box is always available at the **bottom of the drill card**, never
   in the right sidebar. Choosing a rating at step 1 records the review and closes the remaining
   practice steps for that card. This is the owner's requested skip path. It does not add a new
@@ -137,6 +138,25 @@ which phoneme was mispronounced.
 - Saved-phrase cards are unchanged.
 - If drill data is unavailable or cannot be built, the card falls back to the existing
   answer/rating view; no question is invented.
+
+### 5.5 Owner follow-up implementation notes (2027-01-02)
+
+- The self-rating row offers Khó / Tốt / Dễ only; the “Lại” option is removed from the Flashcard
+  and drill UI. The API and scheduler keep the four-grade contract.
+- The inline exercise uses the shared drill styling and spans the full Flashcard content width;
+  the compact grammar/vocabulary layout is single-column.
+- Flashcard cards do not render the legacy “Từ câu hỏi” box or the “FSRS-5 · mục tiêu 90%” chip.
+- A fallback card keeps “Luyện lỗi này” pointing to `/practice?drill=<mistakeId>&set=A`, not the
+  full-answer speaking retry.
+- When a vocabulary upgrade has no stored original sentence, the drill reuses the sentence
+  containing the original phrase from the learner's completed source transcript. If no matching
+  sentence exists, the drill stays unavailable rather than inventing context.
+- The pronunciation issue is shown once, in the green focus box, prefixed “Lỗi của bạn”; the
+  duplicate note below the word-check recorder is removed.
+- The explanatory “Chọn mức nào, thẻ sẽ quay lại sau số ngày tương ứng…” strip under the rating
+  buttons is removed.
+- The Flashcard sidebar no longer shows the schedule explanation or the legacy 1/3/7-day to FSRS-5
+  migration note.
 
 ## 6. Board manifest
 
