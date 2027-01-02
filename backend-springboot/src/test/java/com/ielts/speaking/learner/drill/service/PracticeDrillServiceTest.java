@@ -193,21 +193,57 @@ class PracticeDrillServiceTest {
     }
 
     @Test
-    void vocabularyFallbackUsesTheLearnersEvidenceWhenTheBankHasNoEntry() {
+    void vocabularyFallbackUsesFreeRecallOnTheLearnersSentence() {
         Mistake mistake = mistake(MistakeType.VOCABULARY, Map.of(
                 "original", "very good",
                 "suggested", "excellent",
-                "explanation", "“Excellent” mạnh hơn “very good”."));
+                "explanation", "“Excellent” mạnh hơn “very good”.",
+                "original_sentence", "This is a very good answer."));
         when(mistakeRepository.findByIdAndUserId(mistake.getId(), USER)).thenReturn(Optional.of(mistake));
 
         PracticeDrillResponse setA = service.get(USER, mistake.getId(), "A");
         PracticeDrillResponse setB = service.get(USER, mistake.getId(), "B");
 
-        assertEquals(2, setA.questions().size());
-        assertEquals("excellent", optionText(setA.questions().get(0), setA.questions().get(0).correct_option_id()));
-        assertEquals("very good", setA.questions().get(0).highlight());
-        assertEquals("excellent", setB.questions().get(0).options().get(1).text());
+        assertEquals(1, setA.questions().size());
+        DrillQuestion recall = setA.questions().get(0);
+        assertEquals("free_recall", recall.kind());
+        assertEquals("This is a ____ answer.", recall.context());
+        assertEquals("excellent", recall.answer());
+        assertEquals("very good", recall.highlight());
+        assertTrue(recall.options().isEmpty());
+        assertNull(recall.correct_option_id());
         assertFalse(setA.questions().equals(setB.questions()));
+    }
+
+    @Test
+    void vocabularyFallbackWithoutASentenceDoesNotInventAContext() {
+        Mistake mistake = mistake(MistakeType.VOCABULARY, Map.of(
+                "original", "very good",
+                "suggested", "excellent"));
+        when(mistakeRepository.findByIdAndUserId(mistake.getId(), USER)).thenReturn(Optional.of(mistake));
+
+        PracticeDrillResponse response = service.get(USER, mistake.getId(), "A");
+
+        assertFalse(response.available());
+        assertTrue(response.questions().isEmpty());
+    }
+
+    @Test
+    void pronunciationExposesLongShadowingFromTheSampleAnswer() {
+        Mistake mistake = mistake(MistakeType.PRONUNCIATION, Map.of("word", "hope", "ipa", "/həʊp/"));
+        when(mistakeRepository.findByIdAndUserId(mistake.getId(), USER)).thenReturn(Optional.of(mistake));
+        Map<String, Object> result = Map.of(
+                "acoustic_details", Map.of("transcript", "I hope in the near future I can have a job like this."),
+                "grading", Map.of("sample_answer", Map.of(
+                        "content", "I hope to work in a bank and help people plan their savings for the future. I also want to support my family and travel when I have time.")));
+        when(resultSource.findCompletedResult(USER, SUBMISSION)).thenReturn(Optional.of(
+                new HistoricalResultSource.HistoricalResult(
+                        SUBMISSION, USER, "Part 1", "What is your job?", result, Instant.now())));
+
+        PracticeDrillResponse response = service.get(USER, mistake.getId(), "A");
+
+        assertEquals("sample_answer", response.pronunciation().long_shadowing().source());
+        assertTrue(response.pronunciation().long_shadowing().text().contains("I hope to work"));
     }
 
     @Test

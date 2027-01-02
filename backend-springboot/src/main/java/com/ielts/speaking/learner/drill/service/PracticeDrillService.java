@@ -1,5 +1,6 @@
 package com.ielts.speaking.learner.drill.service;
 
+import com.ielts.speaking.learner.drill.dto.DrillLongShadowing;
 import com.ielts.speaking.learner.drill.dto.DrillMinimalPair;
 import com.ielts.speaking.learner.drill.dto.DrillOption;
 import com.ielts.speaking.learner.drill.dto.DrillPronunciation;
@@ -79,7 +80,13 @@ public class PracticeDrillService {
         }
 
         final String resolvedWord = targetWord;
-        String transcript = sourceTranscript(userId, mistake.getSourceSubmissionId());
+        Optional<HistoricalResultSource.HistoricalResult> source = mistake.getSourceSubmissionId() == null
+                ? Optional.empty()
+                : resultSource.findCompletedResult(userId, mistake.getSourceSubmissionId());
+        String transcript = source.map(result -> transcript(result.result())).orElse(null);
+        DrillLongShadowing longShadowing = source
+                .map(result -> longShadowing(result.result(), transcript))
+                .orElse(null);
         String chunk;
         if ("A".equals(set)) {
             chunk = extractChunk(transcript, resolvedWord)
@@ -110,7 +117,8 @@ public class PracticeDrillService {
                 issue,
                 minimalPair,
                 chunk,
-                truncate(transcript));
+                truncate(transcript),
+                longShadowing);
         return new PracticeDrillResponse(
                 mistake.getId(),
                 "pronunciation",
@@ -274,53 +282,63 @@ public class PracticeDrillService {
             String set
     ) {
         if (originalPhrase.equalsIgnoreCase(suggested)) return List.of();
+        if (originalSentence == null || originalSentence.isBlank()) return List.of();
         String reason = firstText(explanation,
                 "“" + suggested + "” diễn đạt tự nhiên và chính xác hơn “" + originalPhrase + "” trong ngữ cảnh này.");
-        List<DrillQuestion> questions = new ArrayList<>();
-        if ("A".equals(set)) {
-            questions.add(question(
-                    "q1",
-                    "sentence_upgrade",
-                    "Cụm nào diễn đạt tự nhiên và chính xác hơn?",
-                    originalSentence,
-                    originalPhrase,
-                    List.of(option("a", suggested), option("b", originalPhrase)),
-                    "a",
-                    reason));
-            if (explanation != null) {
-                questions.add(question(
-                        "q2",
-                        "context_clue",
-                        "Cụm nào phù hợp với ý sau?",
-                        explanation,
-                        null,
-                        List.of(option("a", suggested), option("b", originalPhrase)),
-                        "a",
-                        "Chọn “" + suggested + "” cho ngữ cảnh này."));
-            }
-        } else {
-            questions.add(question(
-                    "q1",
-                    "sentence_upgrade",
-                    "Cụm nào nên thay thế cụm được đánh dấu?",
-                    originalSentence,
-                    originalPhrase,
-                    List.of(option("a", originalPhrase), option("b", suggested)),
-                    "b",
-                    reason));
-            if (explanation != null) {
-                questions.add(question(
-                        "q2",
-                        "context_clue",
-                        "Cụm nào phù hợp với ý sau?",
-                        explanation,
-                        null,
-                        List.of(option("a", originalPhrase), option("b", suggested)),
-                        "b",
-                        "Chọn “" + suggested + "” cho ngữ cảnh này."));
-            }
+        String context = blankOut(originalSentence, originalPhrase);
+        String prompt = "A".equals(set)
+                ? "Viết cụm tự nhiên hơn cho câu gốc."
+                : "Nhớ lại cụm bạn muốn dùng và điền vào chỗ trống.";
+        DrillQuestion recall = new DrillQuestion(
+                "q1",
+                "free_recall",
+                prompt,
+                context,
+                originalPhrase,
+                List.of(),
+                null,
+                reason,
+                suggested,
+                "Viết cụm bạn muốn dùng…");
+        return List.of(recall);
+    }
+
+    private static String blankOut(String sentence, String phrase) {
+        if (phrase == null || phrase.isBlank()) return sentence;
+        return sentence.replaceFirst(
+                "(?i)" + Pattern.quote(phrase.trim()),
+                "____");
+    }
+
+    private static int wordCount(String text) {
+        return tokens(text).size();
+    }
+
+    private static String limitWords(String text, int maxWords) {
+        List<String> words = tokens(text);
+        if (words.size() <= maxWords) return text.trim();
+        return String.join(" ", words.subList(0, maxWords)) + "…";
+    }
+
+    private static String sampleAnswer(Map<String, Object> result) {
+        if (result == null) return null;
+        Object grading = result.get("grading");
+        if (!(grading instanceof Map<?, ?> gradingMap)) return null;
+        Object sample = gradingMap.get("sample_answer");
+        if (!(sample instanceof Map<?, ?> sampleMap)) return null;
+        Object content = sampleMap.get("content");
+        return content instanceof String string && !string.isBlank() ? string.trim() : null;
+    }
+
+    private static DrillLongShadowing longShadowing(Map<String, Object> result, String transcript) {
+        String sample = sampleAnswer(result);
+        if (sample != null && wordCount(sample) >= 18) {
+            return new DrillLongShadowing(limitWords(sample, 38), "sample_answer");
         }
-        return questions;
+        if (transcript != null && wordCount(transcript) >= 5) {
+            return new DrillLongShadowing(limitWords(transcript, 34), "source_transcript");
+        }
+        return null;
     }
 
     private static DrillQuestion question(
