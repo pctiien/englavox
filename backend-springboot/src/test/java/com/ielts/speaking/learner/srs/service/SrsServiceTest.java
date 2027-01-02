@@ -4,6 +4,7 @@ import com.ielts.speaking.learner.mistake.entity.Mistake;
 import com.ielts.speaking.learner.mistake.entity.MistakeStatus;
 import com.ielts.speaking.learner.mistake.entity.MistakeType;
 import com.ielts.speaking.learner.mistake.repository.MistakeRepository;
+import com.ielts.speaking.learner.events.event.SrsReviewedEvent;
 import com.ielts.speaking.learner.srs.dto.ReviewSrsCardRequest;
 import com.ielts.speaking.learner.srs.dto.SrsQueueResponse;
 import com.ielts.speaking.learner.srs.dto.SrsReviewResponse;
@@ -23,6 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
@@ -52,6 +54,7 @@ class SrsServiceTest {
     private VocabEntryRepository entryRepository;
     private FlashcardReviewRepository flashcardReviewRepository;
     private SrsReviewLogRepository logRepository;
+    private ApplicationEventPublisher eventPublisher;
     private SrsService service;
 
     @BeforeEach
@@ -61,8 +64,9 @@ class SrsServiceTest {
         entryRepository = Mockito.mock(VocabEntryRepository.class);
         flashcardReviewRepository = Mockito.mock(FlashcardReviewRepository.class);
         logRepository = Mockito.mock(SrsReviewLogRepository.class);
+        eventPublisher = Mockito.mock(ApplicationEventPublisher.class);
         service = new SrsService(mistakeRepository, mistakeReviewRepository, entryRepository,
-                flashcardReviewRepository, logRepository, new FsrsScheduler());
+                flashcardReviewRepository, logRepository, new FsrsScheduler(), eventPublisher);
         when(mistakeReviewRepository.save(any(MistakeReview.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         when(flashcardReviewRepository.save(any(FlashcardReview.class)))
@@ -169,6 +173,12 @@ class SrsServiceTest {
         assertEquals(3, log.getValue().getNextIntervalDays());
         assertNull(log.getValue().getPreviousStability());
         assertEquals(3.173, log.getValue().getStability());
+        ArgumentCaptor<SrsReviewedEvent> event = ArgumentCaptor.forClass(SrsReviewedEvent.class);
+        verify(eventPublisher).publishEvent(event.capture());
+        assertEquals("mistake", event.getValue().cardType());
+        assertEquals(mistake.getId(), event.getValue().cardId());
+        assertEquals(3, event.getValue().rating());
+        assertEquals(3, event.getValue().nextIntervalDays());
     }
 
     @Test

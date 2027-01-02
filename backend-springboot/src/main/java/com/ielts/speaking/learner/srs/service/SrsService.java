@@ -3,6 +3,7 @@ package com.ielts.speaking.learner.srs.service;
 import com.ielts.speaking.learner.mistake.entity.Mistake;
 import com.ielts.speaking.learner.mistake.entity.MistakeStatus;
 import com.ielts.speaking.learner.mistake.repository.MistakeRepository;
+import com.ielts.speaking.learner.events.event.SrsReviewedEvent;
 import com.ielts.speaking.learner.srs.dto.ReviewSrsCardRequest;
 import com.ielts.speaking.learner.srs.dto.SrsCardResponse;
 import com.ielts.speaking.learner.srs.dto.SrsNextIntervals;
@@ -30,6 +31,9 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
+import org.springframework.context.ApplicationEventPublisher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -43,6 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class SrsService {
 
+    private static final Logger log = LoggerFactory.getLogger(SrsService.class);
     private static final int DEFAULT_LIMIT = 50;
     private static final int MAX_LIMIT = 100;
 
@@ -52,6 +57,7 @@ public class SrsService {
     private final FlashcardReviewRepository flashcardReviewRepository;
     private final SrsReviewLogRepository logRepository;
     private final FsrsScheduler scheduler;
+    private final ApplicationEventPublisher eventPublisher;
 
     public SrsService(
             MistakeRepository mistakeRepository,
@@ -59,7 +65,8 @@ public class SrsService {
             VocabEntryRepository entryRepository,
             FlashcardReviewRepository flashcardReviewRepository,
             SrsReviewLogRepository logRepository,
-            FsrsScheduler scheduler
+            FsrsScheduler scheduler,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.mistakeRepository = mistakeRepository;
         this.mistakeReviewRepository = mistakeReviewRepository;
@@ -67,6 +74,7 @@ public class SrsService {
         this.flashcardReviewRepository = flashcardReviewRepository;
         this.logRepository = logRepository;
         this.scheduler = scheduler;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -285,6 +293,9 @@ public class SrsService {
         review.setUpdatedAt(now);
         MistakeReview saved = mistakeReviewRepository.save(review);
         writeLog(userId, SrsCardType.MISTAKE, mistake.getId(), rating, elapsed, previous, next, intervalDays, now);
+        log.debug("Publishing srs_reviewed for mistake card {} rating {}.", mistake.getId(), rating);
+        eventPublisher.publishEvent(new SrsReviewedEvent(
+                userId, SrsCardType.MISTAKE.wireName(), mistake.getId(), rating, intervalDays, now));
         return reviewResponse(SrsCardType.MISTAKE, mistake.getId(), rating, previous, saved, first);
     }
 
@@ -342,6 +353,9 @@ public class SrsService {
         review.setStreak(known ? value(review.getStreak()) + 1 : 0);
         FlashcardReview saved = flashcardReviewRepository.save(review);
         writeLog(userId, SrsCardType.PHRASE, entry.getId(), rating, elapsed, previous, next, intervalDays, now);
+        log.debug("Publishing srs_reviewed for phrase card {} rating {}.", entry.getId(), rating);
+        eventPublisher.publishEvent(new SrsReviewedEvent(
+                userId, SrsCardType.PHRASE.wireName(), entry.getId(), rating, intervalDays, now));
         return new PhraseOutcome(saved, previous, first);
     }
 

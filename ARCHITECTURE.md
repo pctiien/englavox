@@ -336,6 +336,19 @@ new/due now, and returns per-rating next-interval previews. The legacy vocabular
 endpoint remains and maps known=true to Good (3), known=false to Again (1), updating the same FSRS
 state and audit log.
 
+H2.7 uses the hybrid delivery recorded in GUIDELINE. UI-origin `feedback_viewed` and `fix_selected`
+continue through `POST /api/v1/learner/events`. Server-side events go through
+`LearningEventDomainListener`: the business service publishes a domain event inside its transaction,
+the listener runs after commit, and `LearningEventRecorder` writes through the validated event
+service in a `REQUIRES_NEW` transaction. This prevents an after-commit insert from joining the
+already-completed business transaction. Event failures are logged and never affect grading,
+scheduling or review responses. `srs_reviewed` comes from accepted SRS ratings. `retry_started`
+comes from `/api/v1/speaking/submit` when the optional, owner-validated `retry_source_job_id` and
+`retry_fix_id` form fields identify a linked mistake. On callback completion, `retry_completed` is
+derived from the stored retry-start event plus the two results' scores; it is not emitted again if
+an event for that retry already exists. Properties contain opaque IDs, type strings and numeric
+deltas only.
+
 H2.1 historical backfill is lazy and owner-scoped. `MistakeBackfillService` asks the
 `HistoricalResultSource` port for one requested source attempt or a bounded batch of the current
 user's completed results that lack an ingestion marker, then runs the same idempotent normalizer and

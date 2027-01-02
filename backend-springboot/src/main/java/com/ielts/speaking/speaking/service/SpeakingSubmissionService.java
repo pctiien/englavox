@@ -1,6 +1,11 @@
 package com.ielts.speaking.speaking.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ielts.speaking.learner.events.event.RetryStartedEvent;
+import com.ielts.speaking.learner.mistake.entity.Mistake;
+import com.ielts.speaking.learner.mistake.entity.MistakeType;
+import com.ielts.speaking.learner.mistake.repository.MistakeOccurrenceRepository;
+import com.ielts.speaking.learner.mistake.repository.MistakeRepository;
 import com.ielts.speaking.speaking.dto.SubmitAudioResponse;
 import com.ielts.speaking.identity.entity.PlanType;
 import com.ielts.speaking.quota.entity.QuotaSource;
@@ -11,6 +16,7 @@ import com.ielts.speaking.quota.repository.QuotaRepository;
 import com.ielts.speaking.speaking.repository.SpeakingSubmissionRepository;
 import com.ielts.speaking.identity.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,6 +33,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -47,6 +54,9 @@ public class SpeakingSubmissionService {
     private final S3Client s3Client;
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
+    private final MistakeRepository mistakeRepository;
+    private final MistakeOccurrenceRepository mistakeOccurrenceRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Value("${app.s3.bucket-name}")
     private String bucketName;
@@ -58,7 +68,10 @@ public class SpeakingSubmissionService {
             AudioDurationService durationService,
             S3Client s3Client,
             StringRedisTemplate redisTemplate,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            MistakeRepository mistakeRepository,
+            MistakeOccurrenceRepository mistakeOccurrenceRepository,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.userRepository = userRepository;
         this.quotaRepository = quotaRepository;
@@ -67,6 +80,9 @@ public class SpeakingSubmissionService {
         this.s3Client = s3Client;
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
+        this.mistakeRepository = mistakeRepository;
+        this.mistakeOccurrenceRepository = mistakeOccurrenceRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -76,6 +92,19 @@ public class SpeakingSubmissionService {
             String questionText,
             MultipartFile audioFile
     ) {
+        return submitSpeakingAudio(userId, ieltsPart, questionText, audioFile, null, null);
+    }
+
+    @Transactional
+    public SubmitAudioResponse submitSpeakingAudio(
+            UUID userId,
+            String ieltsPart,
+            String questionText,
+            MultipartFile audioFile,
+            UUID retrySourceJobId,
+            UUID retryFixId
+    ) {
+        RetryContext retry = validateRetry(userId, retrySourceJobId, retryFixId);
         Long queueSize = redisTemplate.opsForList().size(REDIS_QUEUE_KEY);
         if (queueSize != null && queueSize >= MAX_QUEUE_BACKLOG) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
@@ -152,6 +181,18 @@ public class SpeakingSubmissionService {
             );
             redisTemplate.opsForList().leftPush(REDIS_QUEUE_KEY, objectMapper.writeValueAsString(jobPayload));
 
+            if (retry != null) {
+                eventPublisher.publishEvent(new RetryStartedEvent(
+                        userId,
+                        retry.sourceId(),
+                        submissionId,
+                        retry.fixId(),
+                        retry.fixType(),
+                        retry.criterionKey(),
+                        ieltsPart,
+                        Instant.now()));
+            }
+
             return new SubmitAudioResponse(
                     submissionId.toString(),
                     SubmissionStatus.PENDING.name(),
@@ -168,6 +209,46 @@ public class SpeakingSubmissionService {
                 try { Files.deleteIfExists(tempFile); } catch (Exception ignored) {}
             }
         }
+    }
+
+    private RetryContext validateRetry(UUID userId, UUID sourceId, UUID fixId) {
+        if (sourceId == null && fixId == null) return null;
+        if (sourceId == null || fixId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "retry_source_job_id and retry_fix_id must be provided together.");
+        }
+        SpeakingSubmission source = submissionRepository.findByIdAndUserId(sourceId, userId)
+                .filter(candidate -> candidate.getStatus() == SubmissionStatus.COMPLETED)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Retry source attempt was not found."));
+        Mistake fix = mistakeRepository.findByIdAndUserId(fixId, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Retry fix was not found."));
+        boolean linked = mistakeOccurrenceRepository.findBySubmissionId(source.getId()).stream()
+                .anyMatch(occurrence -> fixId.equals(occurrence.getMistakeId()));
+        if (!linked) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Retry fix is not linked to the source attempt.");
+        }
+        String type = fix.getType().name().toLowerCase(Locale.ROOT);
+        String criterionKey = criterionKey(fix.getType());
+        return new RetryContext(source.getId(), fix.getId(), type, criterionKey);
+    }
+
+    private static String criterionKey(MistakeType type) {
+        return switch (type) {
+            case PRONUNCIATION -> "pronunciation";
+            case GRAMMAR -> "grammatical_range_accuracy";
+            case VOCABULARY -> "lexical_resource";
+        };
+    }
+
+    private record RetryContext(
+            UUID sourceId,
+            UUID fixId,
+            String fixType,
+            String criterionKey
+    ) {
     }
 
     private QuotaSource deductUserQuota(User user, boolean isProActive, int durationSeconds) {
