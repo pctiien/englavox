@@ -350,13 +350,22 @@ All routes require the learner access token. H2 responses use snake_case.
 - `POST /api/v1/learner/srs/reviews` with `{"card_type":"mistake|phrase","card_id":"...","rating":1..4}`
   — rating 1 Again, 2 Hard, 3 Good, 4 Easy.
 - `GET /api/v1/learner/practice-drills/<mistakeId>?set=A|B` — owner-scoped type-specific drill
-  definition (pronunciation word/chunk/minimal pair, grammar or vocabulary questions and next set).
-  Empty/unsupported mistakes return `available:false` with a reason; the endpoint is read-only and
-  does not consume quota.
-- The drill UI is `/practice?drill=<mistakeId>&set=A|B`. Pronunciation uses the existing single-word
-  Check Pronunciation flow and short shadowing with browser speech recognition (fallback: listen,
-  repeat and self-check). Sổ lỗi/Flashcard/one-fix CTAs use the drill; the full-answer retry below is
-  secondary.
+  definition (pronunciation word/chunk/long-shadowing passage, grammar or vocabulary questions, and
+  `next_set`). Vocabulary fallback returns `kind:"free_recall"` with `answer` and `placeholder`
+  plus the blanked context. Empty/unsupported mistakes return `available:false` with a reason; the
+  endpoint is read-only and does not consume quota.
+- `POST /api/v1/speaking/pronunciation-check/phrase` with multipart `text` and `audio` — queues a
+  transient short/long chunk phoneme check. The worker queue `phrase_check_queue` returns per-word
+  transcript, IPA, phoneme segments and word-match score through the existing
+  `GET /api/v1/speaking/pronunciation-check/<checkId>` poll. It is additive to the single-word
+  check, does not store audio in S3, and does not change DeepSeek grading, quota or SRS.
+- The drill UI is `/practice?drill=<mistakeId>&set=A|B`. Pronunciation has three steps: word
+  (with Nghe mẫu and manual stop/replay/send), short shadowing (transcript + IPA red mismatch +
+  word-match), and long shadowing (10–15s sample answer + transcript/score, no IPA). Both
+  shadowing steps require 80% word match; below that only nghe mẫu/thu lại are offered. The
+  self-rating box is at the bottom of the main card at every step. Flashcard mistake cards render the
+  same practice inline; the old “Luyện lỗi này” CTA is removed there. Sổ lỗi/one-fix still use the
+  drill; the full-answer retry below is the secondary option.
 - Focused retry reuses `POST /api/v1/speaking/submit`; add optional form fields
   `retry_source_job_id` and `retry_fix_id` (the fix must be linked to that source). This emits
   `retry_started`, and the completed callback emits `retry_completed`; quota, grading and the worker
@@ -372,7 +381,7 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 153 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+Expected: 157 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
 roleplay scenario config loading, level-specific prompting, validation/quota, account roleplay
 quota fields, the DeepSeek roleplay client, plus H1a learner profile, vocabulary/SRS, mock/roleplay
 session, event ingestion and legacy-import service tests).

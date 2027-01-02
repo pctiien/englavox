@@ -37,6 +37,23 @@ export interface PhonemeScore {
   ok: boolean;
 }
 
+export interface PhrasePhoneme {
+  phone: string;
+  ipa: string;
+  score: number;
+  ok: boolean;
+}
+
+export interface PhraseWordResult {
+  expected: string;
+  heard: string | null;
+  matched: boolean;
+  expected_ipa: string;
+  heard_ipa: string | null;
+  phonemes: PhrasePhoneme[];
+  score: number;
+}
+
 export interface PronunciationCheckResult {
   check_id?: string;
   status: "PENDING" | "COMPLETED" | "FAILED";
@@ -51,6 +68,21 @@ export interface PronunciationCheckResult {
   error?: string;
 }
 
+export interface PhrasePronunciationCheckResult {
+  check_id?: string;
+  status: "PENDING" | "COMPLETED" | "FAILED";
+  result?: {
+    text: string;
+    transcript: string;
+    word_match_score: number;
+    matched_words: number;
+    total_words: number;
+    words: PhraseWordResult[];
+    check_type: "phrase";
+  };
+  error?: string;
+}
+
 export function startPronunciationCheck(word: string, audio: Blob, filename = "word.webm") {
   const fd = new FormData();
   fd.append("word", word);
@@ -59,6 +91,16 @@ export function startPronunciationCheck(word: string, audio: Blob, filename = "w
     method: "POST",
     formData: fd,
   });
+}
+
+export function startPhrasePronunciationCheck(text: string, audio: Blob, filename = "phrase.webm") {
+  const fd = new FormData();
+  fd.append("text", text);
+  fd.append("audio", audio, filename);
+  return apiFetch<{ check_id: string; status: string }>(
+    "/api/v1/speaking/pronunciation-check/phrase",
+    { method: "POST", formData: fd }
+  );
 }
 
 /** Get IPA transcription for English text (via worker g2p). */
@@ -70,6 +112,12 @@ export function getIpaForText(text: string) {
 
 export function getPronunciationCheck(checkId: string) {
   return apiFetch<PronunciationCheckResult>(`/api/v1/speaking/pronunciation-check/${checkId}`);
+}
+
+export function getPhrasePronunciationCheck(checkId: string) {
+  return apiFetch<PhrasePronunciationCheckResult>(
+    `/api/v1/speaking/pronunciation-check/${checkId}`
+  );
 }
 
 export function getHistory() {

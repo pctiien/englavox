@@ -319,8 +319,10 @@ export interface ApiDrillQuestion {
   context: string | null;
   highlight: string | null;
   options: ApiDrillOption[];
-  correct_option_id: string;
+  correct_option_id: string | null;
   explanation: string | null;
+  answer: string | null;
+  placeholder: string | null;
 }
 
 export interface ApiDrillMinimalPair {
@@ -328,6 +330,11 @@ export interface ApiDrillMinimalPair {
   distractor: string;
   target_ipa: string;
   distractor_ipa: string;
+}
+
+export interface ApiDrillLongShadowing {
+  text: string;
+  source: "sample_answer" | "source_transcript";
 }
 
 export interface ApiDrillPronunciation {
@@ -339,6 +346,7 @@ export interface ApiDrillPronunciation {
   minimal_pair: ApiDrillMinimalPair | null;
   chunk: string | null;
   source_excerpt: string | null;
+  long_shadowing: ApiDrillLongShadowing | null;
 }
 
 export interface ApiPracticeDrill {

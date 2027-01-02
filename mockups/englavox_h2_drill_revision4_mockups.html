@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglaVox H2 — Luyện lỗi revision 4.3 — owner review mockups</title>
+<style>
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #e9eef4;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; }
+  .doc-header { max-width: 1440px; margin: 0 auto; padding: 40px 40px 12px; }
+  .doc-header h1 { font-size: 30px; letter-spacing: -.03em; margin: 0 0 8px; }
+  .doc-header p { margin: 0 0 6px; color: #475569; font-size: 14px; line-height: 1.55; max-width: 980px; }
+  .doc-header .doc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .doc-badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700; }
+  .doc-badge.green { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
+  .capture { width: 1440px; margin: 0 auto 34px; }
+  .capture.mobile { width: 390px; }
+  .capture-label { padding: 14px 2px 9px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #64748b; }
+  .capture-label b { color: #0f172a; }
+
+  /* ── App design tokens (from frontend/src/app/globals.css) ───────────── */
+  .artboard {
+    --brand: #10b981; --brand-deep: #059669; --brand-soft: #ecfdf5; --mint: #6ee7b7;
+    --amber: #f97316; --amber-deep: #c2410c; --amber-soft: #fff7ed;
+    --ink: #0f172a; --muted: #64748b; --page: #f8fafc; --line: #e2e8f0;
+    --surface: #ffffff; --surface-2: #f8fafc; --surface-3: #f1f5f9;
+    --danger: #f43f5e; --danger-soft: #fff1f2;
+    position: relative; overflow: hidden; width: 100%;
+    background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.45;
+    box-shadow: 0 16px 46px rgba(15, 23, 42, .12);
+  }
+  .artboard[data-theme="dark"] {
+    --brand: #10b981; --brand-deep: #6ee7b7; --brand-soft: #064e3b; --mint: #6ee7b7;
+    --amber: #fb923c; --amber-deep: #fdba74; --amber-soft: #431e11;
+    --ink: #e8f1eb; --muted: #94a3b8; --page: #090f0d; --line: #28342e;
+    --surface: #101815; --surface-2: #0c1310; --surface-3: #18221d;
+    --danger: #fb7185; --danger-soft: #3e151c;
+  }
+  .artboard svg { display: block; }
+  .app { display: flex; min-height: 940px; }
+  /* Sidebar */
+  .sidebar { width: 240px; flex: 0 0 240px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 16px 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 22px; }
+  .brand img { width: 36px; height: 36px; border-radius: 11px; }
+  .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -.03em; }
+  .nav-group-label { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: var(--muted); padding: 12px 10px 7px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: var(--muted); font-size: 13.5px; font-weight: 500; margin-bottom: 2px; }
+  .nav-item svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  .nav-item.active { background: var(--brand-soft); color: var(--brand-deep); font-weight: 700; box-shadow: inset 3px 0 0 var(--brand); }
+  .side-bottom { margin-top: auto; padding-top: 24px; }
+  .quota-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; margin-bottom: 12px; }
+  .quota-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .quota-row b { color: var(--ink); font-size: 12.5px; }
+  .quota-bar { height: 4px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+  .quota-bar i { display: block; width: 14%; height: 100%; background: var(--brand); border-radius: inherit; }
+  .acct-card { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-deep); font-size: 11px; font-weight: 800; flex: 0 0 34px; }
+  .acct-name { font-size: 12px; font-weight: 700; line-height: 1.3; }
+  .acct-sub { font-size: 11px; color: var(--muted); }
+  /* Topbar */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { height: 64px; flex: 0 0 64px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 30px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line); background: var(--surface); color: var(--muted); white-space: nowrap; }
+  .pill.amber { background: var(--amber-soft); border-color: transparent; color: var(--amber-deep); }
+  .pill svg { width: 14px; height: 14px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; padding: 0; }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .top-link { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 0 4px; }
+  .topbar .avatar { width: 36px; height: 36px; flex-basis: 36px; }
+  /* Content */
+  .content { padding: 26px 34px 46px; flex: 1; min-width: 0; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+  .page-title { font-size: 24px; font-weight: 800; letter-spacing: -.025em; margin: 0; }
+  .sub { font-size: 13px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+  .back { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
+  .back svg { width: 14px; height: 14px; }
+  .tabs { display: inline-flex; background: var(--surface-3); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 2px; margin-bottom: 15px; }
+  .tab { border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; }
+  .tab.active { background: var(--surface); color: var(--brand-deep); box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+  .tab .count { font-size: 10.5px; font-weight: 800; background: var(--surface-3); color: var(--muted); border-radius: 999px; padding: 1px 6px; }
+  .tab.active .count { background: var(--brand-soft); color: var(--brand-deep); }
+  .filter-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+  .segmented { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .seg { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; }
+  .seg.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .sort-note { font-size: 11.5px; color: var(--muted); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+  .session-card { padding: 15px 18px; margin-bottom: 10px; }
+  .session-card.active-card { border-color: rgba(16, 185, 129, .45); background: linear-gradient(180deg, var(--brand-soft), var(--surface) 78%); }
+  .pin-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .11em; color: var(--brand-deep); margin-bottom: 9px; }
+  .pin-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px rgba(16, 185, 129, .14); }
+  .session-line { display: flex; align-items: center; gap: 13px; }
+  .icon-tile { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-3); color: var(--muted); flex: 0 0 42px; }
+  .icon-tile.brand { background: var(--brand-soft); color: var(--brand-deep); }
+  .icon-tile.danger { background: var(--danger-soft); color: var(--danger); }
+  .icon-tile.amber { background: var(--amber-soft); color: var(--amber-deep); }
+  .icon-tile svg { width: 20px; height: 20px; }
+  .session-info { flex: 1; min-width: 0; }
+  .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .title-row h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+  .meta { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); opacity: .6; }
+  .preview { font-size: 12.5px; color: var(--muted); margin: 5px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .chevron { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--muted); flex: 0 0 34px; }
+  .chevron svg { width: 15px; height: 15px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; background: var(--surface-3); color: var(--muted); white-space: nowrap; }
+  .chip-brand { background: var(--brand-soft); color: var(--brand-deep); }
+  .chip-amber { background: var(--amber-soft); color: var(--amber-deep); }
+  .chip-danger { background: var(--danger-soft); color: var(--danger); }
+  .btn { border: 0; font-size: 12.5px; font-weight: 700; padding: 9px 14px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; line-height: 1.25; }
+  .btn svg { width: 15px; height: 15px; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-outline { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+  .btn-ghost { background: transparent; color: var(--muted); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+  .btn[disabled] { background: var(--surface-3); color: var(--muted); border-color: var(--line); }
+  .btn-lg { font-size: 13px; padding: 11px 17px; border-radius: 12px; }
+  .btn-block { width: 100%; }
+  .callout { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(16, 185, 129, .32); background: var(--brand-soft); margin-bottom: 16px; }
+  .callout .callout-title { font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+  .callout .callout-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .callout .grow { flex: 1; min-width: 0; }
+  .callout img.mascot { width: 58px; height: auto; flex: 0 0 58px; }
+  /* Detail */
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+  .transcript { overflow: hidden; }
+  .transcript-head { display: flex; align-items: center; gap: 11px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .transcript-head .avatar { width: 34px; height: 34px; flex-basis: 34px; background: var(--surface); border: 1px solid var(--line); padding: 5px; }
+  .transcript-head .avatar img { width: 100%; height: 100%; object-fit: contain; }
+  .transcript-head h3 { margin: 0; font-size: 14px; font-weight: 800; }
+  .transcript-head .meta { margin-top: 1px; }
+  .transcript-body { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+  .bubble-row { display: flex; align-items: flex-end; gap: 9px; max-width: 86%; }
+  .bubble-row.user { margin-left: auto; flex-direction: row-reverse; }
+  .bubble-av { width: 28px; height: 28px; border-radius: 50%; flex: 0 0 28px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-deep); font-size: 9.5px; font-weight: 800; }
+  .bubble-av img { width: 20px; height: 20px; object-fit: contain; }
+  .bubble-col { display: flex; flex-direction: column; gap: 4px; }
+  .bubble { padding: 10px 14px; border-radius: 16px; border-bottom-left-radius: 5px; background: var(--surface-3); color: var(--ink); font-size: 13.5px; line-height: 1.5; }
+  .bubble-row.user .bubble { background: var(--brand); color: #fff; border-bottom-left-radius: 16px; border-bottom-right-radius: 5px; }
+  .bubble-row.user .bubble-col { align-items: flex-end; }
+  .bubble-time { font-size: 10px; color: var(--muted); }
+  .info-card { padding: 18px; }
+  .info-card h3 { margin: 0 0 12px; font-size: 13px; font-weight: 800; letter-spacing: .01em; }
+  .info-row { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+  .info-row:last-of-type { border-bottom: 0; }
+  .info-row .k { color: var(--muted); }
+  .info-row .v { font-weight: 700; text-align: right; }
+  .info-divider { height: 1px; background: var(--line); margin: 14px 0; }
+  .note { display: flex; gap: 9px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .note svg { width: 15px; height: 15px; flex: 0 0 15px; margin-top: 1px; }
+  .note b { color: var(--ink); font-weight: 700; }
+  /* Privacy */
+  .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; margin-bottom: 16px; }
+  .stat { padding: 13px 15px; }
+  .stat .k { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font-size: 24px; font-weight: 800; letter-spacing: -.03em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .s { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 16px; }
+  .action-card { padding: 18px; display: flex; gap: 13px; align-items: flex-start; }
+  .action-card .icon-tile { flex-basis: 40px; width: 40px; height: 40px; }
+  .action-card h3 { margin: 1px 0 4px; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .action-card p { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .action-card.danger { border-color: rgba(244, 63, 94, .28); }
+  .action-card .fine { font-size: 11px; color: var(--muted); margin: 9px 0 0; }
+  .recordings { padding: 18px 20px; }
+  .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+  .section-head h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .section-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .rec-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); margin-top: 12px; }
+  .rec-play { width: 36px; height: 36px; flex-basis: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--brand-deep); display: grid; place-items: center; }
+  .rec-play svg { width: 14px; height: 14px; }
+  .rec-info { flex: 1; min-width: 0; }
+  .rec-info .t { font-size: 13px; font-weight: 700; }
+  .rec-info .m { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .rec-actions { display: flex; align-items: center; gap: 8px; }
+  /* Modal / toasts */
+  .modal-layer { position: absolute; inset: 0; background: rgba(15, 23, 42, .46); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 40; }
+  .modal { width: 540px; max-width: 100%; background: var(--surface); border-radius: 20px; padding: 22px; box-shadow: 0 28px 70px rgba(15, 23, 42, .32); border: 1px solid var(--line); }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+  .modal-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: .11em; color: var(--danger); text-transform: uppercase; margin-bottom: 7px; }
+  .modal h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+  .modal p { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 9px 0 0; }
+  .modal .close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; flex: 0 0 30px; }
+  .modal .close svg { width: 13px; height: 13px; }
+  .modal .keep { display: flex; flex-direction: column; gap: 6px; margin-top: 13px; }
+  .modal .keep .row { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--muted); }
+  .modal .keep .row svg { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 2px; }
+  .modal .keep .row.bad svg { color: var(--danger); }
+  .modal .keep .row.ok svg { color: var(--brand); }
+  .consent { display: flex; gap: 10px; align-items: flex-start; padding: 12px 13px; border-radius: 12px; background: var(--danger-soft); margin-top: 14px; }
+  .checkbox { width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid var(--danger); background: var(--surface); display: grid; place-items: center; flex: 0 0 17px; margin-top: 1px; font-size: 10px; font-weight: 900; color: #fff; }
+  .checkbox.checked { background: var(--danger); }
+  .consent .txt { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+  .consent .subtxt { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+  .modal-foot .link { margin-right: auto; font-size: 12px; font-weight: 700; color: var(--brand-deep); }
+  .toast-stack { display: flex; flex-direction: column; gap: 10px; }
+  .toast { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 13px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 34px rgba(15, 23, 42, .15); width: 360px; max-width: 100%; }
+  .toast .t-icon { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 26px; }
+  .toast .t-icon svg { width: 14px; height: 14px; }
+  .toast .t-title { font-size: 12.5px; font-weight: 800; }
+  .toast .t-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+  .toast.success .t-icon { background: var(--brand-soft); color: var(--brand-deep); }
+  .toast.error .t-icon { background: var(--danger-soft); color: var(--danger); }
+  /* Skeleton / empty / error */
+  .skel { border-radius: 8px; background: var(--surface-3); position: relative; overflow: hidden; }
+  .skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent); }
+  .skel-row { display: flex; align-items: center; gap: 13px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .skel-row:last-child { border-bottom: 0; }
+  .empty { text-align: center; padding: 26px 18px 30px; }
+  .empty .orb { width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-deep); }
+  .empty .orb svg { width: 25px; height: 25px; }
+  .empty h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .empty p { margin: 6px auto 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 330px; }
+  .empty.error .orb { background: var(--danger-soft); color: var(--danger); }
+  /* States library */
+  .states-pad { padding: 26px 34px 36px; }
+  .states-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .states-head p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .state-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .state-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 17px; min-height: 310px; display: flex; flex-direction: column; }
+  .state-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .state-label .n { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--brand-deep); }
+  .state-title { font-size: 13px; font-weight: 800; margin-bottom: 2px; }
+  .state-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+  .state-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .mini-list .mini-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .mini-list .mini-row:last-child { border-bottom: 0; }
+  .mini-list .mini-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--surface-3); flex: 0 0 32px; display: grid; place-items: center; color: var(--muted); }
+  .mini-list .mini-icon svg { width: 15px; height: 15px; }
+  .toast-demo { display: flex; flex-direction: column; gap: 10px; }
+  .toast-demo .toast { width: 100%; box-shadow: none; background: var(--surface-2); }
+  /* Resume card */
+  .resume { border-color: rgba(16, 185, 129, .45); background: linear-gradient(180deg, var(--brand-soft), var(--surface) 72%); padding: 17px 18px; margin-bottom: 16px; }
+  .resume .pin-row { margin-bottom: 11px; }
+  .resume .resume-line { display: flex; align-items: flex-start; gap: 13px; }
+  .resume .icon-tile { width: 46px; height: 46px; flex-basis: 46px; background: var(--surface); border: 1px solid rgba(16, 185, 129, .25); }
+  .resume h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+  .resume .quote { margin: 9px 0 0; padding: 9px 12px; border-left: 3px solid var(--brand); background: var(--surface); border-radius: 0 10px 10px 0; font-size: 12.5px; color: var(--muted); font-style: italic; }
+  .resume .resume-actions { display: flex; gap: 8px; margin-top: 14px; padding-left: 59px; }
+  .scenario-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 12px; }
+  .scenario { padding: 15px 16px; }
+  .scenario .sc-top { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted); font-weight: 700; margin-bottom: 9px; }
+  .scenario h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .scenario p { margin: 4px 0 12px; font-size: 12px; color: var(--muted); line-height: 1.45; min-height: 35px; }
+  .scenario .lvl { font-size: 9.5px; font-weight: 800; letter-spacing: .07em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .scenario .sel { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; margin-bottom: 8px; background: var(--surface); }
+  .scenario .sel svg { width: 13px; height: 13px; color: var(--muted); }
+  /* Mobile */
+  .m-app { display: flex; min-height: 820px; background: var(--page); }
+  .m-rail { width: 64px; flex: 0 0 64px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 16px 0 14px; gap: 4px; }
+  .m-rail .brand { padding: 0 0 18px; }
+  .m-rail .brand img { width: 34px; height: 34px; border-radius: 10px; }
+  .m-rail .rail-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+  .rail-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--muted); }
+  .rail-icon svg { width: 18px; height: 18px; }
+  .rail-icon.active { background: var(--brand-soft); color: var(--brand-deep); }
+  .m-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .m-topbar { height: 64px; flex: 0 0 64px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 14px; }
+  .m-topbar .icon-btn { width: 34px; height: 34px; }
+  .m-topbar .top-link { font-size: 11.5px; }
+  .m-topbar .avatar { width: 34px; height: 34px; flex-basis: 34px; }
+  .m-content { padding: 18px 16px 34px; flex: 1; min-width: 0; }
+  .m-content .page-title { font-size: 21px; }
+  .m-content .content-pad { padding: 0; }
+  .m-tabs { display: flex; gap: 4px; background: var(--surface-3); border: 1px solid var(--line); border-radius: 999px; padding: 4px; margin-bottom: 13px; }
+  .m-tab { flex: 1; border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 7px 4px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+  .m-tab.active { background: var(--surface); color: var(--brand-deep); box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+  .m-tab .count { font-size: 9.5px; font-weight: 800; background: var(--surface-3); color: var(--muted); border-radius: 999px; padding: 1px 5px; }
+  .m-tab.active .count { background: var(--brand-soft); color: var(--brand-deep); }
+  .m-seg-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .m-seg { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 700; }
+  .m-seg.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .m-session { padding: 13px 14px; margin-bottom: 10px; }
+  .m-session .session-line { align-items: flex-start; gap: 10px; }
+  .m-session .icon-tile { width: 36px; height: 36px; flex-basis: 36px; border-radius: 10px; }
+  .m-session .icon-tile svg { width: 17px; height: 17px; }
+  .m-session h3 { font-size: 13.5px; }
+  .m-session .meta { font-size: 11px; gap: 4px; }
+  .m-session .preview { font-size: 11.5px; margin-top: 4px; }
+  .m-session .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .m-session .actions .btn { padding: 9px 8px; font-size: 11.5px; border-radius: 10px; }
+  .m-detail .transcript-body { padding: 14px; gap: 12px; }
+  .m-detail .bubble-row { max-width: 94%; }
+  .m-detail .bubble { font-size: 12.5px; padding: 9px 11px; }
+  .m-detail .detail-grid { display: block; }
+  .m-detail .info-card { margin-top: 12px; }
+  .m-actions { display: flex; gap: 8px; margin-bottom: 13px; }
+  .m-actions .btn { flex: 1; font-size: 11.5px; padding: 9px 8px; }
+  .m-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
+  .m-stat { padding: 11px 13px; }
+  .m-stat .v { font-size: 21px; }
+  .m-action-card { padding: 14px; margin-bottom: 11px; }
+  .m-action-card .action-card h3 { font-size: 14px; }
+  .m-action-card .action-card p { font-size: 12px; }
+  .m-rec-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .m-rec-actions .btn { flex: 1; }
+  .m-rail-spacer { flex: 1; }
+  .m-rail .rail-avatar { margin-top: auto; }
+  .m-resume .resume-actions { padding-left: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .m-hero { display: flex; align-items: center; gap: 10px; padding: 13px 14px; border-radius: 15px; border: 1px solid rgba(16, 185, 129, .32); background: var(--brand-soft); margin-bottom: 13px; }
+  .m-hero .grow { flex: 1; }
+  .m-hero .callout-title { font-size: 12.5px; font-weight: 800; }
+  .m-hero .callout-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .m-hero img { width: 46px; height: auto; }
+  .m-scenario { padding: 13px 14px; margin-bottom: 10px; }
+  .m-scenario .session-line { align-items: center; }
+  .m-scenario .icon-tile { width: 36px; height: 36px; flex-basis: 36px; border-radius: 10px; }
+  .m-scenario h3 { font-size: 13.5px; margin: 0; }
+  .m-scenario .meta { font-size: 11px; margin-top: 2px; }
+  .m-scenario .btn { margin-top: 10px; width: 100%; padding: 9px; font-size: 11.5px; }
+  .m-modal-layer { position: absolute; inset: 0; background: rgba(15, 23, 42, .46); display: flex; align-items: flex-end; justify-content: center; padding: 10px; z-index: 40; }
+  .m-sheet { width: 100%; background: var(--surface); border-radius: 20px; padding: 18px; border: 1px solid var(--line); box-shadow: 0 -16px 50px rgba(15, 23, 42, .3); max-height: 96%; overflow: hidden; }
+  .m-sheet h2 { font-size: 17px; }
+  .m-sheet p { font-size: 12px; }
+  .m-sheet .modal-head { margin-bottom: 8px; }
+  .m-sheet .close { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; flex: 0 0 28px; }
+  .m-sheet .close svg { width: 12px; height: 12px; }
+  .m-sheet .keep { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .m-sheet .keep .row { display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .m-sheet .keep .row svg { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 2px; }
+  .m-sheet .keep .row.bad svg { color: var(--danger); }
+  .m-sheet .keep .row.ok svg { color: var(--brand); }
+  .m-sheet .consent { margin-top: 12px; padding: 10px 11px; }
+  .m-sheet .consent .txt { font-size: 11.5px; }
+  .m-sheet .btn { padding: 9px 12px; font-size: 12px; }
+  .m-sheet .keep .row { font-size: 11.5px; }
+  .m-sheet .modal-foot { flex-wrap: wrap; }
+  .m-sheet .modal-foot .link { flex: 1 0 100%; margin-bottom: 4px; }
+  .hidden { display: none !important; }
+
+  /* ── H2: one-fix, retry, mistake bank, SRS ─────────────────────────── */
+  .artboard {
+    --type-pron: #6d28d9; --type-pron-soft: #f3e8ff;
+    --type-grammar: #1d4ed8; --type-grammar-soft: #eff6ff;
+    --type-vocab: #b45309; --type-vocab-soft: #fff7ed;
+  }
+  .artboard[data-theme="dark"] {
+    --type-pron: #c4b5fd; --type-pron-soft: #2e1065;
+    --type-grammar: #93c5fd; --type-grammar-soft: #172554;
+    --type-vocab: #fdba74; --type-vocab-soft: #431e11;
+  }
+  .two-col { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr); gap: 18px; align-items: start; }
+  .panel { padding: 18px; }
+  .panel h3 { margin: 0 0 4px; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .panel p { margin: 0; }
+  .fix-card { position: relative; overflow: hidden; border: 1px solid rgba(16, 185, 129, .38); border-radius: 18px; background: linear-gradient(135deg, var(--surface) 0%, var(--brand-soft) 100%); padding: 18px 20px; margin-bottom: 16px; }
+  .fix-card::after { content: ""; position: absolute; right: -46px; top: -58px; width: 190px; height: 190px; border-radius: 50%; background: var(--brand-soft); opacity: .55; pointer-events: none; }
+  .fix-card.positive { border-color: rgba(16, 185, 129, .32); background: linear-gradient(135deg, var(--surface) 0%, var(--brand-soft) 100%); }
+  .fix-kicker { position: relative; z-index: 1; display: flex; align-items: center; gap: 7px; margin-bottom: 9px; color: var(--brand-deep); font-size: 10.5px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+  .fix-main { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 14px; }
+  .fix-icon { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 14px; display: grid; place-items: center; background: var(--brand); color: #fff; box-shadow: 0 12px 26px -16px rgba(5, 150, 105, .9); }
+  .fix-icon svg { width: 22px; height: 22px; }
+  .fix-body { min-width: 0; flex: 1; }
+  .fix-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.025em; line-height: 1.25; }
+  .fix-why { margin: 6px 0 0; max-width: 860px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .fix-evidence { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .evidence { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); padding: 4px 9px; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .evidence svg { width: 13px; height: 13px; }
+  .fix-side { flex: 0 0 auto; }
+  .fix-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; }
+  .source-link { display: inline-flex; align-items: center; gap: 5px; color: var(--brand-deep); font-size: 12px; font-weight: 700; cursor: default; }
+  .source-link svg { width: 14px; height: 14px; }
+  .play-strip { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-2); padding: 9px 11px; margin: 12px 0; }
+  .play-dot { width: 31px; height: 31px; flex: 0 0 31px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; }
+  .play-dot svg { width: 13px; height: 13px; }
+  .wave-line { display: flex; align-items: center; gap: 3px; flex: 1; height: 24px; overflow: hidden; }
+  .wave-line i { display: block; width: 3px; border-radius: 99px; background: var(--brand); opacity: .45; }
+  .time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .answer-text { margin: 0; color: var(--ink); font-size: 13.5px; line-height: 1.7; }
+  .answer-text mark { border-radius: 4px; background: var(--amber-soft); color: var(--amber-deep); padding: 1px 3px; font-weight: 700; }
+  .score-big { margin-top: 8px; font-size: 38px; font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+  .score-big span { margin-left: 2px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0; }
+  .criteria-list { display: flex; flex-direction: column; gap: 11px; margin: 16px 0; }
+  .criteria-row { display: flex; align-items: center; gap: 10px; }
+  .criteria-label { width: 124px; flex: 0 0 124px; color: var(--muted); font-size: 12px; }
+  .criteria-bar { height: 6px; flex: 1; overflow: hidden; border-radius: 99px; background: var(--surface-3); }
+  .criteria-bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+  .criteria-val { width: 30px; flex: 0 0 30px; text-align: right; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .compare-card { padding: 16px 17px; }
+  .compare-card .when { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+  .compare-card .big { margin-top: 8px; font-size: 36px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .compare-card.current { border-color: rgba(16, 185, 129, .42); background: linear-gradient(180deg, var(--brand-soft), var(--surface) 80%); }
+  .delta { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 7px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+  .delta.up { background: var(--brand-soft); color: var(--brand-deep); }
+  .delta.down { background: var(--danger-soft); color: var(--danger); }
+  .delta.zero { background: var(--surface-3); color: var(--muted); }
+  .compare-table { display: flex; flex-direction: column; }
+  .compare-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .compare-row:last-child { border-bottom: 0; }
+  .compare-row .name { min-width: 0; flex: 1; color: var(--muted); font-size: 12.5px; }
+  .compare-row .old { width: 30px; text-align: right; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .compare-row .arrow { color: var(--muted); display: inline-flex; }
+  .compare-row .arrow svg { width: 12px; height: 12px; }
+  .compare-row .new { width: 34px; text-align: right; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .compare-row .delta { margin-left: 4px; }
+  .compare-row.is-improved .name { color: var(--ink); font-weight: 700; }
+  .steps { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .steps .done { color: var(--brand-deep); }
+  .steps .current { color: var(--ink); }
+  .steps .sep { width: 22px; height: 1px; background: var(--line); }
+  .focus-fix { display: flex; align-items: flex-start; gap: 11px; border: 1px solid rgba(16, 185, 129, .3); border-radius: 14px; background: var(--brand-soft); padding: 13px 15px; margin-bottom: 16px; }
+  .focus-fix .icon-tile { width: 38px; height: 38px; flex-basis: 38px; border-radius: 11px; background: var(--surface); }
+  .focus-fix .grow { min-width: 0; flex: 1; }
+  .focus-fix .k { color: var(--brand-deep); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .focus-fix .t { margin-top: 3px; font-size: 14px; font-weight: 800; }
+  .focus-fix .d { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .retry-question { margin: 10px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -.025em; }
+  .recorder-zone { display: flex; flex-direction: column; align-items: center; border: 1px dashed rgba(16, 185, 129, .42); border-radius: 16px; background: var(--brand-soft); padding: 22px 16px 18px; margin-top: 14px; }
+  .mic-circle { width: 78px; height: 78px; flex: 0 0 78px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; box-shadow: 0 0 0 10px rgba(16, 185, 129, .12); margin-bottom: 12px; }
+  .mic-circle svg { width: 28px; height: 28px; }
+  .recorder-zone b { font-size: 15px; }
+  .muted-small { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+  .wave-demo { display: flex; align-items: center; gap: 3px; height: 24px; margin: 10px 0; }
+  .wave-demo i { display: block; width: 3px; border-radius: 99px; background: var(--brand); opacity: .5; }
+  .quota-chip { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); padding: 5px 10px; font-size: 11px; font-weight: 700; }
+  .quota-chip svg { width: 13px; height: 13px; }
+  .type-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+  .type-chip svg { width: 12px; height: 12px; }
+  .type-pron { background: var(--type-pron-soft); color: var(--type-pron); }
+  .type-grammar { background: var(--type-grammar-soft); color: var(--type-grammar); }
+  .type-vocab { background: var(--type-vocab-soft); color: var(--type-vocab); }
+  .mistake-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
+  .filter-group { display: flex; align-items: center; gap: 6px; }
+  .filter-label { color: var(--muted); font-size: 11px; font-weight: 700; }
+  .filter-select { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); padding: 7px 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .filter-select svg { width: 12px; height: 12px; color: var(--muted); }
+  .mistake-card { display: flex; align-items: flex-start; gap: 16px; padding: 14px 16px; margin-bottom: 10px; }
+  .mistake-main { min-width: 0; flex: 1; }
+  .mistake-card h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .mistake-source { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px; color: var(--muted); font-size: 11.5px; }
+  .mistake-source .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); opacity: .6; }
+  .mistake-evidence { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+  .mistake-quote { margin: 0; border-left: 3px solid var(--line); background: var(--surface-2); border-radius: 0 9px 9px 0; padding: 8px 11px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .mistake-quote b { color: var(--ink); }
+  .mistake-quote .arrow { padding: 0 4px; color: var(--muted); }
+  .mistake-actions { display: flex; flex: 0 0 130px; flex-direction: column; align-items: stretch; gap: 6px; }
+  .btn-sm { padding: 6px 10px; border-radius: 9px; font-size: 11px; }
+  .vocab-entry-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .vocab-entry-actions .btn .count { border-radius: 999px; background: var(--brand-soft); color: var(--brand-deep); padding: 1px 6px; font-size: 10px; }
+  .vocab-note { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 14px; }
+  .vocab-notebook { padding: 16px 18px; }
+  .vocab-notebook h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .vocab-word-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 28px; margin-top: 10px; }
+  .vocab-word { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--line); padding: 9px 0; }
+  .vocab-word b { font-size: 13px; }
+  .vocab-word span { color: var(--muted); font-size: 11.5px; text-align: right; }
+  .srs-card { padding: 22px 24px; }
+  .srs-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin-bottom: 15px; }
+  .srs-head .left { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+  .srs-title { margin: 0; font-size: 29px; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; }
+  .srs-ipa { margin-top: 4px; color: var(--brand-deep); font-family: Georgia, serif; font-size: 15px; font-weight: 700; }
+  .srs-meaning { margin-top: 12px; font-size: 16px; font-weight: 700; }
+  .srs-context-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 13px 14px; margin: 14px 0; }
+  .srs-context-card .k { margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .srs-context-card .v { font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .srs-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .rating-label { margin-top: 18px; color: var(--muted); font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .rating-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 9px; }
+  .rating-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 10px 6px; text-align: center; }
+  .rating-btn b { font-size: 12.5px; font-weight: 800; }
+  .rating-btn small { color: var(--muted); font-size: 10px; font-weight: 700; }
+  .queue-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--line); padding: 9px 0; color: var(--muted); font-size: 12.5px; }
+  .queue-row b { color: var(--ink); font-size: 14px; }
+  .queue-total { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; color: var(--ink); font-size: 12.5px; font-weight: 800; }
+  .schedule-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 8px 0; color: var(--muted); font-size: 12px; }
+  .schedule-row:last-of-type { border-bottom: 0; }
+  .attempts-card { overflow: hidden; }
+  .attempts-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 14px 18px; }
+  .attempts-head h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .attempt-row { display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding: 14px 18px; }
+  .attempt-row:last-child { border-bottom: 0; }
+  .attempt-row.current { background: linear-gradient(90deg, transparent, rgba(16, 185, 129, .045)); }
+  .attempt-num { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); color: var(--brand-deep); font-size: 11px; font-weight: 800; margin-top: 2px; }
+  .attempt-row.current .attempt-num { background: var(--brand); color: #fff; }
+  .attempt-main { min-width: 0; flex: 1; }
+  .attempt-main .title-row { gap: 8px; }
+  .attempt-main .title-row b { font-size: 13px; }
+  .attempt-scores { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; color: var(--muted); font-size: 11.5px; }
+  .attempt-scores b { color: var(--ink); }
+  .attempt-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: 0 0 auto; }
+  .schedule-note { margin-top: 12px; }
+  .m-fix { padding: 13px 14px; margin-bottom: 12px; border-radius: 15px; }
+  .m-fix::after { width: 120px; height: 120px; right: -40px; top: -50px; }
+  .m-fix .fix-main { gap: 10px; }
+  .m-fix .fix-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; }
+  .m-fix .fix-icon svg { width: 18px; height: 18px; }
+  .m-fix .fix-title { font-size: 15px; }
+  .m-fix .fix-why { margin-top: 5px; font-size: 11.5px; line-height: 1.45; }
+  .m-fix .fix-kicker { margin-bottom: 7px; font-size: 9.5px; }
+  .m-fix .fix-evidence { gap: 5px; margin-top: 8px; }
+  .m-fix .evidence { padding: 3px 7px; font-size: 10px; }
+  .m-fix .fix-actions { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 12px; }
+  .m-fix .fix-actions .btn { width: 100%; padding: 9px 10px; font-size: 11.5px; border-radius: 10px; }
+  .m-fix .fix-side { display: none; }
+  .m-panel { padding: 13px 14px; margin-bottom: 11px; }
+  .m-score-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .m-score-item { border: 1px solid var(--line); border-radius: 11px; background: var(--surface); padding: 9px 10px; }
+  .m-score-item .k { color: var(--muted); font-size: 9.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+  .m-score-item .v { margin-top: 2px; font-size: 16px; font-weight: 800; }
+  .m-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; color: var(--muted); font-size: 9.5px; font-weight: 700; }
+  .m-steps .done { color: var(--brand-deep); }
+  .m-steps .current { color: var(--ink); }
+  .m-steps .sep { width: 12px; height: 1px; background: var(--line); }
+  .m-focus { padding: 11px 12px; margin-bottom: 11px; border-radius: 13px; }
+  .m-focus .icon-tile { width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; }
+  .m-focus .icon-tile svg { width: 16px; height: 16px; }
+  .m-focus .t { font-size: 12.5px; }
+  .m-focus .d { font-size: 10.5px; margin-top: 2px; }
+  .m-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
+  .m-compare-card { padding: 12px; border-radius: 14px; }
+  .m-compare-card .big { margin-top: 6px; font-size: 26px; }
+  .m-compare-card .when { font-size: 10px; }
+  .m-compare-card .chip { font-size: 9px; padding: 2px 6px; }
+  .m-compare-table .compare-row { padding: 8px 0; gap: 5px; }
+  .m-compare-table .compare-row .name { font-size: 10.5px; }
+  .m-compare-table .compare-row .old, .m-compare-table .compare-row .new { width: 22px; font-size: 10.5px; }
+  .m-compare-table .compare-row .delta { font-size: 9px; padding: 2px 5px; margin-left: 0; }
+  .m-compare-table .compare-row .arrow svg { width: 10px; height: 10px; }
+  .m-mistake { flex-direction: column; gap: 10px; padding: 12px 13px; margin-bottom: 9px; border-radius: 14px; }
+  .m-mistake .mistake-main { width: 100%; }
+  .m-mistake h3 { font-size: 13px; line-height: 1.3; }
+  .m-mistake .mistake-source { font-size: 10.5px; gap: 4px; margin-top: 4px; }
+  .m-mistake .mistake-evidence { gap: 5px; margin-top: 7px; }
+  .m-mistake .evidence { padding: 3px 7px; font-size: 9.5px; white-space: normal; }
+  .m-mistake .mistake-quote { font-size: 10.5px; padding: 7px 9px; }
+  .m-mistake .mistake-actions { flex: none; width: 100%; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .m-mistake .mistake-actions .btn { flex: 1; min-width: 80px; }
+  .m-type-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .m-filter-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .m-filter-label { color: var(--muted); font-size: 10px; font-weight: 700; }
+  .m-filter-select { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 6px 8px; font-size: 10.5px; font-weight: 700; }
+  .m-filter-select svg { width: 10px; height: 10px; color: var(--muted); }
+  .m-srs-card { padding: 15px 14px; border-radius: 15px; margin-bottom: 11px; }
+  .m-srs-card .srs-head { margin-bottom: 11px; gap: 6px; }
+  .m-srs-card .srs-title { font-size: 21px; }
+  .m-srs-card .srs-ipa { font-size: 13px; }
+  .m-srs-card .srs-meaning { margin-top: 9px; font-size: 13px; }
+  .m-srs-card .srs-context-card { margin: 11px 0; padding: 11px 12px; }
+  .m-srs-card .srs-context-card .v { font-size: 12px; }
+  .m-srs-card .srs-actions { gap: 8px; }
+  .m-srs-card .rating-label { margin-top: 14px; font-size: 10px; }
+  .m-rating-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+  .m-rating-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px 4px; text-align: center; }
+  .m-rating-btn b { font-size: 11.5px; font-weight: 800; }
+  .m-rating-btn small { color: var(--muted); font-size: 9px; font-weight: 700; }
+  .m-vocab-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 13px; }
+  .m-vocab-actions .btn { width: 100%; }
+  .m-actions-stack { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .m-actions-stack .btn { width: 100%; }
+  .m-mistake .mistake-actions .mistake-practice { flex: 1 0 100%; }
+
+  /* H2 revision 3 — type-specific practice drills (design only) */
+  .drill-grid { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(300px, .78fr); gap: 18px; align-items: start; }
+  .drill-card { padding: 22px 24px; }
+  .drill-step-kicker { display: flex; align-items: center; gap: 6px; color: var(--brand-deep); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .drill-step-kicker svg { width: 13px; height: 13px; }
+  .drill-title { margin: 8px 0 0; font-size: 25px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
+  .drill-sub { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .drill-prompt { margin-top: 20px; font-size: 15px; font-weight: 800; }
+  .drill-context { margin-top: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-2); padding: 13px 14px; }
+  .drill-context .k { margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .drill-context .v { font-size: 14px; font-weight: 700; line-height: 1.55; }
+  .drill-options { display: grid; gap: 9px; margin-top: 12px; }
+  .drill-options.two { grid-template-columns: 1fr 1fr; }
+  .drill-option { display: flex; align-items: center; gap: 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 13px 14px; font-size: 14px; font-weight: 700; line-height: 1.45; text-align: left; }
+  .drill-option .letter { display: grid; width: 27px; height: 27px; flex: 0 0 27px; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 800; }
+  .drill-option .mark { margin-left: auto; flex: 0 0 auto; display: inline-flex; color: var(--brand-deep); }
+  .drill-option.selected { border-color: var(--brand); background: var(--brand-soft); }
+  .drill-option.selected .letter { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .drill-option.correct { border-color: var(--brand); background: var(--brand-soft); }
+  .drill-option.correct .letter { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .drill-option.wrong { border-color: var(--danger); background: var(--danger-soft); }
+  .drill-option.wrong .letter { border-color: var(--danger); background: var(--danger); color: #fff; }
+  .drill-option small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 600; }
+  .drill-feedback { margin-top: 14px; border-left: 3px solid var(--brand); border-radius: 0 13px 13px 0; background: var(--brand-soft); padding: 13px 15px; }
+  .drill-feedback.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .drill-feedback > b { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 800; }
+  .drill-feedback.warn > b { color: var(--amber-deep); }
+  .drill-feedback p { margin: 0; color: var(--ink); font-size: 12.5px; line-height: 1.6; }
+  .drill-feedback p b { display: inline; margin: 0; font-size: inherit; font-weight: 800; }
+  .drill-next { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 18px; }
+  .drill-progress { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+  .drill-dot { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--surface-3); }
+  .drill-dot.done { background: var(--brand); }
+  .drill-dot.current { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+  .drill-phoneme { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+  .drill-phoneme .ph { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 8px 10px; font-family: Georgia, serif; font-size: 12px; font-weight: 700; }
+  .drill-phoneme .ph.ok { border-color: rgba(16, 185, 129, .45); background: var(--brand-soft); color: var(--brand-deep); }
+  .drill-phoneme .ph.warn { border-color: rgba(245, 158, 11, .45); background: var(--amber-soft); color: var(--amber-deep); }
+  .drill-mic-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; border: 1px dashed rgba(16, 185, 129, .42); border-radius: 16px; background: var(--brand-soft); padding: 14px; }
+  .drill-mic-row .mic-circle { width: 54px; height: 54px; flex: 0 0 54px; margin: 0; box-shadow: 0 0 0 6px rgba(16, 185, 129, .12); }
+  .drill-mic-row .mic-circle svg { width: 22px; height: 22px; }
+  .drill-mic-copy { min-width: 0; flex: 1; }
+  .drill-mic-copy b { display: block; font-size: 13px; font-weight: 800; }
+  .drill-mic-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .drill-ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .drill-ladder .step { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 10px 8px; text-align: center; }
+  .drill-ladder .step b { display: block; font-size: 11px; font-weight: 800; }
+  .drill-ladder .step small { display: block; margin-top: 3px; color: var(--muted); font-size: 9.5px; font-weight: 600; }
+  .drill-ladder .step.active { border-color: var(--brand); background: var(--brand-soft); }
+  .drill-ladder .step.done { border-color: var(--line); background: var(--surface); }
+  .drill-shadow { margin-top: 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-2); padding: 15px; }
+  .drill-shadow .meta { color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .drill-shadow .model { margin-top: 7px; font-size: 22px; font-weight: 800; letter-spacing: -.025em; }
+  .drill-shadow .hint { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .drill-shadow .play-strip { margin: 12px 0 0; }
+  .drill-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .drill-pair .card { padding: 12px 14px; background: var(--surface-2); }
+  .drill-pair .k { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .drill-pair .v { margin-top: 5px; font-size: 14px; font-weight: 800; line-height: 1.4; }
+  .drill-quote { margin-top: 10px; border-left: 3px solid var(--line); border-radius: 0 10px 10px 0; background: var(--surface-2); padding: 10px 12px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+  .drill-quote b { color: var(--ink); }
+  .drill-quote mark { border-radius: 4px; background: var(--amber-soft); color: var(--amber-deep); padding: 1px 3px; font-weight: 700; }
+  .drill-words { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 10px; }
+  .drill-word { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); padding: 6px 8px; font-size: 13px; font-weight: 700; }
+  .drill-word.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .drill-word.right { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-deep); }
+  .drill-word.arrow { border: 0; padding: 0 2px; color: var(--muted); font-weight: 800; }
+  .drill-source { margin-top: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); padding: 12px 14px; }
+  .drill-source .k { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .drill-source .v { margin-top: 5px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+  .drill-complete { padding: 30px 28px; text-align: center; }
+  .drill-complete .trophy { display: grid; width: 68px; height: 68px; margin: 0 auto 12px; place-items: center; border-radius: 22px; background: var(--brand-soft); color: var(--brand-deep); }
+  .drill-complete .trophy svg { width: 30px; height: 30px; }
+  .drill-complete h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+  .drill-complete p { margin: 8px auto 0; max-width: 600px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .drill-state-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 22px; }
+  .drill-state-grid .state-card { min-height: 270px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 20px; }
+  .drill-state-grid .state-k { color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .drill-state-grid h3 { margin: 10px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
+  .drill-state-grid p { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .drill-state-grid .skeleton { margin-top: 14px; height: 12px; }
+  .drill-state-grid .skeleton.short { width: 65%; }
+  .drill-state-grid .skeleton.tall { height: 54px; border-radius: 12px; }
+  .drill-state-grid .state-action { margin-top: 14px; display: inline-flex; }
+  .m-drill .drill-grid { display: block; }
+  .m-drill .drill-card { padding: 16px; }
+  .m-drill .drill-title { font-size: 21px; }
+  .m-drill .drill-sub { font-size: 12px; }
+  .m-drill .drill-options.two { grid-template-columns: 1fr; }
+  .m-drill .drill-option { padding: 11px 12px; font-size: 12.5px; }
+  .m-drill .drill-option .letter { width: 24px; height: 24px; flex-basis: 24px; font-size: 10px; }
+  .m-drill .drill-mic-row { padding: 12px; gap: 10px; }
+  .m-drill .drill-mic-row .mic-circle { width: 48px; height: 48px; flex-basis: 48px; }
+  .m-drill .drill-mic-copy b { font-size: 12px; }
+  .m-drill .drill-mic-copy span { font-size: 10.5px; }
+  .m-drill .drill-ladder { grid-template-columns: 1fr 1fr; }
+  .m-drill .drill-shadow { padding: 12px; }
+  .m-drill .drill-shadow .model { font-size: 18px; }
+  .m-drill .drill-pair { grid-template-columns: 1fr; }
+  .m-drill .drill-side { margin-top: 12px; }
+  .m-drill .drill-next { gap: 7px; }
+  .m-drill .drill-next .btn { width: 100%; justify-content: center; }
+  .m-drill .drill-state-grid { grid-template-columns: 1fr; }
+  .drill-context mark, .drill-source mark { border-radius: 4px; background: var(--amber-soft); color: var(--amber-deep); padding: 1px 3px; font-weight: 700; }
+  .skeleton { display: block; width: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--surface-3), var(--surface-2), var(--surface-3)); background-size: 200% 100%; animation: drill-skeleton 1.6s ease-in-out infinite; }
+  @keyframes drill-skeleton { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+
+
+  /* H2 drill revision 4 — owner feedback mockups (design only) */
+  .drill-ladder.three { grid-template-columns: repeat(3, 1fr); }
+  .drill-ladder .step { position: relative; min-height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .drill-ladder .step.done { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-deep); }
+  .drill-ladder .step.current { border-color: var(--amber); background: var(--amber-soft); }
+  .drill-ladder .step.locked { opacity: .55; }
+  .drill-ladder .step .tick { display: grid; width: 20px; height: 20px; margin: 0 auto 4px; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; }
+  .drill-ladder .step .tick svg { width: 11px; height: 11px; }
+
+  .inline-practice { margin-top: 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-2); padding: 16px; }
+  .inline-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .inline-practice h3 { margin: 9px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+  .inline-practice .drill-sub { margin-top: 5px; }
+  .blank-sentence { margin-top: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); padding: 14px 15px; font-size: 16px; font-weight: 800; line-height: 1.7; overflow-wrap: anywhere; }
+  .blank-slot { display: inline-flex; min-width: 138px; height: 1.35em; vertical-align: middle; margin: 0 4px; border-bottom: 2px dashed var(--brand); border-radius: 4px; background: var(--brand-soft); }
+  .inline-meaning { margin-top: 10px; border-left: 3px solid var(--brand); border-radius: 0 10px 10px 0; background: var(--brand-soft); padding: 10px 12px; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .inline-meaning b { color: var(--ink); }
+  .input-label { margin-top: 14px; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+  .practice-input { display: flex; align-items: center; min-height: 48px; margin-top: 6px; border: 1px solid var(--brand); border-radius: 12px; background: var(--surface); padding: 11px 13px; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .practice-input.placeholder { border-color: var(--line); color: var(--muted); font-weight: 600; }
+  .practice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .answer-compare { display: grid; gap: 8px; margin-top: 12px; }
+  .answer-row { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+  .answer-row .k { color: var(--muted); min-width: 82px; font-size: 11px; font-weight: 700; }
+  .answer-row .v { font-weight: 800; }
+  .answer-row.correct { border-color: rgba(16, 185, 129, .45); background: var(--brand-soft); }
+  .answer-row.correct .v { color: var(--brand-deep); }
+  .reveal-card { margin-top: 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); padding: 13px 14px; }
+  .reveal-card .k { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .reveal-card .v { margin-top: 5px; font-size: 14px; font-weight: 700; line-height: 1.55; }
+  .rating-prominent { margin-top: 17px; border-top: 1px solid var(--line); padding-top: 15px; }
+  .rating-prominent .rating-label { margin-top: 0; }
+  .rating-note { margin-top: 9px; }
+  .rating-note .note { margin-top: 0; }
+  .step-complete { display: flex; align-items: center; gap: 9px; border: 1px solid rgba(16, 185, 129, .4); border-radius: 13px; background: var(--brand-soft); padding: 10px 12px; }
+  .step-complete .tick { display: grid; width: 24px; height: 24px; flex: 0 0 24px; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; }
+  .step-complete b { display: block; font-size: 12.5px; }
+  .step-complete span { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
+  .complete-strip { margin-top: 14px; border: 1px solid rgba(16, 185, 129, .4); border-radius: 14px; background: var(--brand-soft); padding: 13px 14px; }
+  .complete-strip b { font-size: 14px; }
+  .complete-strip span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .warmup-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: -6px 0 14px; color: var(--muted); font-size: 12px; }
+  .warmup-strip .chip { background: var(--surface); }
+  .register-help { margin-top: 8px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+
+  .record-box { margin-top: 12px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-2); padding: 14px; }
+  .record-box.recording { border-color: rgba(16, 185, 129, .5); background: var(--brand-soft); }
+  .record-top { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+  .record-top b { font-size: 13px; }
+  .rec-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 4px rgba(244, 63, 94, .13); animation: rev4pulse 1.25s ease-in-out infinite; }
+  .rec-time { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rec-wave { display: flex; align-items: center; gap: 3px; height: 54px; margin: 10px 0 12px; overflow: hidden; }
+  .rec-wave i { display: block; width: 4px; flex: 0 0 4px; border-radius: 99px; background: var(--brand); opacity: .8; transform-origin: center; animation: rev4wave 1.05s ease-in-out infinite alternate; }
+  .record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  @keyframes rev4wave { from { transform: scaleY(.42); } to { transform: scaleY(1); } }
+  @keyframes rev4pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .audio-review { display: flex; align-items: center; gap: 11px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); padding: 10px 12px; }
+  .audio-play { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 0; border-radius: 50%; background: var(--brand); color: #fff; }
+  .audio-play svg { width: 14px; height: 14px; }
+  .audio-meta { min-width: 0; flex: 1; }
+  .audio-meta b { display: block; font-size: 12.5px; font-weight: 800; }
+  .audio-meta span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+  .audio-wave { display: flex; align-items: center; gap: 2px; height: 34px; flex: 0 1 140px; min-width: 70px; overflow: hidden; }
+  .audio-wave i { display: block; width: 3px; flex: 0 0 3px; border-radius: 99px; background: var(--brand); opacity: .55; }
+  .audio-time { color: var(--muted); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .long-model { margin-top: 8px; font-size: 18px; font-weight: 800; line-height: 1.55; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .long-source { margin-top: 7px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .long-source b { color: var(--ink); }
+  .model-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .model-head .chip { background: var(--surface); }
+
+  .review-list { display: grid; gap: 8px; margin-top: 12px; }
+  .review-item { display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 9px 11px; }
+  .review-item.done { border-color: rgba(16, 185, 129, .38); background: var(--brand-soft); }
+  .review-item .tick { display: grid; width: 21px; height: 21px; flex: 0 0 21px; place-items: center; border-radius: 50%; background: var(--surface-3); color: var(--muted); font-size: 10px; font-weight: 800; }
+  .review-item.done .tick { background: var(--brand); color: #fff; }
+  .review-item b { font-size: 12.5px; }
+  .review-item span { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .state-grid-6 .state-card { min-height: 235px; }
+  .state-grid-6 .state-action { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+
+  .m-drill .drill-ladder.three { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .m-drill .drill-ladder .step { padding: 8px 4px; min-height: 68px; }
+  .m-drill .drill-ladder .step b { font-size: 10px; }
+  .m-drill .drill-ladder .step small { font-size: 8.5px; }
+  .m-drill .drill-ladder .step .tick { width: 17px; height: 17px; margin-bottom: 2px; }
+  .m-drill .audio-wave { display: none; }
+  .m-drill .audio-review { gap: 8px; padding: 9px 10px; }
+  .m-drill .audio-meta b { font-size: 12px; }
+  .m-drill .long-model { font-size: 16px; line-height: 1.55; }
+  .m-drill .record-box { padding: 12px; }
+  .m-drill .record-actions .btn { flex: 1; }
+  .m-drill .inline-practice { padding: 13px; }
+  .m-drill .inline-practice h3 { font-size: 19px; }
+  .m-drill .blank-sentence { font-size: 14.5px; padding: 12px; }
+  .m-drill .practice-input { font-size: 13px; }
+  .m-drill .srs-actions { gap: 8px; }
+  .m-drill .warmup-strip { margin-top: -4px; }
+  .m-inline-card .srs-head { align-items: flex-start; }
+  .m-inline-card .drill-ladder.three { margin-top: 11px; }
+  .m-inline-card .inline-practice { margin-top: 12px; }
+  .m-inline-card .srs-title { line-height: 1.2; }
+  .m-inline-card .rating-prominent { margin-top: 13px; padding-top: 12px; }
+  .m-inline-card .m-rating-grid { gap: 6px; }
+  .m-inline-card .m-rating-btn { padding: 8px 3px; }
+
+  /* Revision 4.1 — second owner feedback */
+  .focus-fix { align-items: center; }
+  .focus-fix .icon-tile { align-self: center; }
+  .rating-btn small, .m-rating-btn small { white-space: normal; line-height: 1.25; }
+  .drill-side .rating-prominent { margin-top: 14px; padding-top: 13px; }
+  .drill-side .rating-label { margin-top: 0; font-size: 10.5px; line-height: 1.45; }
+  .drill-side .m-rating-grid { gap: 6px; margin-top: 8px; }
+  .drill-side .m-rating-btn { padding: 8px 4px; }
+  .drill-side .rating-note .note { padding: 9px 10px; font-size: 10.5px; }
+  .compare-panel { margin-top: 11px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); padding: 12px; }
+  .compare-row { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0; font-size: 12.5px; line-height: 1.5; }
+  .compare-row .k { width: 94px; flex: 0 0 94px; padding-top: 1px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+  .compare-row .v { font-weight: 800; overflow-wrap: anywhere; }
+  .compare-row .ipa { color: var(--brand-deep); font-family: Georgia, serif; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .compare-panel mark { border-radius: 4px; background: var(--danger-soft); color: var(--danger); padding: 0 2px; font-weight: 800; }
+  .word-compare { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .word-chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 4px 7px; font-size: 12px; font-weight: 700; }
+  .word-chip.ok { border-color: rgba(16, 185, 129, .45); background: var(--brand-soft); color: var(--brand-deep); }
+  .word-chip.miss { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .match-score { display: flex; align-items: center; gap: 9px; margin-top: 10px; border: 1px solid rgba(16, 185, 129, .35); border-radius: 11px; background: var(--brand-soft); padding: 9px 11px; }
+  .match-score b { display: block; font-size: 12px; }
+  .match-score span { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+  .match-score strong { margin-left: auto; color: var(--brand-deep); font-size: 21px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+  .drill-side .rating-prominent .rating-label { margin-top: 0; }
+  .m-drill .compare-panel { padding: 10px; }
+  .m-drill .compare-row { display: block; padding: 3px 0; }
+  .m-drill .compare-row .k { display: block; width: auto; margin-bottom: 2px; }
+  .m-drill .match-score strong { font-size: 19px; }
+
+  /* Revision 4.2 — rating below the drill, IPA comparison and low-score states */
+  .ipa-miss { color: var(--danger); font-weight: 800; }
+  .ipa-legend { margin-top: 4px; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+  .match-score.low { border-color: rgba(245, 158, 11, .55); background: var(--amber-soft); }
+  .match-score.low strong { color: var(--amber-deep); }
+  .state-grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .state-grid-2 .state-card { min-height: 0; }
+  .state-grid-2 .compare-panel { margin-top: 12px; }
+  .state-grid-2 .state-action { margin-top: 13px; }
+  .state-grid-2 .state-card > .note { margin-top: 10px; }
+
+  /* Revision 4.3 — explicit icon centering and model playback */
+  .focus-fix { align-items: center !important; }
+  .focus-fix .icon-tile { align-self: center !important; margin-top: 0; margin-bottom: 0; }
+  /* Make the focus icon tile fill more of the heading block so its vertical centering is visually unambiguous. */
+  .focus-fix .icon-tile { width: 50px; height: 50px; flex-basis: 50px; border-radius: 14px; }
+  .focus-fix .icon-tile svg { width: 22px; height: 22px; }
+  /* The shared .brand class (sidebar logo) injected 2px/8px/22px padding into the icon tile. */
+  .focus-fix .icon-tile { padding: 0 !important; gap: 0 !important; }
+
+</style>
+</head>
+<body>
+<header class="doc-header">
+  <h1>EnglaVox H2 — Luyện lỗi revision 4.1</h1>
+  <p>Bản thiết kế cập nhật sau các vòng góp ý của owner: câu hỏi từ vựng có ngữ cảnh rõ và không đoán được đáp án; bài luyện nằm ngay trong Flashcard; thu âm có sóng, có bước nghe lại/gửi/thu lại; nghe lại bản nhại; shadowing dài 10–15 giây; lộ trình 3 bước chỉ xanh khi hoàn thành. Bản 4.1 bổ sung hộp tự đánh giá ở mọi bước, nút ghi rõ “luyện lại sau X ngày”, transcript + điểm khớp cho shadowing, bỏ minimal pair và 2 box ghi chú, và căn giữa icon micro. Bản 4.2 đưa hộp đánh giá về dưới nội dung bài luyện, thêm so sánh IPA cho shadowing ngắn và trạng thái điểm khớp từ thấp. Bản 4.3 thêm phần nghe mẫu ở bước đọc từ, bỏ các chip từ ở dòng so sánh IPA và siết lại việc căn giữa icon micro.</p>
+  <p><b>Approved.</b> Thiết kế đã được owner duyệt và triển khai trong revision 4.3; đây vẫn là bản tham chiếu thiết kế, không phải tài liệu mô tả trạng thái code hiện tại.</p>
+  <p>Quyết định đã chốt: người học <b>tự chọn Lại / Khó / Tốt / Dễ</b> ở bất kỳ bước nào để ghi nhận và bỏ qua các bước còn lại; hệ thống không tự ghi nhận. Shadowing dài dùng <b>câu trả lời mẫu của bài chấm</b>; nếu mẫu quá ngắn, dùng một đoạn 10–15 giây trong câu trả lời gốc. Shadowing ngắn/dài hiển thị transcript người nói và <b>điểm khớp từ</b>. Shadowing ngắn có thêm <b>so sánh IPA</b> với âm lệch tô đỏ. Điểm khớp từ dưới <b>80%</b> chưa cho qua bước; người học thu lại hoặc dùng hộp đánh giá ở cuối bước để ghi nhận và bỏ qua.</p>
+  <div class="doc-meta">
+    <span class="doc-badge green">Status: owner approved · implemented</span>
+    <span class="doc-badge">Design only</span>
+    <span class="doc-badge">16 artboards</span>
+    <span class="doc-badge">Desktop + mobile · light + dark</span>
+  </div>
+</header>
+<div class="capture"><div class="capture-label"><b>D1</b> · Flashcard — bài luyện từ vựng nằm trong thẻ, chưa lộ đáp án · desktop, light</div>
+<section class="artboard" data-artboard="r4-d1-flashcard-inline-vocab" data-theme="light"><div class="app" data-shell="flashcard" data-content-key="r4-d1-flashcard-inline-vocab"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D2</b> · Flashcard — đối chiếu cụm từ, hiện điều cần nhớ và người học tự chọn mức ôn · desktop, light</div>
+<section class="artboard" data-artboard="r4-d2-flashcard-inline-vocab-checked" data-theme="light"><div class="app" data-shell="flashcard" data-content-key="r4-d2-flashcard-inline-vocab-checked"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D3</b> · Flashcard — bài luyện ngữ pháp inline, chưa lộ đáp án · desktop, light</div>
+<section class="artboard" data-artboard="r4-d3-flashcard-inline-grammar" data-theme="light"><div class="app" data-shell="flashcard" data-content-key="r4-d3-flashcard-inline-grammar"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D4</b> · Phát âm — đang thu âm từ, có sóng và nút dừng; bước 1 chưa xanh · desktop, light</div>
+<section class="artboard" data-artboard="r4-d4-word-record-live" data-theme="light"><div class="app" data-shell="practice" data-content-key="r4-d4-word-record-live"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D5</b> · Phát âm — dừng thu, nghe lại, gửi chấm hoặc thu lại · desktop, light</div>
+<section class="artboard" data-artboard="r4-d5-word-record-review" data-theme="light"><div class="app" data-shell="practice" data-content-key="r4-d5-word-record-review"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D6</b> · Phát âm — shadowing ngắn có nghe lại bản nhại; bước 1 xanh, bước 2 đang làm · desktop, light</div>
+<section class="artboard" data-artboard="r4-d6-short-shadowing-review" data-theme="light"><div class="app" data-shell="practice" data-content-key="r4-d6-short-shadowing-review"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D7</b> · Phát âm — shadowing dài 10–15 giây từ câu trả lời mẫu; bước 1–2 xanh, bước 3 đang làm · desktop, light</div>
+<section class="artboard" data-artboard="r4-d7-long-shadowing-review" data-theme="light"><div class="app" data-shell="practice" data-content-key="r4-d7-long-shadowing-review"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D8</b> · Flashcard — hoàn thành 3 bước phát âm inline, sau đó tự chọn mức ôn · desktop, light</div>
+<section class="artboard" data-artboard="r4-d8-flashcard-inline-pronunciation-complete" data-theme="light"><div class="app" data-shell="flashcard" data-content-key="r4-d8-flashcard-inline-pronunciation-complete"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D9</b> · Shadowing dài — desktop, dark</div>
+<section class="artboard" data-artboard="r4-d9-long-shadowing-dark" data-theme="dark"><div class="app" data-shell="practice" data-content-key="r4-d7-long-shadowing-review"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D10</b> · Các trạng thái: loading, lỗi tải, thiếu dữ liệu, từ chối micro, không nhận diện được giọng nói, mẫu quá ngắn · desktop, light</div>
+<section class="artboard" data-artboard="r4-d10-states" data-theme="light"><div data-static-content-key="r4-d10-states"></div></section>
+</div>
+<div class="capture"><div class="capture-label"><b>D11</b> · Điểm khớp từ thấp — shadowing ngắn và dài chưa qua bước, vẫn có hộp đánh giá ở dưới · desktop, light</div>
+<section class="artboard" data-artboard="r4-d11-low-score" data-theme="light"><div data-static-content-key="r4-d11-low-score"></div></section>
+</div>
+<div class="capture mobile"><div class="capture-label"><b>M1</b> · Flashcard — bài luyện từ vựng inline · mobile, light</div>
+<section class="artboard" data-artboard="r4-m1-flashcard-inline-vocab" data-theme="light"><div class="m-app" data-mobile-shell="flashcard" data-content-key="r4-m1-flashcard-inline-vocab"></div></section>
+</div>
+<div class="capture mobile"><div class="capture-label"><b>M2</b> · Phát âm — nghe lại trước khi gửi chấm · mobile, light</div>
+<section class="artboard" data-artboard="r4-m2-word-record-review" data-theme="light"><div class="m-app" data-mobile-shell="practice" data-content-key="r4-m2-word-record-review"></div></section>
+</div>
+<div class="capture mobile"><div class="capture-label"><b>M3</b> · Shadowing dài 10–15 giây · mobile, dark</div>
+<section class="artboard" data-artboard="r4-m3-long-shadowing-dark" data-theme="dark"><div class="m-app" data-mobile-shell="practice" data-content-key="r4-m3-long-shadowing-dark"></div></section>
+</div>
+<div class="capture mobile"><div class="capture-label"><b>M4</b> · Flashcard — hoàn thành 3 bước phát âm inline và tự chọn mức ôn · mobile, light</div>
+<section class="artboard" data-artboard="r4-m4-flashcard-inline-pronunciation-complete" data-theme="light"><div class="m-app" data-mobile-shell="flashcard" data-content-key="r4-m4-flashcard-inline-pronunciation-complete"></div></section>
+</div>
+<div class="capture mobile"><div class="capture-label"><b>M5</b> · Phát âm — shadowing ngắn có transcript, IPA mẫu và điểm khớp từ · mobile, light</div>
+<section class="artboard" data-artboard="r4-m5-short-shadowing-review" data-theme="light"><div class="m-app" data-mobile-shell="practice" data-content-key="r4-m5-short-shadowing-review"></div></section>
+</div>
+<script>
+
+  const ICON = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-9"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/>',
+    headset: '<path d="M4 13v-1a8 8 0 0116 0v1"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19a3 3 0 01-3 3h-2"/>',
+    exam: '<path d="M8 4h8M9 4v3l-3 2v9a2 2 0 002 2h8a2 2 0 002-2V9l-3-2V4"/><path d="M9 13h6M9 17h4"/>',
+    history: '<path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
+    vocab: '<path d="M4 5h10a3 3 0 013 3v11H7a3 3 0 01-3-3V5z"/><path d="M4 16a3 3 0 013-3h10"/><path d="M8 8h5"/>',
+    sparkles: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0114 0"/>',
+    flame: '<path d="M12 3c1 3 4 4 4 8a4 4 0 01-8 0c0-1 .5-2 1-2.5C9 11 7 12 7 15a5 5 0 0010 0c0-5-3-7-5-12z"/>',
+    moon: '<path d="M20 15a8 8 0 11-11-11 7 7 0 0011 11z"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+    download: '<path d="M12 3v12M7 11l5 5 5-5M5 21h14"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/>',
+    play: '<path d="M8 5l11 7-11 7V5z"/>',
+    chevron: '<path d="M9 6l6 6-6 6"/>',
+    alert: '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.8L2.6 17a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 3.8a2 2 0 00-3.4 0z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>'
+  };
+  Object.assign(ICON, {
+    repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>',
+    volume: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/>',
+    check: '<path d="M5 12l4 4L19 6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/>',
+    list: '<path d="M4 6h16M4 12h16M4 18h10"/>'
+  });
+  const svg = (name, size = 18) =>
+    '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICON[name] || '') + '</svg>';
+
+  const NAV = [
+    { group: 'Luyện tập', items: [
+      ['dashboard', 'Trang chủ', 'home'], ['practice', 'Luyện nói', 'mic'], ['roleplay', 'Live AI', 'headset'],
+      ['mock', 'Thi thử', 'exam'], ['history', 'Lịch sử', 'history'], ['vocab', 'Sổ từ vựng', 'vocab'],
+      ['flashcard', 'Flashcard', 'sparkles'], ['mistakes', 'Sổ lỗi', 'alert']
+    ]},
+    { group: 'Tài khoản', items: [
+      ['pricing', 'Bảng giá', 'card'], ['account', 'Tài khoản', 'user']
+    ]}
+  ];
+
+  function sidebar(active) {
+    let html = '<div class="brand"><img src="../frontend/public/brand/logo.png" alt=""><span class="brand-name">EnglaVox</span></div>';
+    for (const group of NAV) {
+      html += '<div class="nav-group-label">' + group.group + '</div>';
+      for (const [key, label, icon] of group.items) {
+        html += '<div class="nav-item' + (key === active ? ' active' : '') + '">' + svg(icon) + '<span>' + label + '</span></div>';
+      }
+    }
+    html += '<div class="side-bottom">' +
+      '<div class="quota-card"><div class="quota-row"><span>Lượt hôm nay</span><b>0 / 7</b></div><div class="quota-bar"><i></i></div></div>' +
+      '<div class="acct-card"><span class="avatar">FR</span><div><div class="acct-name">free@test.ielts</div><div class="acct-sub">Gói Free</div></div></div>' +
+      '</div>';
+    return html;
+  }
+
+  function topbar() {
+    return '<span class="pill amber">' + svg('flame', 14) + ' 0 ngày</span>' +
+      '<span class="pill">0 / 7 lượt</span>' +
+      '<button class="icon-btn" aria-label="Đổi giao diện sáng/tối">' + svg('moon', 16) + '</button>' +
+      '<span class="top-link">Báo lỗi</span>' +
+      '<span class="avatar">FR</span>';
+  }
+
+  function rail(active) {
+    const keys = ['dashboard', 'practice', 'roleplay', 'mock', 'history', 'vocab', 'flashcard', 'mistakes', 'pricing', 'account'];
+    const icons = ['home', 'mic', 'headset', 'exam', 'history', 'vocab', 'sparkles', 'alert', 'card', 'user'];
+    let html = '<div class="brand"><img src="../frontend/public/brand/logo.png" alt=""></div>';
+    keys.forEach((key, i) => {
+      html += '<div class="rail-icon' + (key === active ? ' active' : '') + '">' + svg(icons[i], 18) + '</div>';
+    });
+    html += '<div class="m-rail-spacer"></div><span class="avatar rail-avatar">FR</span>';
+    return html;
+  }
+
+  function mobileTopbar() {
+    return '<button class="icon-btn" aria-label="Đổi giao diện sáng/tối">' + svg('moon', 15) + '</button>' +
+      '<span class="top-link">Báo lỗi</span><span class="avatar">FR</span>';
+  }
+
+  window.applyChrome = function (root = document) {
+    root.querySelectorAll('[data-shell]').forEach((el) => {
+      const active = el.getAttribute('data-shell');
+      el.innerHTML = '<aside class="sidebar">' + sidebar(active) + '</aside>' +
+        '<div class="main"><header class="topbar">' + topbar() + '</header>' +
+        '<main class="content">' + el.innerHTML + '</main></div>';
+    });
+    root.querySelectorAll('[data-mobile-shell]').forEach((el) => {
+      const active = el.getAttribute('data-mobile-shell');
+      el.innerHTML = '<aside class="m-rail">' + rail(active) + '</aside>' +
+        '<div class="m-main"><header class="m-topbar">' + mobileTopbar() + '</header>' +
+        '<main class="m-content">' + el.innerHTML + '</main></div>';
+    });
+  };
+
+  // Content for desktop artboards (inner content of .content).
+  const CONTENT = {};
+
+
+  function scoreRows(items) {
+    return items.map(([label, value]) => '<div class="criteria-row"><span class="criteria-label">' + label + '</span><span class="criteria-bar"><i style="width:' + Math.round(value / 9 * 100) + '%"></i></span><span class="criteria-val">' + value.toFixed(1) + '</span></div>').join('');
+  }
+  function compareRows(items) {
+    return items.map(([label, before, after]) => {
+      const delta = after - before;
+      const cls = delta > 0.001 ? 'up' : delta < -0.001 ? 'down' : 'zero';
+      const sign = delta > 0.001 ? '+' + delta.toFixed(1) : delta < -0.001 ? delta.toFixed(1) : '0';
+      const improved = cls === 'up' ? ' is-improved' : '';
+      return '<div class="compare-row' + improved + '"><span class="name">' + label + '</span><span class="old">' + before.toFixed(1) + '</span><span class="arrow">' + svg('chevron', 12) + '</span><span class="new">' + after.toFixed(1) + '</span><span class="delta ' + cls + '">' + sign + '</span></div>';
+    }).join('');
+  }
+  function ratings(mobile) {
+    const grid = mobile ? 'm-rating-grid' : 'rating-grid';
+    const button = mobile ? 'm-rating-btn' : 'rating-btn';
+    return '<div class="' + grid + '"><span class="' + button + '"><b>Lại</b><small>1 ngày</small></span><span class="' + button + '"><b>Khó</b><small>2 ngày</small></span><span class="' + button + '"><b>Tốt</b><small>4 ngày</small></span><span class="' + button + '"><b>Dễ</b><small>7 ngày</small></span></div>';
+  }
+  function wave() {
+    return [8, 14, 20, 11, 24, 17, 9, 22, 14, 7, 18, 11, 23, 8, 15, 9, 21, 12].map((h) => '<i style="height:' + h + 'px"></i>').join('');
+  }
+  function typeChip(type, label, icon) {
+    return '<span class="type-chip type-' + type + '">' + (icon ? svg(icon, 12) : '') + label + '</span>';
+  }
+  function mScoreRows(items) {
+    return items.map(([label, value]) => '<div class="m-score-item"><div class="k">' + label + '</div><div class="v">' + value + '</div></div>').join('');
+  }
+
+  function stepProgress(done, current) {
+    const labels = ["1 · Đọc từ", "2 · Shadowing ngắn", "3 · Shadowing dài"];
+    return '<div class="steps">' + labels.map((label, i) =>
+      (i ? '<span class="sep"></span>' : '') +
+      '<span class="' + (i < done ? "done" : i === current ? "current" : "") + '">' + label + '</span>'
+    ).join('') + '</div>';
+  }
+
+  function ladder(done, current) {
+    const items = [
+      ["1 · Đọc từ", "Check Pronunciation"],
+      ["2 · Shadowing ngắn", "2–3 giây"],
+      ["3 · Shadowing dài", "10–15 giây"]
+    ];
+    return '<div class="drill-ladder three">' + items.map(([title, sub], i) => {
+      const cls = i < done ? "done" : i === current ? "current" : "locked";
+      const tick = i < done ? '<span class="tick">' + svg("check", 11) + '</span>' : '';
+      return '<div class="step ' + cls + '">' + tick + '<b>' + title + '</b><small>' + (i < done ? "Hoàn thành" : sub) + '</small></div>';
+    }).join('') + '</div>';
+  }
+
+  function bars(heights) {
+    return heights.map((height) => '<i style="height:' + height + 'px"></i>').join('');
+  }
+
+  function recBars() {
+    const heights = [10, 18, 29, 14, 22, 34, 16, 26, 38, 15, 24, 32, 12, 20, 30, 16, 26, 18, 36, 22, 14, 28, 20, 34, 18, 24, 12];
+    return heights.map((height, i) => '<i style="height:' + height + 'px;animation-delay:' + ((i % 7) * 70) + 'ms"></i>').join('');
+  }
+
+  function audioStrip(label, sub, time, heights) {
+    return '<div class="audio-review">' +
+      '<span class="audio-play">' + svg("play", 14) + '</span>' +
+      '<div class="audio-meta"><b>' + label + '</b><span>' + sub + '</span></div>' +
+      '<span class="audio-wave" aria-hidden="true">' + bars(heights || [8, 15, 11, 24, 14, 19, 9, 22, 12, 17, 8, 20, 11, 16, 9, 19, 12, 22, 10, 15]) + '</span>' +
+      '<span class="audio-time">' + time + '</span>' +
+      '</div>';
+  }
+
+  function rev4Ratings(mobile) {
+    const grid = mobile ? "m-rating-grid" : "rating-grid";
+    const button = mobile ? "m-rating-btn" : "rating-btn";
+    return '<div class="' + grid + '">' + [
+      ["Lại", 1], ["Khó", 2], ["Tốt", 4], ["Dễ", 7]
+    ].map(([label, days]) => '<span class="' + button + '"><b>' + label + '</b><small>Luyện lại sau ' + days + ' ngày</small></span>').join('') + '</div>';
+  }
+
+  function rev4RatingPanel(mobile, side, skip) {
+    const skipText = skip ? '<p class="drill-sub" style="margin:5px 0 8px">Bạn có thể chọn ngay tại bước này để ghi nhận và bỏ qua các bước còn lại.</p>' : '';
+    const sideStyle = side ? ' style="margin-top:14px;padding-top:13px"' : '';
+    return '<div class="rating-prominent"' + sideStyle + '>' +
+      '<div class="rating-label">Bạn thấy mức độ nhớ thế nào?</div>' + skipText + rev4Ratings(mobile) +
+      '<div class="rating-note"><div class="note">' + svg("check", 15) + '<div>Chọn mức nào, thẻ sẽ quay lại sau số ngày tương ứng. Ví dụ: Khó → luyện lại sau 2 ngày.</div></div></div>' +
+      '</div>';
+  }
+
+  function rev4FcHead() {
+    return '<div class="page-head">' +
+      '<div><h1 class="page-title">Flashcard</h1><p class="sub">Ôn từ đã lưu và lỗi cần sửa — mỗi ngày một ít.</p></div>' +
+      '<span class="source-link">' + svg("alert", 14) + ' Mở Sổ lỗi</span>' +
+      '</div>';
+  }
+
+  function rev4FcControls() {
+    return '<div class="tabs"><span class="tab active">Đến hạn hôm nay <span class="count">101</span></span><span class="tab">Tất cả thẻ <span class="count">113</span></span></div>' +
+      '<div class="filter-row"><div class="segmented" role="group" aria-label="Lọc nguồn thẻ"><span class="seg active">Tất cả nguồn</span><span class="seg">Từ đã lưu</span><span class="seg">Lỗi cần sửa</span></div><span class="sort-note">Đang đến hạn: 101 thẻ</span></div>';
+  }
+
+  function rev4FcAside() {
+    return '<aside class="card panel">' +
+      '<h3>Hôm nay</h3>' +
+      '<div class="queue-row"><span>Lỗi cần sửa</span><b>28</b></div>' +
+      '<div class="queue-row"><span>Từ đã lưu</span><b>73</b></div>' +
+      '<div class="queue-total"><span>Đến hạn</span><span>101 thẻ</span></div>' +
+      '<div class="note" style="margin-top:12px">' + svg("sparkles", 15) + '<div>Bài luyện nằm ngay trong thẻ. Không còn nút “Luyện lỗi này” phải mở trang khác.</div></div>' +
+      '<div class="note" style="margin-top:9px">' + svg("check", 15) + '<div>Bạn có thể chọn mức ôn ngay khi đang luyện để ghi nhận và bỏ qua các bước còn lại.</div></div>' +
+      '<span class="btn btn-outline btn-block" style="margin-top:12px">' + svg("alert", 15) + ' Mở Sổ lỗi</span>' +
+      '</aside>';
+  }
+
+  function rev4PronFocus(title, desc) {
+    return '<div class="focus-fix"><span class="icon-tile brand">' + svg("mic", 18) + '</span><div class="grow"><div class="k">Đang tập trung vào</div><div class="t">' + title + '</div><div class="d">' + desc + '</div></div></div>';
+  }
+
+  CONTENT["r4-d1-flashcard-inline-vocab"] = `
+${rev4FcHead()}
+${rev4FcControls()}
+<div class="two-col">
+  <section class="card srs-card">
+    <div class="srs-head">
+      <div class="left">${typeChip("vocab", "Từ vựng", "vocab")}<span class="chip chip-amber">Đến hạn hôm nay</span><span class="chip">Luyện ngay trong thẻ</span></div>
+      <span class="chip">FSRS-5 · mục tiêu 90%</span>
+    </div>
+    <h2 class="srs-title">Luyện từ vựng theo lỗi</h2>
+    <div class="srs-context-card"><div class="k">Từ câu hỏi</div><div class="v">Describe a job you would like to have.</div></div>
+    <div class="inline-practice">
+      <div class="inline-head"><div class="drill-step-kicker">${svg("vocab", 13)} Luyện ngay · 1 câu</div><span class="chip">Chưa xem gợi ý</span></div>
+      <h3>Điền cụm phù hợp vào chỗ trống</h3>
+      <p class="drill-sub">Cụm gốc đã được ẩn để bạn tự tìm cách diễn đạt tốt hơn.</p>
+      <div class="blank-sentence">“In my family, my father is <span class="blank-slot" aria-label="chỗ trống"></span> because he decides everything.”</div>
+      <div class="inline-meaning"><b>Ý bạn muốn diễn đạt:</b> người quyết định.</div>
+      <div class="input-label">Cụm tự nhiên hơn của bạn</div>
+      <div class="practice-input placeholder">Viết cụm bạn muốn dùng…</div>
+      <div class="practice-actions"><span class="btn btn-primary">Đối chiếu</span><span class="btn btn-ghost">Xoá</span></div>
+      <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Bạn tự viết cụm trước, sau đó mới xem gợi ý. Không có đáp án gợi ý sẵn để đoán.</div></div>
+    </div>
+    ${rev4RatingPanel(false, false, true)}
+    <div class="srs-actions" style="margin-top:14px">
+      <span class="btn btn-outline btn-sm">${svg("play", 13)} Nghe lần làm gốc</span>
+      <span class="btn btn-outline btn-sm">${svg("alert", 13)} Xem trong Sổ lỗi</span>
+    </div>
+  </section>
+  ${rev4FcAside()}
+</div>
+`;
+
+  CONTENT["r4-d2-flashcard-inline-vocab-checked"] = `
+${rev4FcHead()}
+${rev4FcControls()}
+<div class="two-col">
+  <section class="card srs-card">
+    <div class="srs-head">
+      <div class="left">${typeChip("vocab", "Từ vựng", "vocab")}<span class="chip chip-amber">Đến hạn hôm nay</span><span class="chip">Đã đối chiếu</span></div>
+      <span class="chip">FSRS-5 · mục tiêu 90%</span>
+    </div>
+    <h2 class="srs-title">Dùng “the one calling the shots” thay cho “decision maker”</h2>
+    <div class="srs-context-card"><div class="k">Từ câu hỏi</div><div class="v">Describe a job you would like to have.</div></div>
+    <div class="inline-practice">
+      <div class="inline-head"><div class="drill-step-kicker">${svg("check", 13)} Đã đối chiếu</div><span class="chip">Câu luyện đã xong</span></div>
+      <div class="answer-compare">
+        <div class="answer-row correct"><span class="k">Bạn viết</span><span class="v">the one calling the shots</span></div>
+        <div class="answer-row"><span class="k">Cụm gốc</span><span class="v">decision maker</span></div>
+      </div>
+      <div class="drill-feedback" style="margin-top:12px">
+        <b>Vì sao?</b>
+        <p>“The one calling the shots” là cách nói tự nhiên hơn trong văn nói, nghĩa là <b>người quyết định</b>. “Decision maker” đúng nhưng trang trọng hơn.</p>
+      </div>
+      <div class="reveal-card">
+        <div class="k">Điều cần nhớ</div>
+        <div class="v">Dùng <b>“the one calling the shots”</b> thay cho <b>“decision maker”</b> khi muốn nói người quyết định.</div>
+      </div>
+    </div>
+    ${rev4RatingPanel(false, false, false)}
+    <div class="srs-actions" style="margin-top:14px">
+      <span class="btn btn-outline btn-sm">${svg("play", 13)} Nghe lần làm gốc</span>
+      <span class="btn btn-outline btn-sm">${svg("alert", 13)} Xem trong Sổ lỗi</span>
+    </div>
+  </section>
+  ${rev4FcAside()}
+</div>
+`;
+
+  CONTENT["r4-d3-flashcard-inline-grammar"] = `
+${rev4FcHead()}
+${rev4FcControls()}
+<div class="two-col">
+  <section class="card srs-card">
+    <div class="srs-head">
+      <div class="left">${typeChip("grammar", "Ngữ pháp", "")}<span class="chip chip-amber">Đến hạn hôm nay</span><span class="chip">Câu 1/3</span></div>
+      <span class="chip">FSRS-5 · mục tiêu 90%</span>
+    </div>
+    <h2 class="srs-title">Luyện ngữ pháp theo lỗi</h2>
+    <div class="srs-context-card"><div class="k">Từ câu hỏi</div><div class="v">Describe a memorable weekend.</div></div>
+    <div class="inline-practice">
+      <div class="inline-head"><div class="drill-step-kicker">${svg("list", 13)} Luyện ngay · Câu 1/3</div><span class="chip">Chưa xem gợi ý</span></div>
+      <h3>Câu nào đúng với ngữ cảnh?</h3>
+      <div class="drill-context" style="margin-top:10px"><div class="k">Ngữ cảnh</div><div class="v">Bạn kể về một việc đã làm cuối tuần trước.</div></div>
+      <div class="drill-options">
+        <div class="drill-option"><span class="letter">A</span><div><b>I visited my grandmother last weekend.</b></div></div>
+        <div class="drill-option"><span class="letter">B</span><div><b>I have visited my grandmother last weekend.</b></div></div>
+      </div>
+      <div class="practice-actions"><span class="btn btn-primary">Kiểm tra</span></div>
+      <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Chọn xong mới xem giải thích. Hoàn thành 3 câu rồi bạn tự chọn mức ôn.</div></div>
+    </div>
+    ${rev4RatingPanel(false, false, true)}
+  </section>
+  ${rev4FcAside()}
+</div>
+`;
+
+  CONTENT["r4-d4-word-record-live"] = `
+<div class="page-head">
+  <div><h1 class="page-title">Luyện phát âm theo lỗi</h1><p class="sub">Từ lỗi “hope” · luyện đúng từ rồi nhại theo mẫu</p></div>
+  <span class="chip chip-brand">Lộ trình 3 bước</span>
+</div>
+${stepProgress(0, 0)}
+${rev4PronFocus("Sửa âm /h/ đầu và /p/ cuối trong “hope”", "Bước 1 đang làm. Bước nào xong thì ô của bước đó mới chuyển xanh.")}
+<div class="drill-grid">
+  <section class="card drill-card">
+    <div class="drill-step-kicker">${svg("mic", 13)} Bước 1 · Đọc từ</div>
+    <h2 class="drill-title">Đọc từ “hope”</h2>
+    <p class="drill-sub">Thu âm riêng từ này. Nghe mẫu trước, rồi dừng thu để nghe lại trước khi quyết định gửi chấm hay thu lại.</p>
+    <div style="margin-top:11px">${audioStrip("Nghe mẫu", "hope · /həʊp/", "0:01", [8, 15, 22, 11, 19, 26, 13, 21, 16, 10, 18, 12])}</div>
+    <div class="record-box recording">
+      <div class="record-top"><span class="rec-dot"></span><b>Đang ghi âm</b><span class="rec-time">0:02 / 0:05</span></div>
+      <div class="rec-wave" aria-hidden="true">${recBars()}</div>
+      <div class="record-actions"><span class="btn btn-danger">${svg("mic", 13)} Dừng ghi âm</span><span class="note" style="margin:0;padding:7px 10px">Chưa gửi chấm.</span></div>
+    </div>
+    ${rev4RatingPanel(false, false, true)}
+  </section>
+  <aside class="card panel drill-side">
+    <h3>Lộ trình luyện</h3>
+    <p class="drill-sub">Ba bước. Ô của bước nào chỉ xanh khi bước đó hoàn thành.</p>
+    ${ladder(0, 0)}
+    <span class="btn btn-outline btn-block" style="margin-top:12px">${svg("alert", 14)} Về Sổ lỗi</span>
+    <span class="source-link" style="margin-top:12px">${svg("check", 14)} Không dùng lượt chấm bài</span>
+  </aside>
+</div>
+`;
+
+  CONTENT["r4-d5-word-record-review"] = `
+<div class="page-head">
+  <div><h1 class="page-title">Luyện phát âm theo lỗi</h1><p class="sub">Từ lỗi “hope” · bước 1 chưa hoàn thành</p></div>
+  <span class="chip chip-brand">Lộ trình 3 bước</span>
+</div>
+${stepProgress(0, 0)}
+${rev4PronFocus("Sửa âm /h/ đầu và /p/ cuối trong “hope”", "Bạn vừa dừng thu. Nghe lại, rồi chọn gửi chấm hoặc thu lại.")}
+<div class="drill-grid">
+  <section class="card drill-card">
+    <div class="drill-step-kicker">${svg("mic", 13)} Bước 1 · Đọc từ</div>
+    <h2 class="drill-title">Đọc từ “hope”</h2>
+    <p class="drill-sub">Chưa gửi cho máy chấm. Nghe mẫu trước, rồi nghe lại bản vừa thu để quyết định.</p>
+    <div style="margin-top:11px">${audioStrip("Nghe mẫu", "hope · /həʊp/", "0:01", [8, 15, 22, 11, 19, 26, 13, 21, 16, 10, 18, 12])}</div>
+    <div class="record-box">
+      <div class="record-top">${svg("check", 14)}<b>Bản ghi của bạn</b><span class="rec-time">0:02 / 0:05</span></div>
+      <div style="margin-top:11px">${audioStrip("Nghe lại bản vừa thu", "Kiểm tra âm /h/ và /p/ trước khi gửi", "0:02", [9, 18, 26, 13, 22, 32, 15, 24, 34, 14, 21, 28, 12, 18, 25, 15, 22, 16, 29, 18])}</div>
+      <div class="record-actions"><span class="btn btn-primary">Gửi để chấm</span><span class="btn btn-outline">${svg("repeat", 13)} Thu lại</span></div>
+      <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Bước 1 chỉ xanh sau khi bạn gửi và nhận kết quả phoneme.</div></div>
+    </div>
+    ${rev4RatingPanel(false, false, true)}
+  </section>
+  <aside class="card panel drill-side">
+    <h3>Lộ trình luyện</h3>
+    <p class="drill-sub">Ba bước. Ô của bước nào chỉ xanh khi bước đó hoàn thành.</p>
+    ${ladder(0, 0)}
+    <div class="note" style="margin-top:9px">${svg("calendar", 15)}<div>Chưa gửi thì chưa có kết quả và chưa tốn lượt chấm bài.</div></div>
+    <span class="btn btn-outline btn-block" style="margin-top:12px">${svg("alert", 14)} Về Sổ lỗi</span>
+  </aside>
+</div>
+`;
+
+  CONTENT["r4-d6-short-shadowing-review"] = `
+<div class="page-head">
+  <div><h1 class="page-title">Luyện phát âm theo lỗi</h1><p class="sub">Bước 1 đã xanh · bước 2 đang làm</p></div>
+  <span class="chip chip-brand">Lộ trình 3 bước</span>
+</div>
+${stepProgress(1, 1)}
+${rev4PronFocus("Shadowing ngắn", "Bước 1 đã hoàn thành · Kết quả đọc từ 82/100. Tiếp tục ghép âm vào cụm.")}
+<div class="drill-grid">
+  <section class="card drill-card">
+    <div class="step-complete"><span class="tick">${svg("check", 13)}</span><div><b>Bước 1 · Đã đọc từ “hope”</b><span>Kết quả 82/100 · ô bước 1 đã xanh</span></div></div>
+    <div class="drill-step-kicker" style="margin-top:20px">${svg("headset", 13)} Bước 2 · Shadowing ngắn</div>
+    <h2 class="drill-title" style="font-size:22px">Nghe mẫu rồi nhại lại</h2>
+    <p class="drill-sub">Nghe một lần, nhại lại ngay, rồi nghe lại bản nhại của bạn trước khi chọn dùng bản này.</p>
+    <div class="drill-shadow">
+      <div class="meta">Cụm mẫu · 2–3 giây</div>
+      <div class="model">I hope in</div>
+      <div class="hint">Chỉ giữ cụm chứa âm sai để bắt nhịp và khẩu hình, không kéo dài thành cả câu trả lời.</div>
+      <div class="play-strip"><span class="play-dot">${svg("play", 13)}</span><span class="wave-line" aria-hidden="true">${wave()}</span><span class="time">0:00 / 0:03</span></div>
+      <div style="margin-top:11px">${audioStrip("Nghe lại bản nhại", "Bản thu của bạn", "0:02", [8, 15, 22, 12, 20, 28, 14, 24, 18, 10, 20, 15, 26, 12])}</div>
+      <div class="compare-panel">
+        <div class="compare-row"><span class="k">Câu mẫu</span><span class="v">I hope in</span><span class="ipa">/aɪ həʊp ɪn/</span></div>
+        <div class="compare-row"><span class="k">Bạn nói</span><span class="v">I hope in</span><span class="ipa">/aɪ <span class="ipa-miss">hɒp</span> ɪn/</span></div>
+        <div class="ipa-legend">Đỏ = âm lệch so với mẫu.</div>
+        <div class="match-score"><div><b>Điểm khớp từ</b><span>3/3 từ · dựa trên lời nhận diện giọng nói</span></div><strong>100%</strong></div>
+      </div>
+      <div class="record-actions"><span class="btn btn-outline">${svg("repeat", 13)} Thu lại</span><span class="btn btn-primary">Dùng bản này</span></div>
+      <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Bước 2 chỉ xanh sau khi bạn chọn “Dùng bản này” và điểm khớp từ đạt tối thiểu 80%.</div></div>
+    </div>
+    <div class="drill-source"><div class="k">Từ câu trả lời gốc</div><div class="v">“I’m a show engineer and I work for a bank company. <b>But I hope in</b> the near future I can have a job like this.”</div></div>
+    ${rev4RatingPanel(false, false, true)}
+  </section>
+  <aside class="card panel drill-side">
+    <h3>Lộ trình luyện</h3>
+    <p class="drill-sub">Ba bước. Ô của bước nào chỉ xanh khi bước đó hoàn thành.</p>
+    ${ladder(1, 1)}
+    <div class="note" style="margin-top:12px">${svg("play", 15)}<div>Bản nhại có nút nghe lại ngay sau khi thu.</div></div>
+    <div class="note" style="margin-top:9px">${svg("info", 15)}<div>Lần sau đổi từ/cụm khác cùng âm để bạn không học thuộc một từ.</div></div>
+    <span class="btn btn-outline btn-block" style="margin-top:12px">${svg("alert", 14)} Về Sổ lỗi</span>
+  </aside>
+</div>
+`;
+
+  CONTENT["r4-d7-long-shadowing-review"] = `
+<div class="page-head">
+  <div><h1 class="page-title">Luyện phát âm theo lỗi</h1><p class="sub">Bước 1–2 đã xanh · bước 3 đang làm</p></div>
+  <span class="chip chip-brand">Lộ trình 3 bước</span>
+</div>
+${stepProgress(2, 2)}
+${rev4PronFocus("Bước 3 · Shadowing dài", "Nghe đoạn mẫu 10–15 giây, nhại lại, rồi nghe lại bản của bạn. Bước 3 chỉ xanh khi bạn hoàn thành.")}
+<div class="drill-grid">
+  <section class="card drill-card">
+    <div class="review-list">
+      <div class="review-item done"><span class="tick">${svg("check", 11)}</span><b>1 · Đọc từ “hope”</b><span>82/100 · hoàn thành</span></div>
+      <div class="review-item done"><span class="tick">${svg("check", 11)}</span><b>2 · Shadowing ngắn</b><span>3/3 từ · 100% · hoàn thành</span></div>
+    </div>
+    <div class="drill-step-kicker" style="margin-top:20px">${svg("headset", 13)} Bước 3 · Shadowing dài</div>
+    <h2 class="drill-title" style="font-size:22px">Nghe mẫu dài rồi nhại lại</h2>
+    <p class="drill-sub">Đoạn mẫu lấy từ câu trả lời mẫu của bài chấm, dài khoảng 10–15 giây. Không gọi AI khi luyện.</p>
+    <div class="drill-shadow">
+      <div class="model-head"><span class="chip">Câu trả lời mẫu</span><span class="chip">10–15 giây</span></div>
+      <div class="long-model">“In my family, my father is the one calling the shots. He decides what we do at weekends, where we go on holiday, and how we spend our time together.”</div>
+      <div class="long-source">Nội dung: <b>sample_answer</b> của bài chấm. Nếu mẫu quá ngắn, dùng một đoạn 10–15 giây trong câu trả lời gốc.</div>
+      <div class="play-strip"><span class="play-dot">${svg("play", 13)}</span><span class="wave-line" aria-hidden="true">${wave()}</span><span class="time">0:00 / 0:12</span></div>
+      <div style="margin-top:11px">${audioStrip("Nghe lại bản nhại", "Bản thu của bạn", "0:12", [9, 17, 25, 12, 22, 32, 14, 24, 35, 13, 21, 29, 12, 19, 28, 14, 23, 17, 30, 20])}</div>
+      <div class="compare-panel">
+        <div class="compare-row"><span class="k">Bạn nói</span><span class="v">In my family, my father is the one calling the <mark>shot</mark>. He decides what we do at weekends, where we go on holiday, and how we spend our time together.</span></div>
+        <div class="match-score"><div><b>Điểm khớp từ</b><span>29/30 từ · dựa trên lời nhận diện giọng nói</span></div><strong>97%</strong></div>
+      </div>
+      <div class="record-actions"><span class="btn btn-outline">${svg("repeat", 13)} Thu lại</span><span class="btn btn-primary">Hoàn thành bước 3</span></div>
+      <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Bước 3 chỉ xanh sau khi bạn chọn “Hoàn thành bước 3” và điểm khớp từ đạt tối thiểu 80%.</div></div>
+    </div>
+    ${rev4RatingPanel(false, false, true)}
+    <div class="drill-next">
+      <span class="btn btn-outline">${svg("alert", 14)} Về Sổ lỗi</span>
+      <span class="source-link">${svg("info", 14)} Vì sao dùng câu trả lời mẫu?</span>
+    </div>
+  </section>
+  <aside class="card panel drill-side">
+    <h3>Lộ trình luyện</h3>
+    <p class="drill-sub">Ba bước. Ô của bước nào chỉ xanh khi bước đó hoàn thành.</p>
+    ${ladder(2, 2)}
+    <div class="note" style="margin-top:12px">${svg("play", 15)}<div>Bản nhại dài có nút nghe lại ngay sau khi thu.</div></div>
+    <div class="note" style="margin-top:9px">${svg("info", 15)}<div>Mẫu dài lấy từ câu trả lời mẫu của bài chấm, không tạo nội dung mới bằng AI.</div></div>
+  </aside>
+</div>
+`;
+
+  CONTENT["r4-d8-flashcard-inline-pronunciation-complete"] = `
+${rev4FcHead()}
+${rev4FcControls()}
+<div class="two-col">
+  <section class="card srs-card">
+    <div class="srs-head">
+      <div class="left">${typeChip("pron", "Phát âm", "mic")}<span class="chip chip-amber">Đến hạn hôm nay</span><span class="chip">Hoàn thành 3 bước</span></div>
+      <span class="chip">FSRS-5 · mục tiêu 90%</span>
+    </div>
+    <h2 class="srs-title">Luyện phát âm theo lỗi</h2>
+    <div class="srs-context-card"><div class="k">Từ câu hỏi</div><div class="v">What is an important skill for your future job?</div></div>
+    <div class="inline-practice">
+      <div class="inline-head"><div class="drill-step-kicker">${svg("mic", 13)} Luyện ngay · Phát âm</div><span class="chip">Ba bước đã xong</span></div>
+      ${ladder(3, -1)}
+      <div class="complete-strip"><b>Hoàn thành 3 bước</b><span>Đọc từ 82/100 · Shadowing ngắn 3/3 từ (100%) · Shadowing dài 29/30 từ (97%).</span></div>
+      <div class="reveal-card">
+        <div class="k">Điều cần nhớ</div>
+        <div class="v">Đặt môi tròn cho /həʊ/ và bật /p/ cuối rõ hơn trong <b>hope</b> — /həʊp/.</div>
+      </div>
+    </div>
+    ${rev4RatingPanel(false, false, false)}
+    <div class="srs-actions" style="margin-top:14px">
+      <span class="btn btn-outline btn-sm">${svg("play", 13)} Nghe lần làm gốc</span>
+      <span class="btn btn-outline btn-sm">${svg("alert", 13)} Xem trong Sổ lỗi</span>
+    </div>
+  </section>
+  ${rev4FcAside()}
+</div>
+`;
+
+  CONTENT["r4-d10-states"] = `
+<div class="drill-state-grid state-grid-6">
+  <div class="state-card">
+    <div class="state-k">01 / Loading</div>
+    <h3>Đang chuẩn bị bài luyện</h3>
+    <p>Thẻ vẫn ở hàng đợi. Không tự chấm, không tự trừ lượt.</p>
+    <div class="skeleton tall"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton short"></div>
+  </div>
+  <div class="state-card">
+    <div class="state-k">02 / Error</div>
+    <h3>Chưa tải được bài luyện</h3>
+    <p>Lịch ôn và kết quả cũ không bị thay đổi. Có thể thử lại mà không cần chấm lại bài.</p>
+    <div class="state-action"><span class="btn btn-primary">Thử lại</span><span class="btn btn-outline">${svg("alert", 14)} Về Sổ lỗi</span></div>
+  </div>
+  <div class="state-card">
+    <div class="state-k">03 / Không đủ dữ liệu</div>
+    <h3>Chưa đủ dữ liệu để luyện</h3>
+    <p>Thẻ trở về dạng xem đáp án bình thường. Không tự bịa câu luyện.</p>
+    <div class="state-action"><span class="btn btn-outline">Xem đáp án</span></div>
+  </div>
+  <div class="state-card">
+    <div class="state-k">04 / Micro bị từ chối</div>
+    <h3>Chưa bật được micro</h3>
+    <p>Bước vẫn chưa xanh. Cấp quyền micro rồi thử lại, hoặc nghe mẫu trước.</p>
+    <div class="state-action"><span class="btn btn-primary">Thử lại</span><span class="btn btn-outline">${svg("play", 13)} Nghe mẫu</span></div>
+  </div>
+  <div class="state-card">
+    <div class="state-k">05 / Không nhận diện giọng nói</div>
+    <h3>Vẫn thu và nghe lại được</h3>
+    <p>Không có điểm tự động. Bạn tự nghe lại bản nhại và chọn “Tôi đã nhại xong” để hoàn thành bước.</p>
+    <div class="state-action"><span class="btn btn-outline">Tôi đã nhại xong</span></div>
+  </div>
+  <div class="state-card">
+    <div class="state-k">06 / Mẫu trả lời quá ngắn</div>
+    <h3>Mẫu chưa đủ 10–15 giây</h3>
+    <p>Dùng một đoạn 10–15 giây trong câu trả lời gốc của bạn. Không kéo dài mẫu bằng câu bịa.</p>
+    <div class="state-action"><span class="btn btn-outline">${svg("play", 13)} Nghe đoạn gốc</span></div>
+  </div>
+</div>
+`;
+
+  CONTENT["r4-m1-flashcard-inline-vocab"] = `
+<div class="m-drill">
+  <div class="page-head" style="margin-bottom:10px"><div><h1 class="page-title">Flashcard</h1><p class="sub" style="font-size:11.5px;margin-top:3px">Ôn từ đã lưu và lỗi cần sửa.</p></div></div>
+  <div class="m-tabs"><span class="m-tab active">Đến hạn <span class="count">101</span></span><span class="m-tab">Tất cả thẻ <span class="count">113</span></span></div>
+  <div class="m-seg-row"><span class="m-seg active">Tất cả nguồn</span><span class="m-seg">Từ đã lưu</span><span class="m-seg">Lỗi cần sửa</span></div>
+  <section class="card m-srs-card m-inline-card">
+    <div class="srs-head">
+      <div class="left">${typeChip("vocab", "Từ vựng", "vocab")}<span class="chip chip-amber">Đến hạn hôm nay</span></div>
+      <span class="chip">Luyện ngay</span>
+    </div>
+    <h2 class="srs-title">Luyện từ vựng theo lỗi</h2>
+    <div class="srs-context-card"><div class="k">Từ câu hỏi</div><div class="v">Describe a job you would like to have.</div></div>
+    <div class="inline-practice">
+      <div class="inline-head"><div class="drill-step-kicker">${svg("vocab", 13)} Luyện ngay · 1 câu</div><span class="chip">Chưa xem gợi ý</span></div>
+      <h3>Điền cụm phù hợp vào chỗ trống</h3>
+      <p class="drill-sub">Cụm gốc đã được ẩn để bạn tự tìm cách diễn đạt tốt hơn.</p>
+      <div class="blank-sentence">“In my family, my father is <span class="blank-slot" aria-label="chỗ trống"></span> because he decides everything.”</div>
+      <div class="inline-meaning"><b>Ý bạn muốn diễn đạt:</b> người quyết định.</div>
+      <div class="input-label">Cụm tự nhiên hơn của bạn</div>
+      <div class="practice-input placeholder">Viết cụm bạn muốn dùng…</div>
+      <div class="practice-actions"><span class="btn btn-primary">Đối chiếu</span><span class="btn btn-ghost">Xoá</span></div>
+      <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Bạn tự viết cụm trước, sau đó mới xem gợi ý.</div></div>
+    </div>
+    ${rev4RatingPanel(true, false, true)}
+    <div class="srs-actions" style="margin-top:13px"><span class="btn btn-outline btn-sm">${svg("play", 13)} Nghe lần làm gốc</span><span class="btn btn-outline btn-sm">${svg("alert", 13)} Sổ lỗi</span></div>
+  </section>
+</div>
+`;
+
+  CONTENT["r4-m2-word-record-review"] = `
+<div class="m-drill">
+  <div class="page-head" style="margin-bottom:10px"><div><h1 class="page-title">Luyện phát âm theo lỗi</h1><p class="sub" style="font-size:11.5px;margin-top:3px">Từ lỗi “hope” · bước 1 chưa hoàn thành</p></div></div>
+  <section class="card drill-card">
+    ${ladder(0, 0)}
+    <div class="drill-step-kicker" style="margin-top:17px">${svg("mic", 12)} Bước 1 · Đọc từ</div>
+    <h2 class="drill-title">Đọc từ “hope”</h2>
+    <p class="drill-sub">Nghe mẫu trước, rồi dừng thu, nghe lại bản vừa thu và chọn gửi chấm hoặc thu lại.</p>
+    <div style="margin-top:11px">${audioStrip("Nghe mẫu", "hope · /həʊp/", "0:01", [8, 15, 22, 11, 19, 26, 13, 21, 16, 10, 18, 12])}</div>
+    <div class="record-box">
+      <div class="record-top">${svg("check", 14)}<b>Bản ghi của bạn</b><span class="rec-time">0:02 / 0:05</span></div>
+      <div style="margin-top:11px">${audioStrip("Nghe lại bản vừa thu", "Chưa gửi cho máy chấm", "0:02", [9, 18, 26, 13, 22, 32, 15, 24, 34, 14, 21, 28, 12, 18])}</div>
+      <div class="record-actions"><span class="btn btn-primary">Gửi để chấm</span><span class="btn btn-outline">${svg("repeat", 13)} Thu lại</span></div>
+    </div>
+    <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Bước 1 chỉ xanh sau khi gửi và nhận kết quả phoneme.</div></div>
+    ${rev4RatingPanel(true, false, true)}
+  </section>
+</div>
+`;
+
+  CONTENT["r4-m3-long-shadowing-dark"] = `
+<div class="m-drill">
+  <div class="page-head" style="margin-bottom:10px"><div><h1 class="page-title">Luyện phát âm theo lỗi</h1><p class="sub" style="font-size:11.5px;margin-top:3px">Bước 1–2 đã xanh · bước 3 đang làm</p></div></div>
+  <section class="card drill-card">
+    ${ladder(2, 2)}
+    <div class="drill-step-kicker" style="margin-top:17px">${svg("headset", 12)} Bước 3 · Shadowing dài</div>
+    <h2 class="drill-title">Nghe mẫu dài rồi nhại lại</h2>
+    <p class="drill-sub">Câu trả lời mẫu · 10–15 giây. Không gọi AI khi luyện.</p>
+    <div class="drill-shadow">
+      <div class="model-head"><span class="chip">Câu trả lời mẫu</span><span class="chip">10–15 giây</span></div>
+      <div class="long-model">“In my family, my father is the one calling the shots. He decides what we do at weekends, where we go on holiday, and how we spend our time together.”</div>
+      <div class="play-strip"><span class="play-dot">${svg("play", 13)}</span><span class="wave-line" aria-hidden="true">${wave()}</span><span class="time">0:00 / 0:12</span></div>
+      <div style="margin-top:11px">${audioStrip("Nghe lại bản nhại", "Bản thu của bạn", "0:12", [9, 17, 25, 12, 22, 32, 14, 24, 35, 13, 21, 29, 12, 19, 28, 14, 23, 17, 30, 20])}</div>
+      <div class="compare-panel">
+        <div class="compare-row"><span class="k">Bạn nói</span><span class="v">In my family, my father is the one calling the <mark>shot</mark>. He decides what we do at weekends, where we go on holiday, and how we spend our time together.</span></div>
+        <div class="match-score"><div><b>Điểm khớp từ</b><span>29/30 từ · dựa trên lời nhận diện giọng nói</span></div><strong>97%</strong></div>
+      </div>
+      <div class="record-actions"><span class="btn btn-outline">${svg("repeat", 13)} Thu lại</span><span class="btn btn-primary">Hoàn thành bước 3</span></div>
+      <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Bước 3 chỉ xanh sau khi bạn chọn “Hoàn thành bước 3” và điểm khớp từ đạt tối thiểu 80%.</div></div>
+    </div>
+    ${rev4RatingPanel(true, false, true)}
+  </section>
+</div>
+`;
+
+  CONTENT["r4-m4-flashcard-inline-pronunciation-complete"] = `
+<div class="m-drill">
+  <div class="page-head" style="margin-bottom:10px"><div><h1 class="page-title">Flashcard</h1><p class="sub" style="font-size:11.5px;margin-top:3px">Ôn từ đã lưu và lỗi cần sửa.</p></div></div>
+  <div class="m-tabs"><span class="m-tab active">Đến hạn <span class="count">101</span></span><span class="m-tab">Tất cả thẻ <span class="count">113</span></span></div>
+  <div class="m-seg-row"><span class="m-seg active">Tất cả nguồn</span><span class="m-seg">Từ đã lưu</span><span class="m-seg">Lỗi cần sửa</span></div>
+  <section class="card m-srs-card m-inline-card">
+    <div class="srs-head">
+      <div class="left">${typeChip("pron", "Phát âm", "mic")}<span class="chip chip-amber">Đến hạn hôm nay</span></div>
+      <span class="chip">Hoàn thành 3 bước</span>
+    </div>
+    <h2 class="srs-title">Luyện phát âm theo lỗi</h2>
+    ${ladder(3, -1)}
+    <div class="complete-strip"><b>Ba bước đã xong</b><span>Đọc từ 82/100 · Shadowing ngắn 3/3 từ (100%) · Shadowing dài 29/30 từ (97%).</span></div>
+    <div class="reveal-card">
+      <div class="k">Điều cần nhớ</div>
+      <div class="v">Đặt môi tròn cho /həʊ/ và bật /p/ cuối rõ hơn trong <b>hope</b> — /həʊp/.</div>
+    </div>
+    ${rev4RatingPanel(true, false, false)}
+  </section>
+</div>
+`;
+
+  CONTENT["r4-m5-short-shadowing-review"] = `
+<div class="m-drill">
+  <div class="page-head" style="margin-bottom:10px"><div><h1 class="page-title">Luyện phát âm theo lỗi</h1><p class="sub" style="font-size:11.5px;margin-top:3px">Bước 1 đã xanh · bước 2 đang làm</p></div></div>
+  <section class="card drill-card">
+    ${ladder(1, 1)}
+    <div class="drill-step-kicker" style="margin-top:17px">${svg("headset", 12)} Bước 2 · Shadowing ngắn</div>
+    <h2 class="drill-title">Nghe mẫu rồi nhại lại</h2>
+    <p class="drill-sub">Nghe một lần, nhại lại, rồi nghe lại bản nhại của bạn trước khi chọn dùng bản này.</p>
+    <div class="drill-shadow">
+      <div class="meta">Cụm mẫu · 2–3 giây</div>
+      <div class="model">I hope in</div>
+      <div class="hint">/aɪ həʊp ɪn/ · Chỉ giữ cụm chứa âm sai, không kéo dài thành cả câu trả lời.</div>
+      <div class="play-strip"><span class="play-dot">${svg("play", 13)}</span><span class="wave-line" aria-hidden="true">${wave()}</span><span class="time">0:00 / 0:03</span></div>
+      <div style="margin-top:11px">${audioStrip("Nghe lại bản nhại", "Bản thu của bạn", "0:02", [8, 15, 22, 12, 20, 28, 14, 24, 18, 10, 20, 15, 26, 12])}</div>
+      <div class="compare-panel">
+        <div class="compare-row"><span class="k">Câu mẫu</span><span class="v">I hope in</span><span class="ipa">/aɪ həʊp ɪn/</span></div>
+        <div class="compare-row"><span class="k">Bạn nói</span><span class="v">I hope in</span><span class="ipa">/aɪ <span class="ipa-miss">hɒp</span> ɪn/</span></div>
+        <div class="ipa-legend">Đỏ = âm lệch so với mẫu.</div>
+        <div class="match-score"><div><b>Điểm khớp từ</b><span>3/3 từ · dựa trên lời nhận diện giọng nói</span></div><strong>100%</strong></div>
+      </div>
+      <div class="record-actions"><span class="btn btn-outline">${svg("repeat", 13)} Thu lại</span><span class="btn btn-primary">Dùng bản này</span></div>
+      <div class="note" style="margin-top:10px">${svg("info", 15)}<div>Bước 2 chỉ xanh sau khi bạn chọn “Dùng bản này” và điểm khớp từ đạt tối thiểu 80%.</div></div>
+    </div>
+    ${rev4RatingPanel(true, false, true)}
+  </section>
+</div>
+`;
+
+  CONTENT["r4-d11-low-score"] = `
+<div class="drill-state-grid state-grid-2">
+  <div class="state-card">
+    <div class="state-k">Shadowing ngắn · 2/3 từ · 67%</div>
+    <h3>Chưa đạt ngưỡng 80%</h3>
+    <p>Bước 2 vẫn màu cam. Nghe lại mẫu và thu lại; chưa có nút “Dùng bản này”.</p>
+    <div class="compare-panel">
+      <div class="compare-row"><span class="k">Câu mẫu</span><span class="v">I hope in</span><span class="ipa">/aɪ həʊp ɪn/</span></div>
+      <div class="compare-row"><span class="k">Bạn nói</span><span class="v">I <span class="ipa-miss">hop</span> in</span><span class="ipa">/aɪ <span class="ipa-miss">hɒp</span> ɪn/</span></div>
+      <div class="ipa-legend">Đỏ = từ/âm lệch so với mẫu.</div>
+      <div class="match-score low"><div><b>Điểm khớp từ</b><span>2/3 từ · dưới ngưỡng 80%</span></div><strong>67%</strong></div>
+    </div>
+    <div class="state-action"><span class="btn btn-outline">${svg("play", 13)} Nghe mẫu</span><span class="btn btn-primary">${svg("repeat", 13)} Thu lại</span></div>
+    ${rev4RatingPanel(false, false, true)}
+  </div>
+  <div class="state-card">
+    <div class="state-k">Shadowing dài · 21/30 từ · 70%</div>
+    <h3>Chưa đạt ngưỡng 80%</h3>
+    <p>Bước 3 vẫn màu cam. Nghe lại mẫu và thu lại; chưa có nút “Hoàn thành bước 3”.</p>
+    <div class="compare-panel">
+      <div class="compare-row"><span class="k">Bạn nói</span><span class="v">In my family, my father is the one calling the <mark>shot</mark>. He decides what we do at weekends and where we go <mark>holiday</mark>.</span></div>
+      <div class="match-score low"><div><b>Điểm khớp từ</b><span>21/30 từ · dưới ngưỡng 80%</span></div><strong>70%</strong></div>
+    </div>
+    <div class="state-action"><span class="btn btn-outline">${svg("play", 13)} Nghe mẫu</span><span class="btn btn-primary">${svg("repeat", 13)} Thu lại</span></div>
+    <div class="note">${svg("info", 15)}<div>Bản ghi ngắn hơn mẫu và sai một số từ; bước chưa xanh cho đến khi thử lại đạt ngưỡng.</div></div>
+    ${rev4RatingPanel(false, false, true)}
+  </div>
+</div>
+`;
+
+  window.__CONTENT = CONTENT;
+
+</script>
+<script>
+  (function () {
+    function mount() {
+      document.querySelectorAll('[data-artboard]').forEach((board) => {
+        const app = board.querySelector('.app');
+        const mapp = board.querySelector('.m-app');
+        const staticHost = board.querySelector('[data-static-content-key]');
+        if (app) {
+          const key = app.getAttribute('data-content-key');
+          if (window.__CONTENT[key]) app.innerHTML = window.__CONTENT[key];
+        }
+        if (mapp) {
+          const key = mapp.getAttribute('data-content-key');
+          if (window.__CONTENT[key]) mapp.innerHTML = window.__CONTENT[key];
+        }
+        if (staticHost) {
+          const key = staticHost.getAttribute('data-static-content-key');
+          staticHost.innerHTML = window.__CONTENT[key] || '';
+        }
+      });
+      window.applyChrome(document);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+    else mount();
+  })();
+</script>
+</body>
+</html>

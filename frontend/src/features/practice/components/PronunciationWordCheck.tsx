@@ -1,33 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getPronunciationCheck, startPronunciationCheck, type PronunciationCheckResult } from "@/features/speaking/api";
+import {
+  getPronunciationCheck,
+  startPronunciationCheck,
+  type PronunciationCheckResult,
+} from "@/features/speaking/api";
 import { CheckIcon, MicIcon } from "@/shared/ui/Icons";
-
-function speak(text: string) {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  window.speechSynthesis.speak(utterance);
-}
-
-type Status = "idle" | "recording" | "uploading" | "polling" | "done" | "error";
+import { useAudioRecorder } from "../lib/useAudioRecorder";
+import { AudioPlayback, SpeakStrip } from "./AudioPlayback";
 
 export function PronunciationWordCheck({
   word,
   ipa,
   issue,
+  onChecked,
 }: {
   word: string;
   ipa?: string | null;
   issue?: string | null;
+  onChecked?: (result: PronunciationCheckResult) => void;
 }) {
-  const [status, setStatus] = useState<Status>("idle");
+  const recorder = useAudioRecorder();
+  const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<PronunciationCheckResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = () => {
@@ -35,28 +32,17 @@ export function PronunciationWordCheck({
     timerRef.current = null;
   };
 
-  const stopStream = () => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-  };
-
   useEffect(() => {
-    return () => {
-      clearTimer();
-      try {
-        recorderRef.current?.stop();
-      } catch {
-        /* ignore cleanup errors */
-      }
-      stopStream();
-    };
+    return () => clearTimer();
   }, []);
 
   useEffect(() => {
     clearTimer();
-    setStatus("idle");
+    recorder.reset();
+    setChecking(false);
     setResult(null);
     setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [word]);
 
   const poll = (checkId: string, attempt = 0) => {
@@ -66,84 +52,64 @@ export function PronunciationWordCheck({
         const check = await getPronunciationCheck(checkId);
         if (check.status === "COMPLETED" && check.result) {
           setResult(check);
-          setStatus("done");
+          setChecking(false);
+          onChecked?.(check);
           return;
         }
         if (check.status === "FAILED") {
           setError(check.error || "Chưa chấm được bản ghi. Thử lại nhé.");
-          setStatus("error");
+          setChecking(false);
           return;
         }
-        if (attempt < 45) poll(checkId, attempt + 1);
+        if (attempt < 50) poll(checkId, attempt + 1);
         else {
           setError("Chưa có kết quả từ máy chấm. Thử lại sau ít giây.");
-          setStatus("error");
+          setChecking(false);
         }
       } catch {
         setError("Không tải được kết quả chấm. Kiểm tra kết nối rồi thử lại.");
-        setStatus("error");
+        setChecking(false);
       }
     }, 500);
   };
 
-  const start = async () => {
+  const send = async () => {
+    if (!recorder.audioBlob || checking) return;
     setError(null);
     setResult(null);
-    if (status === "recording") {
-      try {
-        recorderRef.current?.stop();
-      } catch {
-        setError("Chưa dừng được bản ghi. Thử lại nhé.");
-        setStatus("error");
-      }
-      return;
-    }
+    setChecking(true);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      const chunks: Blob[] = [];
-      const preferred = ["audio/webm", "audio/mp4", "audio/ogg"].find((type) =>
-        typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type)
-      );
-      const recorder = preferred ? new MediaRecorder(stream, { mimeType: preferred }) : new MediaRecorder(stream);
-      recorderRef.current = recorder;
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunks.push(event.data);
-      };
-      recorder.onstop = async () => {
-        stopStream();
-        setStatus("uploading");
-        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-        try {
-          const submitted = await startPronunciationCheck(word, blob, "word.webm");
-          setStatus("polling");
-          poll(submitted.check_id);
-        } catch {
-          setError("Chưa gửi được bản ghi. Thử lại nhé.");
-          setStatus("error");
-        }
-      };
-      recorder.start();
-      setStatus("recording");
+      const submitted = await startPronunciationCheck(word, recorder.audioBlob, "word.webm");
+      poll(submitted.check_id);
     } catch {
-      stopStream();
-      setError("Không thể truy cập micro. Hãy cấp quyền micro và thử lại.");
-      setStatus("error");
+      setError("Chưa gửi được bản ghi. Thử lại nhé.");
+      setChecking(false);
     }
   };
 
-  const busy = status === "uploading" || status === "polling";
+  const retake = () => {
+    clearTimer();
+    setChecking(false);
+    setResult(null);
+    setError(null);
+    void recorder.start();
+  };
+
+  const resultScore = result?.result?.score;
   const phonemes = result?.result?.phonemes ?? [];
-  const score = result?.result?.score;
+  const message = recorder.error || error;
+  const busy = checking;
 
   return (
     <div>
-      <div className="drill-mic-row">
+      <SpeakStrip text={word} label="Nghe mẫu" sub={`${word}${ipa ? ` · ${ipa}` : ""}`} seconds="0:01" />
+
+      <div className="drill-mic-row" style={{ marginTop: 12 }}>
         <button
           type="button"
-          onClick={() => void start()}
+          onClick={() => (recorder.recording ? recorder.stop() : void recorder.start())}
           disabled={busy}
-          aria-label={status === "recording" ? "Dừng ghi âm từ" : `Đọc từ ${word}`}
+          aria-label={recorder.recording ? "Dừng ghi âm từ" : `Bắt đầu đọc từ ${word}`}
           className="mic-circle"
         >
           {busy ? (
@@ -154,56 +120,76 @@ export function PronunciationWordCheck({
         </button>
         <div className="drill-mic-copy">
           <b>
-            {status === "recording"
-              ? "Đang ghi âm — bấm để dừng"
-              : status === "uploading" || status === "polling"
-                ? "Đang chấm phoneme…"
-                : status === "done"
-                  ? `Kết quả: ${score != null ? Math.round(score) : "—"}/100`
-                  : `Nhấn để đọc từ “${word}”`}
+            {busy
+              ? "Đang chấm phoneme…"
+              : recorder.recording
+                ? "Đang ghi âm — bấm để dừng"
+                : recorder.status === "stopped"
+                  ? "Bản ghi của bạn"
+                  : result
+                    ? `Kết quả: ${resultScore != null ? Math.round(resultScore) : "—"}/100`
+                    : `Nhấn để đọc từ “${word}”`}
           </b>
           <span>
-            {status === "done"
-              ? "Bạn có thể đọc lại để nghe rõ hơn. Không dùng lượt chấm bài."
-              : "Check Pronunciation chấm phoneme ngay; không dùng lượt chấm bài."}
+            {busy
+              ? "Kiểm tra phoneme; không dùng lượt chấm bài."
+              : recorder.recording
+                ? "Bấm dừng rồi nghe lại trước khi quyết định gửi chấm."
+                : recorder.status === "stopped"
+                  ? "Nghe lại bản vừa thu, rồi gửi chấm hoặc thu lại."
+                  : "Check Pronunciation chấm phoneme ngay; không dùng lượt chấm bài."}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => speak(word)}
-          className="btn btn-primary"
-          style={{ marginLeft: "auto" }}
-        >
-          Nghe mẫu
-        </button>
       </div>
-      {ipa && (
-        <div className="drill-sub" style={{ marginTop: 8 }}>
-          Từ cần đọc: <b>{word}</b> · <span className="srs-ipa">{ipa}</span>
+
+      {recorder.recording && (
+        <div
+          className="mt-3 flex h-14 items-center gap-[3px]"
+          aria-label="Sóng âm đang ghi"
+          role="img"
+        >
+          {recorder.levels.map((height, index) => (
+            <i
+              key={index}
+              className="block w-1 shrink-0 rounded-full bg-brand"
+              style={{ height, opacity: 0.8 }}
+            />
+          ))}
         </div>
       )}
-      {issue && (
-        <div className="note" style={{ marginTop: 10 }}>
-          {issue}
-        </div>
-      )}
-      {busy && (
-        <div className="drill-sub" role="status" style={{ marginTop: 10 }}>
-          Đang phân tích bản ghi — vui lòng chờ.
-        </div>
-      )}
-      {error && (
-        <div className="drill-feedback warn" role="alert" style={{ marginTop: 12 }}>
-          <b>Chưa chấm được từ này</b>
-          <p>{error}</p>
-          <div style={{ marginTop: 10 }}>
-            <button type="button" onClick={() => void start()} className="btn btn-outline btn-sm">
-              Thử lại
+
+      {recorder.status === "stopped" && !busy && (
+        <>
+          <div style={{ marginTop: 11 }}>
+            <AudioPlayback
+              src={recorder.audioUrl}
+              label="Nghe lại bản vừa thu"
+              sub="Chưa gửi cho máy chấm"
+              durationSec={recorder.durationSec}
+              levels={recorder.levels}
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => void send()} className="btn btn-primary" disabled={!recorder.audioBlob}>
+              Gửi để chấm
             </button>
+            <button type="button" onClick={retake} className="btn btn-outline">
+              Thu lại
+            </button>
+          </div>
+        </>
+      )}
+
+      {result && !busy && result.result && (
+        <div className="note" style={{ marginTop: 12 }} role="status">
+          <CheckIcon size={15} />
+          <div>
+            Kết quả từ: <b>{resultScore != null ? Math.round(resultScore) : "—"}/100</b>. Bạn có thể
+            đọc lại để nghe rõ hơn.
           </div>
         </div>
       )}
-      {status === "done" && phonemes.length > 0 && (
+      {phonemes.length > 0 && (
         <div className="drill-phoneme" aria-label="Kết quả theo âm">
           {phonemes.map((phoneme, index) => (
             <span key={`${phoneme.phone}-${index}`} className={`ph ${phoneme.ok ? "ok" : "warn"}`}>
@@ -211,6 +197,24 @@ export function PronunciationWordCheck({
               {phoneme.ok && <CheckIcon size={11} className="ml-1 inline" />}
             </span>
           ))}
+        </div>
+      )}
+
+      {issue && (
+        <div className="note" style={{ marginTop: 10 }}>
+          {issue}
+        </div>
+      )}
+
+      {message && (
+        <div className="drill-feedback warn" role="alert" style={{ marginTop: 12 }}>
+          <b>Chưa chấm được từ này</b>
+          <p>{message}</p>
+          <div style={{ marginTop: 10 }}>
+            <button type="button" onClick={retake} className="btn btn-outline btn-sm">
+              Thử lại
+            </button>
+          </div>
         </div>
       )}
     </div>

@@ -24,6 +24,7 @@ import java.util.UUID;
 public class PronunciationCheckService {
 
     private static final String WORD_CHECK_QUEUE = "word_check_queue";
+    private static final String PHRASE_CHECK_QUEUE = "phrase_check_queue";
     private static final String IPA_TEXT_QUEUE = "ipa_text_queue";
     private static final String IPA_RESULT_PREFIX = "ipa_text_result:";
     private static final String RESULT_PREFIX = "word_check_result:";
@@ -64,6 +65,45 @@ public class PronunciationCheckService {
             redisTemplate.opsForList().leftPush(WORD_CHECK_QUEUE, objectMapper.writeValueAsString(payload));
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to queue pronunciation check.", e);
+        }
+        return new PronunciationSubmitResponse(checkId, "PENDING");
+    }
+
+    /**
+     * Queue a short-chunk phoneme check. The audio is transient and the worker returns per-word
+     * IPA and phoneme scores under the same result prefix as a single-word check.
+     */
+    public PronunciationSubmitResponse requestPhraseCheck(
+            UUID userId,
+            String text,
+            MultipartFile audioFile
+    ) {
+        if (text == null || text.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phrase is required.");
+        }
+        if (audioFile == null || audioFile.isEmpty() || audioFile.getSize() > MAX_AUDIO_BYTES) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Audio file is empty or too large.");
+        }
+        String cleanPhrase = text.trim()
+                .replaceAll("[^a-zA-Z' ]", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+        if (cleanPhrase.isBlank() || cleanPhrase.length() > 600 || cleanPhrase.split(" ").length > 80) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phrase must be 1 to 80 words.");
+        }
+
+        String checkId = UUID.randomUUID().toString();
+        try {
+            String audioBase64 = Base64.getEncoder().encodeToString(audioFile.getBytes());
+            Map<String, Object> payload = Map.of(
+                    "check_id", checkId,
+                    "text", cleanPhrase,
+                    "audio_base64", audioBase64,
+                    "content_type", audioFile.getContentType() == null ? "audio/webm" : audioFile.getContentType()
+            );
+            redisTemplate.opsForList().leftPush(PHRASE_CHECK_QUEUE, objectMapper.writeValueAsString(payload));
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to queue phrase check.", e);
         }
         return new PronunciationSubmitResponse(checkId, "PENDING");
     }

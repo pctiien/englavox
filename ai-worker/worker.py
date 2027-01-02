@@ -15,6 +15,7 @@ REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
 QUEUE_NAME = "speaking_jobs_queue"
 DLQ_NAME = "speaking_jobs_dead_letter"
 WORD_CHECK_QUEUE = "word_check_queue"
+PHRASE_CHECK_QUEUE = "phrase_check_queue"
 IPA_TEXT_QUEUE = "ipa_text_queue"
 
 S3_ENDPOINT = os.environ.get("S3_ENDPOINT_URL", "http://localhost:9000")
@@ -197,6 +198,42 @@ def phones_to_ipa_text(phones: list[str]) -> str:
         return ""
 
 
+def process_phrase_check(phrase_data: dict):
+    """Score a short spoken chunk sent inline; the audio is transient."""
+    check_id = phrase_data["check_id"]
+    phrase = phrase_data.get("text", "")
+    temp_audio_path = None
+    try:
+        import base64
+        audio_bytes = base64.b64decode(phrase_data["audio_base64"])
+        content_type = phrase_data.get("content_type") or "audio/webm"
+        ext = ".webm"
+        if "wav" in content_type:
+            ext = ".wav"
+        elif "mpeg" in content_type or "mp3" in content_type:
+            ext = ".mp3"
+        elif "ogg" in content_type:
+            ext = ".ogg"
+        with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tmp:
+            tmp.write(audio_bytes)
+            temp_audio_path = tmp.name
+        audio = analyzer.load_audio_array(temp_audio_path)
+        result = analyzer.score_phrase(phrase, audio)
+        redis_client.setex(
+            f"word_check_result:{check_id}", 600,
+            json.dumps({"status": "COMPLETED", "result": result}, ensure_ascii=False),
+        )
+    except Exception as e:
+        print(f"[PhraseCheck] Failed for {check_id}: {e}")
+        redis_client.setex(
+            f"word_check_result:{check_id}", 600,
+            json.dumps({"status": "FAILED", "error": "Could not analyse the recording."}, ensure_ascii=False),
+        )
+    finally:
+        if temp_audio_path and os.path.exists(temp_audio_path):
+            os.remove(temp_audio_path)
+
+
 def process_ipa_text(data: dict):
     """Compute IPA for arbitrary English text (used by the vocab notebook)."""
     req_id = data.get("id")
@@ -264,10 +301,11 @@ def start_worker():
     thread-safe: PyTorch/ONNX Runtime inference and g2p are read-only calls;
     each Redis call uses a thread-local connection.
     """
-    print(f"[Worker] Listening on queue '{QUEUE_NAME}', '{WORD_CHECK_QUEUE}' and '{IPA_TEXT_QUEUE}'...")
+    print(f"[Worker] Listening on queue '{QUEUE_NAME}', '{WORD_CHECK_QUEUE}', '{PHRASE_CHECK_QUEUE}' and '{IPA_TEXT_QUEUE}'...")
     queues = [
         (QUEUE_NAME, lambda raw: process_single_job(json.loads(raw))),
         (WORD_CHECK_QUEUE, lambda raw: process_word_check(json.loads(raw))),
+        (PHRASE_CHECK_QUEUE, lambda raw: process_phrase_check(json.loads(raw))),
         (IPA_TEXT_QUEUE, lambda raw: process_ipa_text(json.loads(raw))),
     ]
     threads = []

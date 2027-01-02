@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  getPracticeDrill,
   getSrsQueue,
   reviewSrsCardApi,
   type ApiSrsCard,
 } from "@/features/learner/api";
-import { trackEvent } from "@/features/learner/events";
 import { Card } from "@/shared/ui/ui";
 import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
+import { GrammarVocabularyDrill } from "@/features/practice/components/GrammarVocabularyDrill";
+import { PronunciationDrill } from "@/features/practice/components/PronunciationDrill";
 import {
   AlertTriangleIcon,
   MicIcon,
@@ -81,14 +83,6 @@ function typeChipClass(card: ApiSrsCard) {
   return "bg-surface-3 text-muted";
 }
 
-function mistakeTypeWire(card: ApiSrsCard) {
-  const label = cardTypeLabel(card);
-  if (label === "Phát âm") return "pronunciation";
-  if (label === "Ngữ pháp") return "grammar";
-  if (label === "Từ vựng") return "vocabulary";
-  return "mistake";
-}
-
 function evidenceChips(card: ApiSrsCard) {
   const evidence = card.evidence ?? {};
   const chips: string[] = [];
@@ -150,6 +144,21 @@ export default function FlashcardPage() {
     [data, ratedKeys]
   );
   const current = visible[0] ?? null;
+  const inlineDrillQuery = useQuery({
+    queryKey: ["practice-drill", "flashcard", current?.card_id],
+    queryFn: () => getPracticeDrill(current!.card_id, "A"),
+    enabled: current?.card_type === "mistake",
+    staleTime: 0,
+  });
+  const inlineDrill = current?.card_type === "mistake" ? inlineDrillQuery.data : undefined;
+  const inlineAvailable = Boolean(inlineDrill?.available);
+  const inlineLoading = current?.card_type === "mistake" && inlineDrillQuery.isLoading;
+  const handleInlineRated = () => {
+    if (!current) return;
+    setMessage("Đã ghi nhận lần ôn.");
+    setRatedKeys((existing) => new Set(existing).add(cardKey(current)));
+    void queryClient.invalidateQueries({ queryKey: ["srs-queue"] });
+  };
   const refreshingError = query.isError && Boolean(data);
   const emptySource = counts?.total === 0;
   const finished = Boolean(current === null && counts && counts.total > 0);
@@ -361,6 +370,48 @@ export default function FlashcardPage() {
                 </span>
               </div>
 
+              {inlineLoading ? (
+                <div className="mt-4" aria-busy="true">
+                  <div className="skeleton h-8 w-2/3" />
+                  <div className="mt-3 skeleton h-24 w-full" />
+                  <div className="mt-3 skeleton h-14 w-full" />
+                </div>
+              ) : inlineAvailable && inlineDrill ? (
+                <>
+                  {inlineDrill.type === "pronunciation" ? (
+                    <PronunciationDrill
+                      compact
+                      drill={inlineDrill}
+                      ratingIntervals={current.next_intervals}
+                      onRated={handleInlineRated}
+                    />
+                  ) : (
+                    <GrammarVocabularyDrill
+                      compact
+                      drill={inlineDrill}
+                      ratingIntervals={current.next_intervals}
+                      onRated={handleInlineRated}
+                    />
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {current.source_job_id && (
+                      <Link
+                        href={`/history?view=${encodeURIComponent(current.source_job_id)}`}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink"
+                      >
+                        <PlayIcon size={14} /> Nghe lần làm gốc
+                      </Link>
+                    )}
+                    <Link
+                      href="/mistakes"
+                      className="inline-flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink"
+                    >
+                      Xem trong Sổ lỗi
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <>
               <h2 className="mt-4 break-words text-[26px] font-extrabold leading-tight tracking-[-.01em] text-ink">
                 {current.title}
               </h2>
@@ -425,23 +476,6 @@ export default function FlashcardPage() {
                   <>
                     {current.source_job_id && (
                       <Link
-                        href={`/practice?drill=${encodeURIComponent(current.card_id)}`}
-                        onClick={() =>
-                          trackEvent("fix_selected", {
-                            result_id: current.source_job_id,
-                            fix_id: current.card_id,
-                            fix_type: mistakeTypeWire(current),
-                            rule_version: "h2-one-fix-v1",
-                            entry: "flashcard",
-                          })
-                        }
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-deep"
-                      >
-                        <SparklesIcon size={14} /> Luyện lỗi này
-                      </Link>
-                    )}
-                    {current.source_job_id && (
-                      <Link
                         href={`/history?view=${encodeURIComponent(current.source_job_id)}`}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink"
                       >
@@ -486,6 +520,8 @@ export default function FlashcardPage() {
                   {message}
                 </div>
               </div>
+                </>
+              )}
             </div>
           ) : null}
         </Card>

@@ -8,6 +8,7 @@ public record DrillPronunciation(
         String issue,
         DrillMinimalPair minimal_pair,
         String chunk,
-        String source_excerpt
+        String source_excerpt,
+        DrillLongShadowing long_shadowing
 ) {
 }

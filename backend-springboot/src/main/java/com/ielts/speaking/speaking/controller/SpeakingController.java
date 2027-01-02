@@ -177,6 +177,19 @@ public class SpeakingController {
                 .body(pronunciationCheckService.requestCheck(userId, word, audio));
     }
 
+    @Operation(summary = "Check pronunciation of a short phrase",
+            description = "Uploads a short chunk recording and queues a phoneme-level check. "
+                    + "Returns transient per-word IPA and phoneme scores for the short-shadowing step.")
+    @PostMapping(value = "/pronunciation-check/phrase", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<com.ielts.speaking.speaking.dto.PronunciationSubmitResponse> startPhraseCheck(
+            @AuthenticationPrincipal UUID userId,
+            @RequestParam("text") String text,
+            @RequestParam("audio") MultipartFile audio
+    ) {
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(pronunciationCheckService.requestPhraseCheck(userId, text, audio));
+    }
+
     @Operation(summary = "Get IPA transcription for English text",
             description = "Computes IPA via the worker g2p model (used by the vocabulary notebook). "
                     + "Returns an empty string when unavailable.")

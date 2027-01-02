@@ -1,6 +1,7 @@
 import os
 import re
 import json
+import difflib
 import numpy as np
 import whisperx
 import onnxruntime as ort
@@ -290,6 +291,126 @@ class IELTSAudioAnalyzer:
         detail = self.score_word_audio(audio, expected_phones)
         detail["word"] = clean_word
         return detail
+
+    def score_phrase(self, phrase: str, audio: np.ndarray) -> dict:
+        """Score a short spoken chunk and return per-word IPA + phoneme detail.
+
+        The ASR/alignment pass supplies word boundaries from the same WhisperX models used by
+        grading. Each expected word that is heard clearly is scored with the existing phoneme
+        model; missing or differently recognized words are returned as mismatches so the UI can
+        mark them red. This is only for short pronunciation practice, not IELTS grading.
+        """
+        expected_words = [
+            part for part in re.findall(r"[A-Za-z']+", phrase or "") if part
+        ]
+        if not expected_words:
+            return {
+                "text": phrase or "",
+                "transcript": "",
+                "word_match_score": 0,
+                "matched_words": 0,
+                "total_words": 0,
+                "words": [],
+                "check_type": "phrase",
+            }
+
+        asr_result = self.asr_model.transcribe(audio, batch_size=8, language="en")
+        aligned = whisperx.align(
+            asr_result["segments"], self.align_model, self.align_metadata, audio, self.device
+        )
+        transcript_parts = []
+        heard_words = []
+        for seg in aligned["segments"]:
+            transcript_parts.append(seg["text"].strip())
+            for word_info in seg.get("words", []):
+                if "start" not in word_info or "end" not in word_info:
+                    continue
+                clean = re.sub(r"[^a-zA-Z']", "", word_info["word"].strip())
+                if not clean:
+                    continue
+                heard_words.append({
+                    "word": clean,
+                    "start": float(word_info["start"]),
+                    "end": float(word_info["end"]),
+                })
+
+        transcript = " ".join(part for part in transcript_parts if part)
+        matcher = difflib.SequenceMatcher(
+            None,
+            [word.lower() for word in expected_words],
+            [item["word"].lower() for item in heard_words],
+        )
+        mapping = {}
+        for block in matcher.get_matching_blocks():
+            for offset in range(block.size):
+                mapping[block.a + offset] = block.b + offset
+
+        result_words = []
+        matched_count = 0
+        for expected_index, expected in enumerate(expected_words):
+            expected_phones = [
+                phone for phone in self.g2p(expected)
+                if phone.strip() and re.match(r"^[A-Z]", phone)
+            ]
+            expected_ipa = phones_to_ipa(expected_phones)
+            heard_index = mapping.get(expected_index)
+            heard = heard_words[heard_index]["word"] if heard_index is not None else None
+            if heard and heard.lower() == expected.lower():
+                start_sample = max(0, int((heard_words[heard_index]["start"] - 0.04) * 16000))
+                end_sample = min(len(audio), int((heard_words[heard_index]["end"] + 0.04) * 16000))
+                detail = self.score_word_audio(audio[start_sample:end_sample], expected_phones)
+                heard_phones = detail.get("heard", [])
+                result_words.append({
+                    "expected": expected,
+                    "heard": heard,
+                    "matched": True,
+                    "expected_ipa": expected_ipa,
+                    "heard_ipa": expected_ipa,
+                    "phonemes": detail.get("phonemes", []),
+                    "heard_phonemes": heard_phones,
+                    "phoneme_diff": detail.get("phoneme_diff"),
+                    "score": detail.get("score", 0.0),
+                })
+                matched_count += 1
+                continue
+
+            heard_ipa = None
+            if heard:
+                heard_phones = [
+                    phone for phone in self.g2p(heard)
+                    if phone.strip() and re.match(r"^[A-Z]", phone)
+                ]
+                heard_ipa = phones_to_ipa(heard_phones)
+            result_words.append({
+                "expected": expected,
+                "heard": heard,
+                "matched": False,
+                "expected_ipa": expected_ipa,
+                "heard_ipa": heard_ipa,
+                "phonemes": [],
+                "score": 0.0,
+            })
+
+        # The raw phoneme probabilities are low even for correct speech. For a short chunk,
+        # flag only the weakest phones relative to the learner's own utterance, so the IPA diff
+        # points at the segment to work on rather than painting every phone red.
+        all_phones = [phone for word in result_words for phone in word.get("phonemes", [])]
+        if all_phones:
+            scores = np.array([float(phone.get("score", 0.0)) for phone in all_phones], dtype=np.float32)
+            threshold = max(10.0, float(np.mean(scores) - np.std(scores)))
+            for phone in all_phones:
+                phone["ok"] = float(phone.get("score", 0.0)) >= threshold
+
+        total = len(result_words)
+        return {
+            "text": phrase,
+            "transcript": transcript,
+            "word_match_score": round(matched_count / total * 100) if total else 0,
+            "matched_words": matched_count,
+            "total_words": total,
+            "words": result_words,
+            "check_type": "phrase",
+        }
 
     def process_audio(self, audio_path: str, ielts_part: str, question: str) -> dict:
         audio = whisperx.load_audio(audio_path)
