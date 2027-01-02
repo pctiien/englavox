@@ -1,7 +1,7 @@
 # H2 Practice Drills Revision 4.3 — Owner Feedback Review
 
 **Date:** 2027-01-02
-**Status:** Awaiting owner approval. Design only — no product code, API, database, quota, worker or grading contract changes are included.
+**Status:** Owner-approved and implemented in revision 4.3 (see WORK_LOG row 162). The original design-only mockups remain as the approved reference.
 
 This revision responds to four rounds of owner feedback on the implemented revision 3 drills.
 The approved revision 3 direction (type-specific pronunciation, grammar and vocabulary practice;
@@ -173,7 +173,7 @@ PNG names use the prefix `englavox_h2r4_`.
 - Captured at 1440px desktop and 390px mobile; desktop and mobile both include dark boards.
 - Design-only: no product code was changed and no test fixture or user data was touched.
 
-## 8. Approval requested
+## 8. Approval outcome
 
 1. Approve these 16 boards as the UX for revision 4.3.
 2. Confirm the **80% word-match gate** for shadowing steps, including the retry-only low-score

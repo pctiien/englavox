@@ -289,12 +289,16 @@ H2 frontend work reaches the app through existing routes plus `/mistakes`:
 - **Library vs review:** Sổ lỗi is the full management list; Flashcard is the daily due-review
   session. This division is intentional: every normalized OPEN mistake can be listed and managed
   in Sổ lỗi, while Flashcard only shows cards due today for spaced review. New cards are due
-  immediately, so a new mistake can appear in both. Flashcard mistake cards show one “Điều cần nhớ”
-  (no duplicate description) plus a primary “Luyện lỗi này” CTA.
+  immediately, so a new mistake can appear in both. Revision 4.3 renders mistake practice inline on
+  the Flashcard; the answer title, suggestion and “Điều cần nhớ” stay hidden until the attempt, and
+  the learner rates the card at the bottom of the card. The old “Luyện lỗi này” CTA is gone from
+  Flashcard mistake cards; saved-phrase cards keep their existing behaviour. If drill data is not
+  available, the card falls back to the existing answer/rating view.
 - **Visual tokens:** the Sổ lỗi nav/link icon is the mockup alert-triangle. Type chips follow the
   mockup tokens: pronunciation purple, grammar blue, vocabulary orange (with light/dark variants).
 - **Boundaries:** intentional H2 frontend edges are `speaking → learner` (one-fix/read APIs),
-  `practice → learner` (selected fix), `mistakes → learner`, `flashcard → learner` and `history →
+  `practice → learner` (selected fix), `mistakes → learner`, `flashcard → learner/practice`
+  (revision 4.3 inline practice components), `flashcard → speaking/vocabulary` and `history →
   learner/speaking`. `scripts/check-architecture.mjs` is the canonical list.
   History and privacy components live under their feature folders; the new app routes are thin
   re-exports.
@@ -332,6 +336,47 @@ never calls an AI model, writes a grade/SRS state or consumes quota. No Flyway m
   `GrammarVocabularyDrill`, and the scoped `.practice-drill` token styles. Loading, empty, API error,
   completion, grammar/vocabulary set switching and mobile-dark states were covered by browser E2E.
   No new feature package or cross-feature guardrail edge was needed.
+
+### K. H2 Revision 4.3 — Three-step pronunciation, chunk phoneme check and inline Flashcard practice
+
+Owner-approved revision 4.2/4.3 mockups supersede the interaction details in section J. The 16
+boards are in `mockups/englavox_h2_drill_revision4_mockups.html`; the behaviour contract is in
+`mockups/H2_DRILL_REVISION4_FEEDBACK_NOTES.md`. No Flyway migration is required.
+
+- **Pronunciation:** exactly three steps, in order: read the word, short shadowing, long
+  shadowing. The optional minimal-pair warm-up is not rendered. Step 1 has a “Nghe mẫu” player,
+  a live waveform, stop → replay → send-to-check / retake, and completes only after the existing
+  Check Pronunciation result returns. Short shadowing uses a new additive phrase check:
+  `POST /api/v1/speaking/pronunciation-check/phrase` with transient audio plus text; the worker
+  queue `phrase_check_queue` uses the existing WhisperX alignment and phoneme model to return per
+  word transcript, IPA and phoneme segments. The UI shows the learner's transcript and IPA,
+  reddens weak/mismatching IPA segments, and shows a transparent “Điểm khớp từ”. Long shadowing
+  uses a 10–15 second `sample_answer` passage (or transcript excerpt fallback) and shows transcript
+  plus word-match score, without IPA comparison.
+- **Shadowing gate:** at least 80% word match is required to finish a shadowing step. Below 80%
+  the step stays current, the finish button is hidden, mismatches are red, and only nghe mẫu /
+  thu lại remain. The self-rating box at the bottom of the card remains available to record the
+  card and skip the rest.
+- **Self-rating:** `DrillRatingPanel` is at the bottom of the main card at every step, never in
+  the right sidebar. It shows “Luyện lại sau X ngày” from the existing SRS next-interval preview
+  and records through the existing `POST /api/v1/learner/srs/reviews`; FSRS scheduling is not
+  changed and nothing is auto-rated.
+- **Flashcard:** mistake cards embed the compact `PronunciationDrill`/`GrammarVocabularyDrill`
+  inline. Answers stay hidden until the attempt; no “Luyện lỗi này” CTA is shown for inline
+  mistakes. Saved-phrase cards are unchanged; if drill data is unavailable the existing answer
+  view remains.
+- **Vocabulary:** banked upgrades keep a context and four choices. Unbanked upgrades return a
+  `free_recall` question with the blanked original sentence, intended meaning, an `answer` and a
+  placeholder; the UI compares the free-text entry, reveals the suggestion/nuance, then records
+  the learner's own SRS rating. The old confusing “Cụm nào phù hợp với ý sau?” fallback is gone.
+- **Grammar:** the audio “Nghe hai câu” action is removed; the deterministic A/B question sets
+  remain.
+- **Read-only boundaries:** drill definitions remain owner-scoped and read-only; only the existing
+  SRS review endpoint writes review state. No runtime AI generation, new quota type, grading
+  rubric change, provider change or new database migration. The phrase check is an additive AI
+  scoring contract extension and is explicit in this section.
+- **Frontend boundary:** `flashcard → practice` is an intentional allowlisted edge for the inline
+  components. `scripts/check-architecture.mjs` remains the canonical allowlist.
 
 ---
 
