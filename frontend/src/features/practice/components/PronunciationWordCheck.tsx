@@ -13,12 +13,10 @@ import { AudioPlayback, SpeakStrip } from "./AudioPlayback";
 export function PronunciationWordCheck({
   word,
   ipa,
-  issue,
   onChecked,
 }: {
   word: string;
   ipa?: string | null;
-  issue?: string | null;
   onChecked?: (result: PronunciationCheckResult) => void;
 }) {
   const recorder = useAudioRecorder();
@@ -197,12 +195,6 @@ export function PronunciationWordCheck({
               {phoneme.ok && <CheckIcon size={11} className="ml-1 inline" />}
             </span>
           ))}
-        </div>
-      )}
-
-      {issue && (
-        <div className="note" style={{ marginTop: 10 }}>
-          {issue}
         </div>
       )}
 

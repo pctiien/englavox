@@ -229,6 +229,50 @@ class PracticeDrillServiceTest {
     }
 
     @Test
+    void vocabularyFallbackUsesTheLearnersTranscriptWhenTheSentenceIsNotStored() {
+        Mistake mistake = mistake(MistakeType.VOCABULARY, Map.of(
+                "original", "set the challenge constraints",
+                "suggested", "set the creative boundaries",
+                "explanation", "“Creative boundaries” is more natural in this context."));
+        when(mistakeRepository.findByIdAndUserId(mistake.getId(), USER)).thenReturn(Optional.of(mistake));
+        Map<String, Object> result = Map.of("acoustic_details", Map.of(
+                "transcript", "Do you like music? I write songs that set the challenge constraints for myself. "
+                        + "That helps me stay creative."));
+        when(resultSource.findCompletedResult(USER, SUBMISSION)).thenReturn(Optional.of(
+                new HistoricalResultSource.HistoricalResult(
+                        SUBMISSION, USER, "Part 1", "Do you like music?", result, Instant.now())));
+
+        PracticeDrillResponse response = service.get(USER, mistake.getId(), "A");
+
+        assertTrue(response.available());
+        assertEquals("vocabulary", response.type());
+        assertEquals(1, response.questions().size());
+        DrillQuestion recall = response.questions().get(0);
+        assertEquals("free_recall", recall.kind());
+        assertEquals("I write songs that ____ for myself.", recall.context());
+        assertEquals("set the creative boundaries", recall.answer());
+        assertEquals("set the challenge constraints", recall.highlight());
+    }
+
+    @Test
+    void vocabularyFallbackDoesNotInventAContextFromAnUnrelatedTranscript() {
+        Mistake mistake = mistake(MistakeType.VOCABULARY, Map.of(
+                "original", "set the challenge constraints",
+                "suggested", "set the creative boundaries"));
+        when(mistakeRepository.findByIdAndUserId(mistake.getId(), USER)).thenReturn(Optional.of(mistake));
+        Map<String, Object> result = Map.of("acoustic_details", Map.of(
+                "transcript", "I enjoy pop music and I listen to it every day."));
+        when(resultSource.findCompletedResult(USER, SUBMISSION)).thenReturn(Optional.of(
+                new HistoricalResultSource.HistoricalResult(
+                        SUBMISSION, USER, "Part 1", "Do you like music?", result, Instant.now())));
+
+        PracticeDrillResponse response = service.get(USER, mistake.getId(), "A");
+
+        assertFalse(response.available());
+        assertTrue(response.questions().isEmpty());
+    }
+
+    @Test
     void pronunciationExposesLongShadowingFromTheSampleAnswer() {
         Mistake mistake = mistake(MistakeType.PRONUNCIATION, Map.of("word", "hope", "ipa", "/həʊp/"));
         when(mistakeRepository.findByIdAndUserId(mistake.getId(), USER)).thenReturn(Optional.of(mistake));

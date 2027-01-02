@@ -7,10 +7,8 @@ import {
   reviewSrsCardApi,
   type ApiSrsNextIntervals,
 } from "@/features/learner/api";
-import { CheckIcon } from "@/shared/ui/Icons";
 
 const RATINGS = [
-  { value: 1 as const, label: "Lại", key: "again" as const },
   { value: 2 as const, label: "Khó", key: "hard" as const },
   { value: 3 as const, label: "Tốt", key: "good" as const },
   { value: 4 as const, label: "Dễ", key: "easy" as const },
@@ -73,7 +71,7 @@ export function DrillRatingPanel({
       <p className="mt-1 text-xs leading-relaxed text-muted">
         Bạn có thể chọn ngay tại bước này để ghi nhận và bỏ qua các bước còn lại.
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {RATINGS.map((item) => {
           const days = intervals?.[item.key];
           return (
@@ -94,19 +92,6 @@ export function DrillRatingPanel({
             </button>
           );
         })}
-      </div>
-      <div className="mt-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-[11px] leading-relaxed text-muted">
-        {intervals ? (
-          <>
-            <CheckIcon size={13} className="mr-1 inline" /> Chọn mức nào, thẻ sẽ quay lại sau số
-            ngày tương ứng. Ví dụ: Khó → luyện lại sau {intervals.hard} ngày.
-          </>
-        ) : (
-          <>
-            <CheckIcon size={13} className="mr-1 inline" /> Khoảng cách lần ôn kế tiếp do FSRS tính
-            khi bạn chọn.
-          </>
-        )}
       </div>
       <div aria-live="polite" role="status" className="mt-2 min-h-[18px] text-xs font-semibold text-brand-deep">
         {message}

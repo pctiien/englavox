@@ -120,7 +120,7 @@ export function GrammarVocabularyDrill({
 
   if (completed || !current) {
     return (
-      <div className="drill-grid">
+      <div className={compact ? "" : "drill-grid"}>
         <section className="drill-card drill-complete rounded-card border border-line bg-surface">
           <span className="trophy">
             <CheckIcon size={30} />
@@ -198,7 +198,7 @@ export function GrammarVocabularyDrill({
         ))}
       </div>
 
-      <div className="drill-grid">
+      <div className={compact ? "" : "drill-grid"}>
         <section className="drill-card rounded-card border border-line bg-surface">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-extrabold ${drillTypeChipClass(drill.type)}`}>

@@ -59,7 +59,7 @@ public class PracticeDrillService {
         return switch (mistake.getType()) {
             case PRONUNCIATION -> pronunciation(userId, mistake, set);
             case GRAMMAR -> grammar(mistake, set);
-            case VOCABULARY -> vocabulary(mistake, set);
+            case VOCABULARY -> vocabulary(userId, mistake, set);
         };
     }
 
@@ -152,7 +152,7 @@ public class PracticeDrillService {
         return available(mistake, set, "grammar", questions, "A".equals(set) ? "B" : "A", null);
     }
 
-    private PracticeDrillResponse vocabulary(Mistake mistake, String set) {
+    private PracticeDrillResponse vocabulary(UUID userId, Mistake mistake, String set) {
         Map<String, Object> evidence = evidence(mistake);
         String originalPhrase = text(evidence.get("original"));
         String suggested = text(evidence.get("suggested"));
@@ -161,9 +161,15 @@ public class PracticeDrillService {
         }
         String explanation = text(evidence.get("explanation"));
         String originalSentence = text(evidence.get("original_sentence"));
+        if (originalSentence == null && mistake.getSourceSubmissionId() != null) {
+            originalSentence = resultSource.findCompletedResult(userId, mistake.getSourceSubmissionId())
+                    .map(result -> sentenceWithPhrase(transcript(result.result()), originalPhrase))
+                    .orElse(null);
+        }
+        final String contextSentence = originalSentence;
         List<DrillQuestion> questions = bank.vocabularyQuestions(mistake, set)
                 .orElseGet(() -> fallbackVocabularyQuestions(
-                        originalPhrase, suggested, explanation, originalSentence, set));
+                        originalPhrase, suggested, explanation, contextSentence, set));
         if (questions.isEmpty()) {
             return unavailable(mistake, set, "Chưa tạo được bài luyện từ vựng cho lỗi này.");
         }
@@ -453,6 +459,20 @@ public class PracticeDrillService {
         int end = Math.min(words.size(), start + 3);
         if (end - start < 3 && start > 0) start = Math.max(0, end - 3);
         return Optional.of(String.join(" ", words.subList(start, end)));
+    }
+
+    private static String sentenceWithPhrase(String transcript, String phrase) {
+        if (transcript == null || transcript.isBlank() || phrase == null || phrase.isBlank()) {
+            return null;
+        }
+        String clean = transcript.replaceAll("\\s+", " ").trim();
+        String target = phrase.trim().toLowerCase(Locale.ROOT);
+        for (String sentence : clean.split("(?<=[.!?])\\s+")) {
+            if (sentence.toLowerCase(Locale.ROOT).contains(target)) {
+                return sentence.trim();
+            }
+        }
+        return null;
     }
 
     private String sourceTranscript(UUID userId, UUID submissionId) {
