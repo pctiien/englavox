@@ -297,6 +297,14 @@ a failed job. Re-processing the same submission is idempotent through the occurr
 submission rows cascade to their occurrences and mistakes. SRS scheduling tables and migration of
 the existing flashcard state are separate H2 slices, not part of V7.
 
+H2.2 adds `GET /api/v1/learner/mistakes/one-fix?source_job_id=<jobId>`. It considers only OPEN
+mistakes that have an occurrence for that source attempt, then selects exactly one deterministically:
+recurrence (occurrences) first, then pronunciation priority/type severity, then the lower
+pronunciation score, then latest source time, then the normalized key. It returns explicit
+`has_fix: false` when no eligible mistake exists; the why-copy is built from the stored structured
+evidence and recurrence, not from free-form LLM prose. The endpoint is owner-scoped and adds no
+schema change.
+
 ---
 
 ## 4. Infrastructure & Scaling Notes
