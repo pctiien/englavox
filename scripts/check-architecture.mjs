@@ -35,7 +35,7 @@ const BACKEND_ALLOWED = {
   learner: [],
   quota: [],
   roleplay: ["billing", "identity", "quota"],
-  speaking: ["identity", "quota"],
+  speaking: ["identity", "learner", "quota"], // H2.1: grading callback normalizes learner mistakes
 };
 
 // Existing cross-feature imports. Cycles through the learner sync / pronunciation APIs are

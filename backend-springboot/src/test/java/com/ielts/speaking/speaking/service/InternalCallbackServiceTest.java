@@ -1,6 +1,7 @@
 package com.ielts.speaking.speaking.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ielts.speaking.learner.mistake.service.MistakeIngestionService;
 import com.ielts.speaking.quota.entity.QuotaSource;
 import com.ielts.speaking.speaking.entity.SpeakingSubmission;
 import com.ielts.speaking.speaking.entity.SubmissionStatus;
@@ -27,13 +28,16 @@ class InternalCallbackServiceTest {
 
     private SpeakingSubmissionRepository submissionRepository;
     private QuotaRepository quotaRepository;
+    private MistakeIngestionService mistakeIngestionService;
     private InternalCallbackService service;
 
     @BeforeEach
     void setUp() {
         submissionRepository = Mockito.mock(SpeakingSubmissionRepository.class);
         quotaRepository = Mockito.mock(QuotaRepository.class);
-        service = new InternalCallbackService(submissionRepository, quotaRepository, new ObjectMapper());
+        mistakeIngestionService = Mockito.mock(MistakeIngestionService.class);
+        service = new InternalCallbackService(
+                submissionRepository, quotaRepository, new ObjectMapper(), mistakeIngestionService);
     }
 
     @Test
@@ -48,7 +52,26 @@ class InternalCallbackServiceTest {
         service.processCallback(jobId, Map.of("status", "COMPLETED", "overall_band", 6.5, "result", result));
 
         verify(submissionRepository).markCompleted(eq(jobId), any(), anyString());
+        verify(mistakeIngestionService).ingestResult(
+                eq(submission.getUserId()), eq(jobId), eq("Part 1"), eq("What do you do in your free time?"),
+                eq(result), eq(submission.getCreatedAt()));
         verify(quotaRepository, never()).refundDailyFreeQuota(any(), any(), anyInt());
+    }
+
+    @Test
+    void completedCallbackStillSucceedsWhenMistakeNormalizationFails() {
+        UUID jobId = UUID.randomUUID();
+        SpeakingSubmission submission = submission(jobId, "FREE_DAILY", 30);
+        when(submissionRepository.findById(jobId)).thenReturn(Optional.of(submission));
+        doThrow(new RuntimeException("normalization failed"))
+                .when(mistakeIngestionService)
+                .ingestResult(any(), any(), any(), any(), any(), any());
+
+        service.processCallback(jobId, Map.of(
+                "status", "COMPLETED", "overall_band", 6.5,
+                "result", Map.of("grading", Map.of("scores", Map.of("overall", 6.5)))));
+
+        verify(submissionRepository).markCompleted(eq(jobId), any(), anyString());
     }
 
     @Test
@@ -62,6 +85,7 @@ class InternalCallbackServiceTest {
 
         LocalDate expectedDate = submission.getCreatedAt().atZone(VIETNAM_ZONE).toLocalDate();
         verify(quotaRepository).refundDailyFreeQuota(submission.getUserId(), expectedDate, 42);
+        verify(mistakeIngestionService, never()).ingestResult(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -96,6 +120,8 @@ class InternalCallbackServiceTest {
         s.setDurationSeconds(duration);
         s.setStatus(SubmissionStatus.PENDING);
         s.setCreatedAt(Instant.now());
+        s.setIeltsPart("Part 1");
+        s.setQuestionText("What do you do in your free time?");
         return s;
     }
 }

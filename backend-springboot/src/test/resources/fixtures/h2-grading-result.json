@@ -1,0 +1,73 @@
+{
+  "grading": {
+    "scores": {
+      "fluency_coherence": 6.0,
+      "lexical_resource": 6.5,
+      "grammatical_range_accuracy": 6.0,
+      "pronunciation": 5.5,
+      "overall": 6.0
+    },
+    "detailed_feedback": {
+      "pronunciation": {
+        "priority_words_to_practice": [
+          {
+            "word": "think",
+            "ipa": "/θɪŋk/",
+            "issue": "Bạn phát âm thành /sɪŋk/ thay vì /θɪŋk/. Hãy luyện đặt đầu lưỡi giữa hai răng khi đọc /θ/."
+          },
+          {
+            "word": "can",
+            "ipa": "/kæn/",
+            "issue": "Từ 'can' bị nhận diện thành 'had'. Hãy luyện âm /k/ bật hơi rõ."
+          }
+        ]
+      },
+      "grammatical_range_accuracy": {
+        "grammar_corrections": [
+          {
+            "original_sentence": "I have visited my grandmother last weekend.",
+            "corrected_sentence": "I visited my grandmother last weekend.",
+            "explanation": "Dùng thì quá khứ đơn với 'last weekend' thay vì hiện tại hoàn thành."
+          }
+        ]
+      },
+      "lexical_resource": {
+        "upgraded_vocabulary": [
+          {
+            "original": "very interesting",
+            "suggested": "really rewarding",
+            "context_explanation": "Dùng 'rewarding' để diễn đạt việc học mang lại giá trị lâu dài."
+          }
+        ]
+      }
+    },
+    "sample_answer": {
+      "target_band": 7.5,
+      "content": "In my free time, I usually read and take a walk in the park."
+    }
+  },
+  "acoustic_details": {
+    "transcript": "In my free time, I usually read books and I think I can go for a walk.",
+    "metrics": {
+      "duration_seconds": 42,
+      "wpm": 105,
+      "total_pauses_over_1s": 1,
+      "longest_pause_seconds": 1.4,
+      "average_pronunciation_score": 58.2,
+      "mispronounced_words": [
+        {
+          "word": "think",
+          "ipa": "/θɪŋk/",
+          "score": 42.0,
+          "detected_phonemes": "expected: [TH IH1 NG K] -> heard: [S IH1 NG K]"
+        },
+        {
+          "word": "can",
+          "ipa": "/kæn/",
+          "score": 63.6,
+          "detected_phonemes": "expected: [K AE1 N] -> heard: [HH EH0 D]"
+        }
+      ]
+    }
+  }
+}

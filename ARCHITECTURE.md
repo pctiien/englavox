@@ -287,6 +287,15 @@ app through thin route files:
 | `mock_sessions` | Mock-session composition and result references | UUID id, `user_id`, `client_ref`, `mode`, `status`, `questions (JSONB)`, `answers (JSONB)` |
 | `roleplay_sessions` / `roleplay_messages` | Text roleplay history | Session metadata plus ordered `role`/`content` messages with a unique sequence per session |
 | `learning_events` | Versioned product events | `event_name`, `schema_version`, `properties (JSONB)`, `occurred_at`, `received_at`; PII-free by contract |
+| `learner_mistakes` / `learner_mistake_occurrences` | H2 normalized speaking mistakes and their distinct source attempts | `user_id`, `type`, `normalized_key`, title/explanation, source submission/question/part, structured `evidence (JSONB)`, status, occurrence count and first/last seen; unique per user+key and per mistake+submission |
+
+H2.1 adds `V7__learner_mistakes.sql`. The normalizer reads only the structured result contract
+(pronunciation priority words and acoustic scores, grammar corrections, upgraded vocabulary). The
+completed-grading callback calls mistake ingestion after persisting the grade; it runs in a
+separate transaction and a normalization failure is logged without turning a completed grade into
+a failed job. Re-processing the same submission is idempotent through the occurrence table. Source
+submission rows cascade to their occurrences and mistakes. SRS scheduling tables and migration of
+the existing flashcard state are separate H2 slices, not part of V7.
 
 ---
 

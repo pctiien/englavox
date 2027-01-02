@@ -1,11 +1,14 @@
 package com.ielts.speaking.speaking.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ielts.speaking.learner.mistake.service.MistakeIngestionService;
 import com.ielts.speaking.quota.entity.QuotaSource;
 import com.ielts.speaking.speaking.entity.SpeakingSubmission;
 import com.ielts.speaking.speaking.entity.SubmissionStatus;
 import com.ielts.speaking.quota.repository.QuotaRepository;
 import com.ielts.speaking.speaking.repository.SpeakingSubmissionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,20 +23,24 @@ import java.util.UUID;
 @Service
 public class InternalCallbackService {
 
+    private static final Logger log = LoggerFactory.getLogger(InternalCallbackService.class);
     private static final ZoneId VIETNAM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final SpeakingSubmissionRepository submissionRepository;
     private final QuotaRepository quotaRepository;
     private final ObjectMapper objectMapper;
+    private final MistakeIngestionService mistakeIngestionService;
 
     public InternalCallbackService(
             SpeakingSubmissionRepository submissionRepository,
             QuotaRepository quotaRepository,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            MistakeIngestionService mistakeIngestionService
     ) {
         this.submissionRepository = submissionRepository;
         this.quotaRepository = quotaRepository;
         this.objectMapper = objectMapper;
+        this.mistakeIngestionService = mistakeIngestionService;
     }
 
     @Transactional
@@ -65,6 +72,20 @@ public class InternalCallbackService {
             submissionRepository.markCompleted(submission.getId(), overallBand, resultJson);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to persist grading result.", e);
+        }
+        if (payload.get("result") instanceof Map<?, ?> result) {
+            try {
+                mistakeIngestionService.ingestResult(
+                        submission.getUserId(),
+                        submission.getId(),
+                        submission.getIeltsPart(),
+                        submission.getQuestionText(),
+                        result,
+                        submission.getCreatedAt());
+            } catch (RuntimeException e) {
+                // Mistake normalization must never turn a completed grading result into a failed job.
+                log.warn("Could not normalize mistakes for submission {}.", submission.getId(), e);
+            }
         }
     }
 
