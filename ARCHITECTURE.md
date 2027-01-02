@@ -350,7 +350,9 @@ boards are in `mockups/englavox_h2_drill_revision4_mockups.html`; the behaviour 
 - **Pronunciation:** exactly three steps, in order: read the word, short shadowing, long
   shadowing. The optional minimal-pair warm-up is not rendered. Step 1 has a “Nghe mẫu” player,
   a live waveform, stop → replay → send-to-check / retake, and completes only after the existing
-  Check Pronunciation result returns. Short shadowing uses a new additive phrase check:
+  Check Pronunciation result returns. The result stays visible on step 1 and the learner presses
+  “Tiếp tục bước 2” to advance; the UI must not auto-advance when the result arrives. Short
+  shadowing uses a new additive phrase check:
   `POST /api/v1/speaking/pronunciation-check/phrase` with transient audio plus text; the worker
   queue `phrase_check_queue` uses the existing WhisperX alignment and phoneme model to return per
   word transcript, IPA and phoneme segments. The UI shows the learner's transcript and IPA,
@@ -359,10 +361,12 @@ boards are in `mockups/englavox_h2_drill_revision4_mockups.html`; the behaviour 
   plus word-match score, without IPA comparison. The learner's pronunciation issue is shown once,
   in the focus box, prefixed “Lỗi của bạn”; the duplicate note under the word-check controls is not
   rendered.
-- **Shadowing gate:** at least 80% word match is required to finish a shadowing step. Below 80%
-  the step stays current, the finish button is hidden, mismatches are red, and only nghe mẫu /
-  thu lại remain. The self-rating box at the bottom of the card remains available to record the
-  card and skip the rest.
+- **Shadowing target:** 80% word match is the target. Below 80% the step stays current, mismatches
+  are red, and the learner can retry with nghe mẫu / thu lại or choose an explicit “Tiếp tục bước
+  3” / “Hoàn thành bước 3” action. Continuing advances and marks the step complete even below
+  80%; the low score is not presented as a pass and no SRS rating is applied automatically. The
+  self-rating box at the bottom of the card remains available to record the card and skip the
+  rest.
 - **Self-rating:** `DrillRatingPanel` is at the bottom of the main card at every step, never in
   the right sidebar. It shows “Luyện lại sau X ngày” from the existing SRS next-interval preview
   and records through the existing `POST /api/v1/learner/srs/reviews`; FSRS scheduling is not
@@ -378,9 +382,12 @@ boards are in `mockups/englavox_h2_drill_revision4_mockups.html`; the behaviour 
   type-specific drill page. The Flashcard sidebar no longer shows the schedule and legacy-migration
   explanation boxes.
 - **Vocabulary:** banked upgrades keep a context and four choices. Unbanked upgrades return a
-  `free_recall` question with the blanked original sentence, intended meaning, an `answer` and a
+  `free_recall` question with a short blanked context, a non-answer hint, an `answer` and a
   placeholder; the UI compares the free-text entry, reveals the suggestion/nuance, then records
   the learner's own SRS rating. The old confusing “Cụm nào phù hợp với ý sau?” fallback is gone.
+  The fallback context is trimmed to a short window around the original phrase, with ellipses
+  when a sentence has been cut. Before the attempt, the UI shows a non-answer hint that names the
+  original phrase and asks for the whole natural phrase, not a single word.
   When the evidence has no `original_sentence`, the service reads the learner's completed source
   result and uses the sentence from its transcript that contains the original phrase. If no such
   sentence exists, the drill stays unavailable rather than inventing context.

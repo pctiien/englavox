@@ -52,10 +52,10 @@ function cardTypeLabel(card: ApiSrsCard) {
   if (card.card_type === "phrase") return "Từ đã lưu";
   const evidence = card.evidence ?? {};
   if (typeof evidence.word === "string" || typeof evidence.ipa === "string") return "Phát âm";
+  if (typeof evidence.suggested === "string" || typeof evidence.original === "string") return "Từ vựng";
   if (typeof evidence.original_sentence === "string" || typeof evidence.corrected_sentence === "string") {
     return "Ngữ pháp";
   }
-  if (typeof evidence.suggested === "string" || typeof evidence.original === "string") return "Từ vựng";
   return "Lỗi cần sửa";
 }
 
@@ -374,7 +374,7 @@ export default function FlashcardPage() {
                 </div>
               ) : inlineAvailable && inlineDrill ? (
                 <>
-                  <div className="practice-drill">
+                  <div className="practice-drill" key={current.card_id}>
                     {inlineDrill.type === "pronunciation" ? (
                       <PronunciationDrill
                         compact

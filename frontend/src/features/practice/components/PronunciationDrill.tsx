@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ApiPracticeDrill, ApiSrsNextIntervals } from "@/features/learner/api";
 import { getIpaForText } from "@/features/speaking/api";
@@ -26,9 +26,18 @@ export function PronunciationDrill({
 }) {
   const pronunciation = drill.pronunciation;
   const [currentStep, setCurrentStep] = useState(0);
+  const [wordChecked, setWordChecked] = useState(false);
   const [rated, setRated] = useState(false);
   const [wordScore, setWordScore] = useState<number | null>(null);
   const [ratedLocally, setRatedLocally] = useState(false);
+
+  useEffect(() => {
+    setCurrentStep(0);
+    setWordChecked(false);
+    setRated(false);
+    setWordScore(null);
+    setRatedLocally(false);
+  }, [drill.mistake_id, drill.set]);
 
   if (!pronunciation) return null;
 
@@ -42,7 +51,7 @@ export function PronunciationDrill({
   });
   const chunkIpa = chunkIpaQuery.data || null;
 
-  const stepDone = (index: number) => currentStep > index;
+  const stepDone = (index: number) => (index === 0 && wordChecked) || currentStep > index;
   const stepCurrent = (index: number) => currentStep === index;
   const whenRated = () => {
     setRatedLocally(true);
@@ -163,9 +172,16 @@ export function PronunciationDrill({
                 ipa={pronunciation.ipa}
                 onChecked={(result) => {
                   setWordScore(result.result?.score ?? null);
-                  setCurrentStep(1);
+                  setWordChecked(true);
                 }}
               />
+              {wordChecked && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-primary" onClick={() => setCurrentStep(1)}>
+                    Tiếp tục bước 2
+                  </button>
+                </div>
+              )}
             </>
           )}
 
@@ -176,8 +192,8 @@ export function PronunciationDrill({
                 Nghe mẫu rồi nhại lại
               </h2>
               <p className="drill-sub">
-                Nghe một lần, nhại lại ngay, rồi nghe lại bản nhại của bạn. Bạn cần đạt tối thiểu
-                80% số từ để qua bước.
+                Nghe một lần, nhại lại ngay, rồi nghe lại bản nhại của bạn. Mục tiêu là đạt tối
+                thiểu 80% số từ; bạn vẫn có thể tiếp tục nếu chưa đạt.
               </p>
               {chunk ? (
                 <ShadowingAttempt

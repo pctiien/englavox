@@ -143,7 +143,7 @@ export function ShadowingAttempt({
       <div className="hint">
         {mode === "short"
           ? "Nghe rồi nhại lại. Điểm khớp từ dùng lời nhận diện; IPA lệch được tô đỏ."
-          : "Nghe hết đoạn mẫu rồi nhại lại. Bạn cần đạt tối thiểu 80% số từ để qua bước."}
+          : "Nghe hết đoạn mẫu rồi nhại lại. Mục tiêu là đạt tối thiểu 80% số từ; bạn vẫn có thể tiếp tục nếu chưa đạt."}
       </div>
       <div className="mt-3">
         <SpeakStrip
@@ -319,11 +319,15 @@ export function ShadowingAttempt({
           ) : (
             <div className="mt-3">
               <div className="text-[12px] font-semibold text-amber-deep" role="status">
-                Chưa đạt ngưỡng 80%. Nghe lại mẫu và thu lại; bước này chưa xanh.
+                Chưa đạt ngưỡng 80%. Bạn có thể thu lại để cải thiện, hoặc{" "}
+                {mode === "short" ? "tiếp tục bước 3" : "hoàn thành bước 3"}.
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button type="button" onClick={retake} className="btn btn-primary">
                   Thu lại
+                </button>
+                <button type="button" onClick={onPassed} className="btn btn-outline">
+                  {mode === "short" ? "Tiếp tục bước 3" : "Hoàn thành bước 3"}
                 </button>
               </div>
             </div>

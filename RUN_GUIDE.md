@@ -360,12 +360,13 @@ All routes require the learner access token. H2 responses use snake_case.
   `GET /api/v1/speaking/pronunciation-check/<checkId>` poll. It is additive to the single-word
   check, does not store audio in S3, and does not change DeepSeek grading, quota or SRS.
 - The drill UI is `/practice?drill=<mistakeId>&set=A|B`. Pronunciation has three steps: word
-  (with Nghe mẫu and manual stop/replay/send), short shadowing (transcript + IPA red mismatch +
-  word-match), and long shadowing (10–15s sample answer + transcript/score, no IPA). Both
-  shadowing steps require 80% word match; below that only nghe mẫu/thu lại are offered. The
-  self-rating box is at the bottom of the main card at every step. Flashcard mistake cards render the
-  same practice inline; the old “Luyện lỗi này” CTA is removed there. Sổ lỗi/one-fix still use the
-  drill; the full-answer retry below is the secondary option.
+  (with Nghe mẫu and manual stop/replay/send; the result stays visible before an explicit
+  continue), short shadowing (transcript + IPA red mismatch + word-match), and long shadowing
+  (10–15s sample answer + transcript/score, no IPA). 80% word match is the target; below that
+  learners can retry or explicitly continue to the next step. The self-rating box is at the bottom
+  of the main card at every step. Flashcard mistake cards render the same practice inline; the old
+  “Luyện lỗi này” CTA is removed there. Sổ lỗi/one-fix still use the drill; the full-answer retry
+  below is the secondary option.
 - Focused retry reuses `POST /api/v1/speaking/submit`; add optional form fields
   `retry_source_job_id` and `retry_fix_id` (the fix must be linked to that source). This emits
   `retry_started`, and the completed callback emits `retry_completed`; quota, grading and the worker
@@ -381,7 +382,7 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 159 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+Expected: 160 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
 roleplay scenario config loading, level-specific prompting, validation/quota, account roleplay
 quota fields, the DeepSeek roleplay client, plus H1a learner profile, vocabulary/SRS, mock/roleplay
 session, event ingestion and legacy-import service tests).

@@ -259,6 +259,19 @@ export function GrammarVocabularyDrill({
 
           {isRecall && (
             <div className="mt-4">
+              <div className="mb-4 flex items-start gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-xs leading-relaxed text-muted">
+                <span className="shrink-0 font-extrabold text-ink">Gợi ý:</span>
+                <span>
+                  {current.highlight ? (
+                    <>
+                      viết lại cụm “<b className="text-ink">{current.highlight}</b>” tự nhiên hơn để
+                      điền vào chỗ trống. Cần điền cả cụm, không phải một từ.
+                    </>
+                  ) : (
+                    "viết một cụm tự nhiên hơn để điền vào chỗ trống. Cần điền cả cụm, không phải một từ."
+                  )}
+                </span>
+              </div>
               <div className="text-[10.5px] font-extrabold uppercase tracking-[.09em] text-muted">
                 Cụm tự nhiên hơn của bạn
               </div>
