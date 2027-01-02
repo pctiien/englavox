@@ -68,9 +68,10 @@ interaction inside those screens.
 - **Word-match score:** short and long shadowing use the browser speech-recognition transcript
   and token matching to produce the transparent “Điểm khớp từ”. The score is not presented as
   phoneme accuracy.
-- **Completion gate:** a shadowing step needs at least 80% word match. A low score keeps the
-  step current and offers retry; it does not auto-complete. The rating box is the explicit way to
-  stop and record the card anyway.
+- **Completion target:** a shadowing step targets at least 80% word match. A low score keeps the
+  step current and offers retry plus an explicit continue action added in the 2027-01-02
+  follow-up; continuing marks the step complete. It does not auto-complete or auto-rate. The
+  rating box remains the way to stop and record the card.
 - **Existing result, history, quota, SRS and grading:** untouched.
 - **Full drill page:** `/practice?drill=...` remains the deep-linkable page used by Sổ lỗi. It
   uses the same three-step ladder, recording controls, playback, transcript/score and self-rating
@@ -101,24 +102,28 @@ which phoneme was mispronounced.
 
 - **Banked upgrade (for example “very interesting” → “really rewarding”):** show a context
   sentence with a blank and four choices. The correct answer is derived from the bank.
-- **Unbanked upgrade (for example “decision maker” → “the one calling the shots”):** show the
-  original sentence with the weak phrase blanked and the intended meaning. The learner writes a
-  phrase and presses “Đối chiếu”. Then show what they wrote, the original phrase, the suggested
-  phrase and the nuance. The app does not claim semantic equivalence it cannot verify; the final
-  SRS rating remains the learner's.
+- **Unbanked upgrade (for example “decision maker” → “the one calling the shots”):** show a short
+  original-sentence context with the weak phrase blanked and a non-answer hint that names the
+  original phrase. The learner writes a whole phrase and presses “Đối chiếu”. Then show what they
+  wrote, the original phrase, the suggested phrase and the nuance. The app does not claim semantic
+  equivalence it cannot verify; the final SRS rating remains the learner's.
 - Do not use the grading explanation as a standalone “Cụm nào phù hợp với ý sau?” question.
 
 ### 5.2 Recording controls
 
 - Step 1 has an explicit “Nghe mẫu” player with the target word and IPA above the recording area.
 - Stopped: local playback, “Gửi để chấm”, “Thu lại”.
-- After upload: phoneme/result display; step 1 is marked complete.
+- After upload: phoneme/result display; step 1 is marked complete. The result remains visible
+  until the learner presses “Tiếp tục bước 2”; the UI does not auto-advance.
 - Short shadowing: model playback, then recording. The learner transcript, word-match score and
   IPA comparison (red mismatch) are shown alongside local playback. The redundant word chips
-  have been removed. “Dùng bản này” completes step 2 only when word match is at least 80%.
+  have been removed. “Dùng bản này” completes step 2 when word match is at least 80%. Below 80%,
+  the low-score state keeps the step current and offers “Thu lại” plus “Tiếp tục bước 3”, which
+  completes it explicitly.
 - Long shadowing: model passage and playback, then local recording and playback. The recognized
   transcript and word-match score are shown; no IPA comparison. “Hoàn thành bước 3” completes
-  the step only when word match is at least 80%.
+  the step when word match is at least 80%; below 80% the low-score state offers “Thu lại” plus
+  the same explicit “Hoàn thành bước 3” action.
 
 ### 5.3 Step states
 
@@ -157,6 +162,16 @@ which phoneme was mispronounced.
   buttons is removed.
 - The Flashcard sidebar no longer shows the schedule explanation or the legacy 1/3/7-day to FSRS-5
   migration note.
+- Pronunciation step 1 keeps the phoneme result visible and requires “Tiếp tục bước 2”; it never
+  auto-advances when the result arrives.
+- The step 2 microphone control uses the shared 52px circular sizing, fixing the collapsed mic
+  icon during shadowing.
+- The below-80% result offers an explicit continue action; the copy now treats 80% as a target
+  rather than a hard gate. Continuing marks the step complete without auto-rating.
+- Free-recall vocabulary context is trimmed to a short window around the original phrase. The
+  hint names that phrase and asks for the whole natural phrase, not a single word.
+- Flashcard type-chip detection checks vocabulary evidence before `original_sentence`, so a
+  vocabulary mistake that carries a stored sentence is still labeled “Từ vựng”.
 
 ## 6. Board manifest
 

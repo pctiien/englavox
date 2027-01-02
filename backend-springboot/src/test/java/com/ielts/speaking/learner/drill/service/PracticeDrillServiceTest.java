@@ -273,6 +273,26 @@ class PracticeDrillServiceTest {
     }
 
     @Test
+    void vocabularyFallbackShortensALongContextAroundTheOriginalPhrase() {
+        Mistake mistake = mistake(MistakeType.VOCABULARY, Map.of(
+                "original", "earn money",
+                "suggested", "earn a living / earn an income",
+                "explanation", "Use a more natural phrase when talking about earning a living.",
+                "original_sentence", "I like my life now very much because I can earn money and money to pay "
+                        + "for maintenance for my life and also give my money to help my family members."));
+        when(mistakeRepository.findByIdAndUserId(mistake.getId(), USER)).thenReturn(Optional.of(mistake));
+
+        PracticeDrillResponse response = service.get(USER, mistake.getId(), "A");
+
+        assertTrue(response.available());
+        assertEquals("free_recall", response.questions().get(0).kind());
+        assertEquals("… very much because I can ____ and money to pay for maintenance …",
+                response.questions().get(0).context());
+        assertEquals("earn money", response.questions().get(0).highlight());
+        assertEquals("earn a living / earn an income", response.questions().get(0).answer());
+    }
+
+    @Test
     void pronunciationExposesLongShadowingFromTheSampleAnswer() {
         Mistake mistake = mistake(MistakeType.PRONUNCIATION, Map.of("word", "hope", "ipa", "/həʊp/"));
         when(mistakeRepository.findByIdAndUserId(mistake.getId(), USER)).thenReturn(Optional.of(mistake));

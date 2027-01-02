@@ -291,7 +291,7 @@ public class PracticeDrillService {
         if (originalSentence == null || originalSentence.isBlank()) return List.of();
         String reason = firstText(explanation,
                 "“" + suggested + "” diễn đạt tự nhiên và chính xác hơn “" + originalPhrase + "” trong ngữ cảnh này.");
-        String context = blankOut(originalSentence, originalPhrase);
+        String context = blankOut(shortContextAroundPhrase(originalSentence, originalPhrase), originalPhrase);
         String prompt = "A".equals(set)
                 ? "Viết cụm tự nhiên hơn cho câu gốc."
                 : "Nhớ lại cụm bạn muốn dùng và điền vào chỗ trống.";
@@ -473,6 +473,40 @@ public class PracticeDrillService {
             }
         }
         return null;
+    }
+
+    private static String shortContextAroundPhrase(String sentence, String phrase) {
+        if (sentence == null || sentence.isBlank()) return sentence;
+        String clean = sentence.replaceAll("\\s+", " ").trim();
+        if (wordCount(clean) <= 16) return clean;
+        if (phrase == null || phrase.isBlank()) return limitWords(clean, 16);
+        String lower = clean.toLowerCase(Locale.ROOT);
+        String target = phrase.trim().toLowerCase(Locale.ROOT);
+        int index = lower.indexOf(target);
+        if (index < 0) return limitWords(clean, 16);
+        String prefix = clean.substring(0, index).trim();
+        String suffix = clean.substring(index + phrase.length()).trim();
+        String phraseText = clean.substring(index, index + phrase.length());
+        List<String> before = splitWords(prefix);
+        List<String> after = splitWords(suffix);
+        int start = Math.max(0, before.size() - 5);
+        int end = Math.min(after.size(), 6);
+        StringBuilder result = new StringBuilder();
+        if (start > 0) result.append("… ");
+        if (start < before.size()) {
+            result.append(String.join(" ", before.subList(start, before.size()))).append(' ');
+        }
+        result.append(phraseText);
+        if (end > 0) {
+            result.append(' ').append(String.join(" ", after.subList(0, end)));
+        }
+        if (end < after.size()) result.append(" …");
+        return result.toString().replaceAll("\\s+", " ").trim();
+    }
+
+    private static List<String> splitWords(String text) {
+        if (text == null || text.isBlank()) return List.of();
+        return List.of(text.trim().split("\\s+"));
     }
 
     private String sourceTranscript(UUID userId, UUID submissionId) {
