@@ -46,7 +46,7 @@ const FRONTEND_ALLOWED = {
   auth: [],
   billing: ["auth"],
   dashboard: ["auth", "speaking"],
-  flashcard: ["learner", "speaking", "vocabulary"],
+  flashcard: ["learner", "practice", "speaking", "vocabulary"], // H2 revision 4.3: inline mistake practice components
   history: ["learner", "roleplay", "speaking"], // H1b: roleplay/mock history reads learner APIs and scenario catalog
   landing: ["auth"],
   learner: ["flashcard", "mock", "vocabulary"],

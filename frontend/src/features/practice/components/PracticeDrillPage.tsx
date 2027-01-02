@@ -93,7 +93,7 @@ export default function PracticeDrillPage({
         </div>
         <span className="rounded-full bg-brand-soft px-3 py-1.5 text-xs font-extrabold text-brand-deep">
           {drill.type === "pronunciation"
-            ? `Bước luyện · Bộ ${drill.set}`
+            ? "Lộ trình 3 bước"
             : `Bộ ${drill.set} · ${drill.questions.length} câu`}
         </span>
       </div>

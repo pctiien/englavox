@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { ApiPracticeDrill, ApiDrillQuestion } from "@/features/learner/api";
+import type { ApiPracticeDrill, ApiDrillQuestion, ApiSrsNextIntervals } from "@/features/learner/api";
 import { CheckIcon, CloseIcon } from "@/shared/ui/Icons";
 import { drillKindLabel, drillTypeChipClass, drillTypeLabel, fullRetryHref } from "../lib/drill";
+import { DrillRatingPanel } from "./DrillRatingPanel";
 
 function ContextText({
   context,
@@ -26,23 +27,45 @@ function ContextText({
   );
 }
 
-export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
+export function GrammarVocabularyDrill({
+  drill,
+  onRated,
+  compact = false,
+  ratingIntervals,
+}: {
+  drill: ApiPracticeDrill;
+  onRated?: () => void;
+  compact?: boolean;
+  ratingIntervals?: ApiSrsNextIntervals | null;
+}) {
   const questions = drill.questions;
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
+  const [recallText, setRecallText] = useState("");
   const [correctCount, setCorrectCount] = useState(0);
   const [completed, setCompleted] = useState(false);
+  const [rated, setRated] = useState(false);
+  const [ratedLocally, setRatedLocally] = useState(false);
 
   useEffect(() => {
     setIndex(0);
     setSelected(null);
     setChecked(false);
+    setRecallText("");
     setCorrectCount(0);
     setCompleted(false);
   }, [drill.mistake_id, drill.set, questions.length]);
 
   const current: ApiDrillQuestion | undefined = questions[index];
+  const isRecall = current?.kind === "free_recall";
+  const selfRecall = questions.some((question) => question.kind === "free_recall");
+  const canCheck = isRecall ? recallText.trim().length > 0 : selected != null;
+  const whenRated = () => {
+    setRatedLocally(true);
+    if (onRated) onRated();
+    else setRated(true);
+  };
   const steps =
     drill.type === "grammar"
       ? ["1 · Chọn câu đúng", "2 · Chỉ ra lỗi", "3 · Viết lại"]
@@ -51,9 +74,13 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
   const correct = checked && current != null && selected === current.correct_option_id;
 
   const check = () => {
-    if (!current || selected == null || checked) return;
+    if (!current || checked || !canCheck) return;
     setChecked(true);
-    if (selected === current.correct_option_id) setCorrectCount((count) => count + 1);
+    if (isRecall) {
+      setCorrectCount((count) => count + 1);
+    } else if (selected === current.correct_option_id) {
+      setCorrectCount((count) => count + 1);
+    }
   };
 
   const next = () => {
@@ -64,8 +91,32 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
     }
     setIndex((value) => value + 1);
     setSelected(null);
+    setRecallText("");
     setChecked(false);
   };
+
+  if (rated || ratedLocally) {
+    return (
+      <div className="rounded-card border border-line bg-surface p-6 text-center">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-soft text-brand-deep">
+          <CheckIcon size={26} />
+        </span>
+        <h2 className="mt-3 text-lg font-extrabold text-ink">Đã ghi nhận lần ôn</h2>
+        <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted">
+          Thẻ sẽ quay lại theo lịch FSRS bạn vừa chọn. Bạn có thể tiếp tục luyện lỗi khác trong
+          Sổ lỗi hoặc ôn lại trong Flashcard.
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <Link href="/flashcard" className="btn btn-primary">
+            Mở Flashcard
+          </Link>
+          <Link href="/mistakes" className="btn btn-outline">
+            Về Sổ lỗi
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (completed || !current) {
     return (
@@ -76,8 +127,8 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
           </span>
           <h2>Đã xong bộ {drill.set}</h2>
           <p>
-            Bạn làm đúng {correctCount}/{questions.length} câu. Một lượt luyện là tín hiệu, chưa
-            phải kết luận — lỗi vẫn nằm trong lịch ôn để củng cố.
+            {selfRecall ? "Bạn đã hoàn thành" : "Bạn làm đúng"} {correctCount}/{questions.length} câu.
+            Một lượt luyện là tín hiệu, chưa phải kết luận — lỗi vẫn nằm trong lịch ôn để củng cố.
           </p>
           <div className="drill-next" style={{ justifyContent: "center" }}>
             {drill.next_set && (
@@ -95,7 +146,13 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
               Mở Flashcard
             </Link>
           </div>
+          <DrillRatingPanel
+            mistakeId={drill.mistake_id}
+            intervals={ratingIntervals}
+            onRated={whenRated}
+          />
         </section>
+        {!compact && (
         <aside className="drill-side rounded-card border border-line bg-surface p-5">
           <h3 className="text-[17px] font-extrabold text-ink">Kết quả ngắn</h3>
           <div className="mt-3 flex items-center justify-between border-b border-dashed border-line py-2.5 text-sm">
@@ -115,6 +172,7 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
             </Link>
           </div>
         </aside>
+        )}
       </div>
     );
   }
@@ -164,6 +222,7 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
             </div>
           )}
 
+          {!isRecall && (
           <div className="drill-options" role="group" aria-label={current.prompt}>
             {current.options.map((option, optionIndex) => {
               const isSelected = selected === option.id;
@@ -196,8 +255,52 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
               );
             })}
           </div>
+          )}
 
-          {checked && (
+          {isRecall && (
+            <div className="mt-4">
+              <div className="text-[10.5px] font-extrabold uppercase tracking-[.09em] text-muted">
+                Cụm tự nhiên hơn của bạn
+              </div>
+              <input
+                value={recallText}
+                onChange={(event) => setRecallText(event.target.value)}
+                disabled={checked}
+                placeholder={current.placeholder ?? "Viết cụm bạn muốn dùng…"}
+                className="mt-1.5 w-full rounded-xl border border-brand bg-surface px-3.5 py-3 text-sm font-bold text-ink outline-none disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2"
+              />
+              {!checked && (
+                <button
+                  type="button"
+                  onClick={check}
+                  disabled={!canCheck}
+                  className="btn btn-primary mt-3"
+                >
+                  Đối chiếu
+                </button>
+              )}
+              {checked && (
+                <>
+                  <div className="answer-compare mt-3 grid gap-2">
+                    <div className="answer-row correct flex items-start gap-2.5 rounded-xl border border-brand/40 bg-brand-soft px-3 py-2.5 text-[13px]">
+                      <span className="min-w-[82px] text-[11px] font-bold text-muted">Bạn viết</span>
+                      <span className="font-extrabold text-brand-deep">{recallText}</span>
+                    </div>
+                    <div className="answer-row flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px]">
+                      <span className="min-w-[82px] text-[11px] font-bold text-muted">Gợi ý</span>
+                      <span className="font-extrabold text-ink">{current.answer}</span>
+                    </div>
+                  </div>
+                  <div className="drill-feedback mt-3" role="status">
+                    <b>Vì sao?</b>
+                    <p>{current.explanation}</p>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {checked && !isRecall && (
             <div className={`drill-feedback ${correct ? "" : "warn"}`} role="status" aria-live="polite">
               <b>{correct ? "Chính xác!" : "Chưa đúng."}</b>
               <p>{current.explanation}</p>
@@ -205,26 +308,32 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
           )}
 
           <div className="drill-next">
-            {!checked ? (
+            {!checked && !isRecall ? (
               <button
                 type="button"
                 onClick={check}
-                disabled={selected == null}
+                disabled={!canCheck}
                 className="btn btn-primary"
               >
                 Kiểm tra
               </button>
-            ) : (
+            ) : checked ? (
               <button type="button" onClick={next} className="btn btn-primary">
                 {index + 1 >= questions.length ? "Xem kết quả" : "Câu tiếp theo"}
               </button>
-            )}
+            ) : null}
             <Link href="/mistakes" className="btn btn-outline">
               Về Sổ lỗi
             </Link>
           </div>
+          <DrillRatingPanel
+            mistakeId={drill.mistake_id}
+            intervals={ratingIntervals}
+            onRated={whenRated}
+          />
         </section>
 
+        {!compact && (
         <aside className="drill-side rounded-card border border-line bg-surface p-5">
           <h3 className="text-[17px] font-extrabold text-ink">Bộ câu hiện tại</h3>
           <div className="drill-progress">
@@ -259,6 +368,7 @@ export function GrammarVocabularyDrill({ drill }: { drill: ApiPracticeDrill }) {
             </Link>
           </div>
         </aside>
+        )}
       </div>
     </div>
   );
