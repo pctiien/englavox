@@ -1180,6 +1180,14 @@ export default function PracticePage() {
                 {retryFocus?.why ??
                   "Cùng câu hỏi, cùng thang chấm — lần này bạn chỉ cần để ý một việc."}
               </p>
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-bold text-muted">
+                <CheckIcon size={12} />
+                {account?.quota.pro_active
+                  ? "Ghi lại không giới hạn lượt (Pro)"
+                  : account?.quota.trial_active && account.quota.free_remaining_today > 0
+                    ? "Ghi lại dùng 1 lượt miễn phí hôm nay"
+                    : "Ghi lại dùng 1 lượt chấm hiện có"}
+              </div>
             </div>
             <Link
               href={`/history?view=${encodeURIComponent(retrySourceJobId ?? "")}`}

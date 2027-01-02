@@ -286,7 +286,7 @@ H2 frontend work reaches the app through existing routes plus `/mistakes`:
 - **Flashcard (`/flashcard`):** the shared FSRS-5 due queue from `/api/v1/learner/srs/due` replaces
   the old fixed 1/3/7-day phrase-only queue. Tabs are “Đến hạn hôm nay” / “Tất cả thẻ”, source filter
   is all/phrases/mistakes, and each card exposes four ratings with server-computed next intervals.
-  The grammar quiz remains below the queue.
+  The standalone grammar quiz was removed from Flashcard by owner request (2027-01-02); the page is now focused on the shared due queue only.
 - **Library vs review:** Sổ lỗi is the full management list; Flashcard is the daily due-review
   session. This division is intentional: every normalized OPEN mistake can be listed and managed
   in Sổ lỗi, while Flashcard only shows cards due today for spaced review. New cards are due

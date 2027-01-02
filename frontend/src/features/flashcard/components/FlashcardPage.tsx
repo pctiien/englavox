@@ -13,13 +13,11 @@ import { Card } from "@/shared/ui/ui";
 import { EnglaVoxMascot } from "@/shared/ui/EnglaVoxMascot";
 import {
   AlertTriangleIcon,
-  CheckIcon,
   MicIcon,
   PlayIcon,
   SparklesIcon,
   VocabIcon,
 } from "@/shared/ui/Icons";
-import { GRAMMAR_QUESTIONS } from "@/features/flashcard/lib/grammar";
 
 type QueueMode = "due" | "all";
 type SourceFilter = "all" | "phrases" | "mistakes";
@@ -123,8 +121,6 @@ export default function FlashcardPage() {
   const [ratedKeys, setRatedKeys] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [grammarIdx, setGrammarIdx] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
 
   const query = useQuery({
     queryKey: ["srs-queue", source, mode],
@@ -177,10 +173,6 @@ export default function FlashcardPage() {
     setError(null);
     reviewMutation.mutate({ card_type: current.card_type, card_id: current.card_id, rating });
   };
-
-  const g = GRAMMAR_QUESTIONS[grammarIdx];
-  const answered = picked !== null;
-  const pickedCorrect = answered && picked === g.answer;
 
   return (
     <div className="max-w-6xl">
@@ -550,80 +542,6 @@ export default function FlashcardPage() {
         gốc để bạn nhớ vì sao mình đang ôn thẻ này.
       </div>
 
-      <section className="mt-6">
-        <Card className="p-5 lg:p-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-extrabold text-muted">
-              Grammar · Trắc nghiệm
-            </span>
-            <span className="ml-auto text-[11px] font-semibold text-muted">
-              {grammarIdx + 1}/{GRAMMAR_QUESTIONS.length}
-            </span>
-          </div>
-          <div className="mt-4 text-[12.5px] text-muted">{g.prompt}</div>
-          <p className="mt-2 text-[16px] font-bold leading-relaxed text-ink">{g.sentence}</p>
-          <div className="mt-4 grid gap-2">
-            {g.options.map((opt, i) => {
-              const correct = i === g.answer;
-              const chosen = picked === i;
-              const cls = !answered
-                ? "border-line bg-surface text-ink hover:bg-surface-3"
-                : correct
-                  ? "border-brand bg-brand-soft text-brand-deep"
-                  : chosen
-                    ? "border-danger bg-danger-soft text-danger"
-                    : "border-line bg-surface text-muted";
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  aria-pressed={chosen}
-                  disabled={answered}
-                  onClick={() => setPicked(i)}
-                  className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-left text-[13px] font-semibold transition-colors ${cls}`}
-                >
-                  {answered && correct && <CheckIcon size={14} />}
-                  {answered && chosen && !correct && <span aria-hidden>×</span>}
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
-          {answered && (
-            <div
-              className={`mt-4 rounded-xl border-l-[3px] p-3 text-[12px] leading-relaxed ${
-                pickedCorrect
-                  ? "border-brand bg-brand-soft text-brand-deep"
-                  : "border-danger bg-danger-soft text-danger"
-              }`}
-              role="status"
-            >
-              <b>{pickedCorrect ? "Chính xác! " : "Chưa đúng. "}</b>
-              {g.explanation}
-            </div>
-          )}
-          <div className="mt-4 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setGrammarIdx((i) => (i + 1) % GRAMMAR_QUESTIONS.length);
-                setPicked(null);
-              }}
-              className="rounded-xl bg-brand px-4 py-2 text-[12.5px] font-bold text-white"
-            >
-              Câu tiếp theo
-            </button>
-            <button
-              type="button"
-              onClick={() => setPicked(null)}
-              disabled={!answered}
-              className="text-[12px] font-semibold text-muted hover:text-ink disabled:opacity-40"
-            >
-              Làm lại câu này
-            </button>
-          </div>
-        </Card>
-      </section>
     </div>
   );
 }
