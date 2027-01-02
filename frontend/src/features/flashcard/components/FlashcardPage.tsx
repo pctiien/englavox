@@ -81,12 +81,6 @@ function typeChipClass(card: ApiSrsCard) {
   return "bg-surface-3 text-muted";
 }
 
-function partParam(part: string | null | undefined) {
-  if (part === "Part 2") return "2";
-  if (part === "Part 3") return "3";
-  return "1";
-}
-
 function mistakeTypeWire(card: ApiSrsCard) {
   const label = cardTypeLabel(card);
   if (label === "Phát âm") return "pronunciation";
@@ -431,11 +425,7 @@ export default function FlashcardPage() {
                   <>
                     {current.source_job_id && (
                       <Link
-                        href={`/practice?part=${partParam(current.source_part)}&q=${encodeURIComponent(
-                          current.source_question ?? ""
-                        )}&retry=${encodeURIComponent(current.source_job_id)}&fix=${encodeURIComponent(
-                          current.card_id
-                        )}`}
+                        href={`/practice?drill=${encodeURIComponent(current.card_id)}`}
                         onClick={() =>
                           trackEvent("fix_selected", {
                             result_id: current.source_job_id,

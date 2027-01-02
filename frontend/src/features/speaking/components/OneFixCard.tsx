@@ -47,12 +47,10 @@ function evidenceChips(data: Awaited<ReturnType<typeof getOneFix>>) {
 export function OneFixCard({
   sourceJobId,
   part,
-  question,
   entry = "result",
 }: {
   sourceJobId?: string;
   part?: string | null;
-  question?: string | null;
   entry?: "result" | "history";
 }) {
   const trackedFor = useRef<string | null>(null);
@@ -230,9 +228,7 @@ export function OneFixCard({
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Link
-          href={`/practice?part=${partParam(data.source_part ?? part)}&q=${encodeURIComponent(
-            data.source_question ?? question ?? ""
-          )}&retry=${encodeURIComponent(sourceJobId)}&fix=${encodeURIComponent(data.mistake_id ?? "")}`}
+          href={`/practice?drill=${encodeURIComponent(data.mistake_id ?? "")}`}
           onClick={() =>
             trackEvent("fix_selected", {
               result_id: sourceJobId,

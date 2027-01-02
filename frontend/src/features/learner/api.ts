@@ -307,6 +307,63 @@ export function reviewSrsCardApi(input: {
   });
 }
 
+export interface ApiDrillOption {
+  id: string;
+  text: string;
+}
+
+export interface ApiDrillQuestion {
+  id: string;
+  kind: string;
+  prompt: string;
+  context: string | null;
+  highlight: string | null;
+  options: ApiDrillOption[];
+  correct_option_id: string;
+  explanation: string | null;
+}
+
+export interface ApiDrillMinimalPair {
+  target: string;
+  distractor: string;
+  target_ipa: string;
+  distractor_ipa: string;
+}
+
+export interface ApiDrillPronunciation {
+  original_word: string;
+  word: string;
+  ipa: string | null;
+  score: number | null;
+  issue: string | null;
+  minimal_pair: ApiDrillMinimalPair | null;
+  chunk: string | null;
+  source_excerpt: string | null;
+}
+
+export interface ApiPracticeDrill {
+  mistake_id: string;
+  type: "pronunciation" | "grammar" | "vocabulary";
+  set: "A" | "B";
+  title: string;
+  explanation: string | null;
+  source_job_id: string;
+  source_question: string;
+  source_part: string;
+  occurrences: number;
+  available: boolean;
+  unavailable_reason: string | null;
+  pronunciation: ApiDrillPronunciation | null;
+  questions: ApiDrillQuestion[];
+  next_set: "A" | "B" | null;
+}
+
+export function getPracticeDrill(mistakeId: string, set: "A" | "B" = "A") {
+  return apiFetch<ApiPracticeDrill>(
+    `/api/v1/learner/practice-drills/${encodeURIComponent(mistakeId)}?set=${set}`
+  );
+}
+
 export async function createVocabNotebookApi(input: {
   id: string;
   name: string;

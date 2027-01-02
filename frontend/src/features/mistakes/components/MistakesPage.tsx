@@ -60,12 +60,6 @@ function statusMeta(status: ApiMistake["status"]) {
   return { label: "Đang cần sửa", chip: "bg-amber-soft text-amber-deep" };
 }
 
-function partParam(part: string) {
-  if (part === "Part 2") return "2";
-  if (part === "Part 3") return "3";
-  return "1";
-}
-
 function dateRange(preset: DatePreset, fromDate: string, toDate: string) {
   if (preset === "all") return { from: undefined, to: undefined };
   if (preset === "7d" || preset === "30d") {
@@ -399,9 +393,7 @@ export default function MistakesPage() {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                   <Link
-                    href={`/practice?part=${partParam(mistake.source_part)}&q=${encodeURIComponent(
-                      mistake.source_question
-                    )}&retry=${encodeURIComponent(mistake.source_job_id)}&fix=${encodeURIComponent(mistake.id)}`}
+                    href={`/practice?drill=${encodeURIComponent(mistake.id)}`}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white"
                   >
                     <SparklesIcon size={14} /> Luyện lỗi này

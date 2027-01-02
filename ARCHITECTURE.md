@@ -275,11 +275,10 @@ H2 frontend work reaches the app through existing routes plus `/mistakes`:
 
 - **Result one-fix:** `OneFixCard` renders inside `ResultPanel` for practice and history results.
   It fetches the deterministic one-fix response, emits UI `feedback_viewed` / `fix_selected` events,
-  and links to focused retry `/practice?part=…&q=…&retry=<sourceJobId>&fix=<mistakeId>`.
-- **Focused retry and compare:** Practice locks the source question while retry metadata is present
-  and forwards `retry_source_job_id` / `retry_fix_id` on the existing submit call. After completion,
+  and links to the type-specific drill `/practice?drill=<mistakeId>` (the previous `/practice?retry=<sourceJobId>&fix=<mistakeId>` remains available as a secondary full-answer retry).
+- **Focused retry and compare (secondary):** The original full-answer route still locks the source question while retry metadata is present and forwards `retry_source_job_id` / `retry_fix_id` on the existing submit call. After completion,
   `AttemptCompare` shows absolute overall/criterion values and deltas without creating new scores.
-  History links two completed attempts with `?view=<attempt>&compare=<otherAttempt>`.
+  History links two completed attempts with `?view=<attempt>&compare=<otherAttempt>`. Type-specific drills are the default CTA; the full-answer retry is secondary.
 - **Sổ lỗi (`/mistakes`):** default OPEN/newest list with type/status/date filters, whole-account
   counts, source links, resolve/ignore/reopen and a primary “Luyện lỗi này” action on every row. It
   returns a 404-state and an error/retry state without replacing cached rows.
@@ -299,6 +298,40 @@ H2 frontend work reaches the app through existing routes plus `/mistakes`:
   learner/speaking`. `scripts/check-architecture.mjs` is the canonical list.
   History and privacy components live under their feature folders; the new app routes are thin
   re-exports.
+
+
+### J. H2 Revision 3 — Type-Specific Practice Drills
+
+The owner-approved revision 3 flow is reached through `/practice?drill=<mistakeId>&set=A|B`.
+`app/(app)/practice/page.tsx` selects `PracticeDrillPage` when `drill` is present and otherwise
+keeps the existing `PracticePage`. Sổ lỗi, Flashcard and one-fix CTAs now open the drill for the
+mistake; the previous `/practice?retry=<sourceJobId>&fix=<mistakeId>` route remains as a secondary
+“Luyện lại cả câu” link in the drill sidebar. The standalone Flashcard grammar quiz stays removed.
+
+`GET /api/v1/learner/practice-drills/{mistakeId}?set=A|B` is the owner-scoped definition API. It
+returns the mistake type/set, availability and a localized empty reason, a pronunciation payload or
+an ordered list of multiple-choice questions plus `next_set`. The service is read-only and builds
+content from structured mistake evidence and the existing `HistoricalResultSource` port; it
+never calls an AI model, writes a grade/SRS state or consumes quota. No Flyway migration was added.
+
+- **Pronunciation:** word/IPA/issue, a small curated minimal-pair bank, and a 2–3 word chunk taken
+  from the source result transcript containing the target word (bank fallback when no transcript).
+  The UI records the single word with the existing Check Pronunciation API, then offers short
+  shadowing of the chunk. Shadowing word-match uses the browser Web Speech API already used by
+  roleplay (matched-word count only); when recognition is unavailable or denied the approved
+  listen → repeat → self-check fallback shows no fabricated score. Set B can select another word
+  from a small sound family (for example think → three) with no invented old score.
+- **Grammar:** deterministic minimal-contrast, error-surgery and rewrite questions. A small bank
+  covers the present-perfect-with-finished-time pattern (including the mockup example and new
+  contexts); otherwise the service derives questions from the original/corrected sentence. Sets A
+  and B differ in question prompts/order and, when the bank applies, in sentences/contexts.
+- **Vocabulary:** deterministic sentence-upgrade and context-clue questions from the structured
+  original/suggested phrases. A small bank covers the mockup `very interesting → really rewarding`
+  upgrade with new contexts; other pairs fall back to evidence-derived choices. Sets A and B differ.
+- **UI:** `PracticeDrillPage`, `PronunciationDrill`, `PronunciationWordCheck`,
+  `GrammarVocabularyDrill`, and the scoped `.practice-drill` token styles. Loading, empty, API error,
+  completion, grammar/vocabulary set switching and mobile-dark states were covered by browser E2E.
+  No new feature package or cross-feature guardrail edge was needed.
 
 ---
 

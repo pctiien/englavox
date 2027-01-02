@@ -349,6 +349,14 @@ All routes require the learner access token. H2 responses use snake_case.
   FSRS-5 queue, source context and next-interval previews for ratings 1–4.
 - `POST /api/v1/learner/srs/reviews` with `{"card_type":"mistake|phrase","card_id":"...","rating":1..4}`
   — rating 1 Again, 2 Hard, 3 Good, 4 Easy.
+- `GET /api/v1/learner/practice-drills/<mistakeId>?set=A|B` — owner-scoped type-specific drill
+  definition (pronunciation word/chunk/minimal pair, grammar or vocabulary questions and next set).
+  Empty/unsupported mistakes return `available:false` with a reason; the endpoint is read-only and
+  does not consume quota.
+- The drill UI is `/practice?drill=<mistakeId>&set=A|B`. Pronunciation uses the existing single-word
+  Check Pronunciation flow and short shadowing with browser speech recognition (fallback: listen,
+  repeat and self-check). Sổ lỗi/Flashcard/one-fix CTAs use the drill; the full-answer retry below is
+  secondary.
 - Focused retry reuses `POST /api/v1/speaking/submit`; add optional form fields
   `retry_source_job_id` and `retry_fix_id` (the fix must be linked to that source). This emits
   `retry_started`, and the completed callback emits `retry_completed`; quota, grading and the worker
@@ -364,7 +372,7 @@ cd backend-springboot
 ./mvnw test
 ```
 
-Expected: 81 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
+Expected: 153 tests, 0 failures (JWT, PayOS signature, payment fulfillment, callback refunds,
 roleplay scenario config loading, level-specific prompting, validation/quota, account roleplay
 quota fields, the DeepSeek roleplay client, plus H1a learner profile, vocabulary/SRS, mock/roleplay
 session, event ingestion and legacy-import service tests).
