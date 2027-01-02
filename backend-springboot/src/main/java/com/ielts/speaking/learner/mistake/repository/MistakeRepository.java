@@ -12,6 +12,8 @@ public interface MistakeRepository extends JpaRepository<Mistake, UUID> {
 
     Optional<Mistake> findByUserIdAndNormalizedKey(UUID userId, String normalizedKey);
 
+    Optional<Mistake> findByIdAndUserId(UUID id, UUID userId);
+
     List<Mistake> findByUserIdOrderByLastSeenAtDesc(UUID userId);
 
     List<Mistake> findByUserIdAndSourceSubmissionId(UUID userId, UUID sourceSubmissionId);

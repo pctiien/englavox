@@ -305,6 +305,18 @@ pronunciation score, then latest source time, then the normalized key. It return
 evidence and recurrence, not from free-form LLM prose. The endpoint is owner-scoped and adds no
 schema change.
 
+H2.4 adds the Sổ lỗi API: `GET /api/v1/learner/mistakes` (optional `type`, `status` defaulting to
+`open`, `from`/`to` on last-seen time; `all` means no filter) returns owner-scoped items newest
+first plus whole-account status counts that do not change with filters. `PATCH
+/api/v1/learner/mistakes/{id}` accepts `open`, `resolved` or `ignored`; transitions clear the
+unrelated timestamp, reopening clears both, and repeating the current status is idempotent. Unknown
+ids or another user's mistake return 404. Both endpoints are authenticated and add no schema change.
+
+Learning event names live in `LearningEventName` (learner/events/entity), not in a service-local
+string set. The enum preserves every existing lowercase wire value exactly, rejects unknown names
+and differently-cased input, and the service stores `wireName()` so the API, database and frontend
+names remain unchanged.
+
 ---
 
 ## 4. Infrastructure & Scaling Notes
