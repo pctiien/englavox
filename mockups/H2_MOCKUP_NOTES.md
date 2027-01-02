@@ -71,7 +71,7 @@ as spans. Accessibility intent and component semantics are documented in section
 | Reopen comparison from History | Extend the existing `/history?view=<newJobId>` result view with `compare=<previousJobId>` | The “So sánh” action in D5 reopens the comparison for two attempts of the same question. Final param naming is open. |
 | Sổ lỗi (mistake bank) | New `/mistakes`; proposed sidebar item “Sổ lỗi” | Entry points in Result card, History header, Vocabulary header and sidebar. Sidebar-item addition is an open decision. |
 | Source attempt | Existing `/history?view=<sourceJobId>` | “Xem bài gốc” opens the original graded result, never re-scores it. |
-| SRS / Flashcard | Existing `/flashcard`; add due/source queue integration | No new route. Existing saved-phrase queue and grammar quiz remain; the source filter is new. |
+| SRS / Flashcard | Existing `/flashcard`; add due/source queue integration | No new route. Existing saved-phrase queue is merged into the shared due queue; the standalone grammar quiz was removed from Flashcard by owner request on 2027-01-02. The source filter is new. |
 | Mistake bank from Vocabulary | D7: “Sổ lỗi” action in the existing vocabulary action row | Also available via the proposed sidebar item and the other contextual entry points. |
 
 No route in this table is implemented by this goal. `H1b` already provides `/history?view=<jobId>`;
@@ -325,3 +325,8 @@ Recommended review order:
 - **Revision 2 (2027-01-01):** added “Luyện lỗi này” primary CTA on every Sổ lỗi row (desktop D6 and
   mobile M3), pointing to the focused retry for that mistake on its source question; updated notes,
   routes, actions, verification and open copy decisions. No product code or schema change.
+- **Implementation note (2027-01-02):** the standalone Flashcard grammar quiz was removed by owner
+  request after the approved H2 set was implemented. The shared due queue and Sổ lỗi/full-list
+  split stay as approved; no new board is needed for this simplification. Type-specific grammar,
+  pronunciation and vocabulary practice requested later is not part of this note and needs its own
+  mockup review.

@@ -330,6 +330,32 @@ H1b adds the backend foundation for roleplay history, recording management and r
 
 ---
 
+H2 frontend entry points: `/mistakes` (Sổ lỗi), `/flashcard` (shared SRS due queue), result
+one-fix cards inside `/practice` and `/history?view=<jobId>`, focused retry through
+`/practice?part=<n>&q=<question>&retry=<sourceJobId>&fix=<mistakeId>`, and history comparison
+through `/history?view=<attemptId>&compare=<otherAttemptId>`.
+
+### 6f. H2 one-fix, Sổ lỗi, SRS and retry event APIs
+
+All routes require the learner access token. H2 responses use snake_case.
+
+- `GET /api/v1/learner/mistakes/one-fix?source_job_id=<jobId>` — one deterministic fix or
+  `has_fix:false`. It lazily backfills the requested completed result if needed.
+- `GET /api/v1/learner/mistakes?type=all|grammar|vocabulary|pronunciation&status=open|resolved|ignored|all&from=<ISO>&to=<ISO>`
+  — Sổ lỗi list (default open, newest first) with whole-account counts. The list lazily backfills up
+  to 20 recent completed results for the current user.
+- `PATCH /api/v1/learner/mistakes/<mistakeId>` with `{"status":"open|resolved|ignored"}`.
+- `GET /api/v1/learner/srs/due?source=all|mistakes|phrases&mode=due|all&limit=50` — shared
+  FSRS-5 queue, source context and next-interval previews for ratings 1–4.
+- `POST /api/v1/learner/srs/reviews` with `{"card_type":"mistake|phrase","card_id":"...","rating":1..4}`
+  — rating 1 Again, 2 Hard, 3 Good, 4 Easy.
+- Focused retry reuses `POST /api/v1/speaking/submit`; add optional form fields
+  `retry_source_job_id` and `retry_fix_id` (the fix must be linked to that source). This emits
+  `retry_started`, and the completed callback emits `retry_completed`; quota, grading and the worker
+  contract are unchanged.
+
+---
+
 ## 7. Run the Unit Tests
 
 ```bash

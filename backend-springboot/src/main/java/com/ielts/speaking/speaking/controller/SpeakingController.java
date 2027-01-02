@@ -70,9 +70,12 @@ public class SpeakingController {
             @AuthenticationPrincipal UUID userId,
             @RequestParam("ielts_part") String ieltsPart,
             @RequestParam("question") String question,
-            @RequestParam("audio") MultipartFile audioFile
+            @RequestParam("audio") MultipartFile audioFile,
+            @RequestParam(value = "retry_source_job_id", required = false) UUID retrySourceJobId,
+            @RequestParam(value = "retry_fix_id", required = false) UUID retryFixId
     ) {
-        SubmitAudioResponse response = submissionService.submitSpeakingAudio(userId, ieltsPart, question, audioFile);
+        SubmitAudioResponse response = submissionService.submitSpeakingAudio(
+                userId, ieltsPart, question, audioFile, retrySourceJobId, retryFixId);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }
 

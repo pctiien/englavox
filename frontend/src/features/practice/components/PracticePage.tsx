@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { ApiError } from "@/shared/api/client";
 import { getHistory, getStatus, getSubmissionAudio, submitAudio } from "@/features/speaking/api";
+import { getOneFix, listMistakes } from "@/features/learner/api";
 import { useAuth } from "@/features/auth";
 import type { HistoryItem, JobStatus, SubmissionStatus, SubmissionResult } from "@/shared/types";
 import { questionsByPart, PART1_TOPICS, PART3_TOPICS, type PracticeQuestion } from "@/features/practice/lib/questions";
@@ -15,8 +16,9 @@ import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
 import { Card, PageTitle } from "@/shared/ui/ui";
 import { Recorder } from "@/features/speaking/components/Recorder";
 import { ResultPanel } from "@/features/speaking/components/ResultPanel";
+import { AttemptCompare } from "@/features/speaking/components/AttemptCompare";
 import { GradingWait } from "@/features/speaking/components/GradingWait";
-import { CheckIcon, PlayIcon } from "@/shared/ui/Icons";
+import { CheckIcon, MicIcon, PlayIcon } from "@/shared/ui/Icons";
 import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/shared/ui/EnglaVoxMascot";
 
 /** History row extended with lazily loaded details used by the UI. */
@@ -27,6 +29,20 @@ type HItem = HistoryItem & {
 
 const PARTS = ["Part 1", "Part 2", "Part 3"] as const;
 type PartName = (typeof PARTS)[number];
+
+function criterionForType(type: string | null | undefined) {
+  if (type === "pronunciation") return "pronunciation";
+  if (type === "grammar") return "grammatical_range_accuracy";
+  if (type === "vocabulary") return "lexical_resource";
+  return null;
+}
+
+function partFromSource(part: string | null | undefined): PartName | null {
+  if (part === "Part 2") return "Part 2";
+  if (part === "Part 3") return "Part 3";
+  if (part === "Part 1") return "Part 1";
+  return null;
+}
 
 type RecorderVisualState = "idle" | "recording" | "preview" | "uploading";
 
@@ -541,6 +557,9 @@ function AttemptsBlock({
 
 export default function PracticePage() {
   const params = useSearchParams();
+  const retrySourceJobId = params.get("retry");
+  const retryFixId = params.get("fix");
+  const retryActive = Boolean(retrySourceJobId && retryFixId);
   const { account } = useAuth();
   const queryClient = useQueryClient();
   const { pinned, doneQuestions, togglePin, markQuestionDone } = useForecastPrefs();
@@ -603,6 +622,51 @@ export default function PracticePage() {
   // Remount the Recorder after a failed submission/grading so it returns to idle
   // and the learner can record again (the error card stays visible).
   const [recorderInstanceKey, setRecorderInstanceKey] = useState(0);
+  const [retryFocus, setRetryFocus] = useState<{
+    title: string;
+    why: string | null;
+    type: string | null;
+  } | null>(null);
+  const [retrySourceResult, setRetrySourceResult] = useState<SubmissionResult | null>(null);
+
+  useEffect(() => {
+    if (!retryActive || !retrySourceJobId || !retryFixId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const fix = await getOneFix(retrySourceJobId);
+        if (cancelled) return;
+        if (fix.has_fix && fix.mistake_id === retryFixId) {
+          setRetryFocus({ title: fix.title ?? "Lỗi đã chọn", why: fix.why, type: fix.type });
+        } else {
+          const list = await listMistakes({ status: "all" });
+          if (cancelled) return;
+          const mistake = list.items.find((item) => item.id === retryFixId);
+          setRetryFocus(
+            mistake
+              ? { title: mistake.title, why: mistake.explanation, type: mistake.type }
+              : { title: "Lỗi đã chọn", why: null, type: null }
+          );
+        }
+        if (fix.source_question) {
+          setQuestion((previous) => (previous === fix.source_question ? previous : fix.source_question!));
+        }
+        const nextPart = partFromSource(fix.source_part);
+        if (nextPart) setPart(nextPart);
+      } catch {
+        if (!cancelled) setRetryFocus({ title: "Lỗi đã chọn", why: null, type: null });
+      }
+      try {
+        const source = await getStatus(retrySourceJobId);
+        if (!cancelled) setRetrySourceResult(source.result ?? null);
+      } catch {
+        /* The fresh result remains usable even if the old one cannot be loaded. */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [retryActive, retrySourceJobId, retryFixId]);
 
   const handleRecorderState = useCallback((state: RecorderVisualState) => {
     setRecorderState(state);
@@ -678,7 +742,14 @@ export default function PracticePage() {
       setResult(null);
       setSubmitting(true);
       try {
-        const res = await submitAudio({ audio: blob, filename, ieltsPart: part, question });
+        const res = await submitAudio({
+          audio: blob,
+          filename,
+          ieltsPart: part,
+          question,
+          retrySourceJobId: retryActive ? retrySourceJobId : null,
+          retryFixId: retryActive ? retryFixId : null,
+        });
         setJobId(res.job_id);
         setStatus("PENDING");
         startPolling(res.job_id);
@@ -696,7 +767,7 @@ export default function PracticePage() {
         setSubmitting(false);
       }
     },
-    [part, question, startPolling]
+    [part, question, startPolling, retryActive, retrySourceJobId, retryFixId]
   );
 
   const resetResult = useCallback(() => {
@@ -808,11 +879,14 @@ export default function PracticePage() {
   // read and scrolled, but the question/Part cannot be changed.
   const practiceLocked =
     !result &&
-    (recorderState !== "idle" ||
+    (retryActive ||
+      recorderState !== "idle" ||
       submitting ||
       (status != null && status !== "COMPLETED" && status !== "FAILED"));
   const practiceLockMessage =
-    recorderState === "recording"
+    retryActive
+      ? "Đang luyện lại đúng câu hỏi và lỗi đã chọn."
+      : recorderState === "recording"
       ? "Đang ghi âm — dừng ghi âm để đổi câu hỏi."
       : recorderState === "preview"
         ? "Câu trả lời đang chờ gửi — bấm Ghi lại nếu muốn đổi câu hỏi."
@@ -841,7 +915,7 @@ export default function PracticePage() {
   );
 
   const selectQuestion = (q: PracticeQuestion) => {
-    if (practiceLocked) return;
+    if (practiceLocked || retryActive) return;
     resetResult();
     setShowForecast(false);
     setPracticeRightView("forecast");
@@ -852,7 +926,7 @@ export default function PracticePage() {
   };
 
   const switchPart = (p: PartName) => {
-    if (p === part || practiceLocked) return;
+    if (p === part || practiceLocked || retryActive) return;
     resetResult();
     setShowForecast(false);
     setForecastPickedNew(false);
@@ -995,8 +1069,8 @@ export default function PracticePage() {
           key={p}
           type="button"
           onClick={() => switchPart(p)}
-          disabled={practiceLocked}
-          title={practiceLocked ? "Dừng ghi âm để đổi Part" : undefined}
+          disabled={practiceLocked || retryActive}
+          title={practiceLocked || retryActive ? "Đang luyện lại đúng câu hỏi cũ" : undefined}
           className={`rounded-xl px-4 py-2 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
             part === p ? "bg-brand text-white" : "bg-surface border border-line text-muted hover:text-ink"
           }`}
@@ -1011,8 +1085,28 @@ export default function PracticePage() {
   if (result) {
     return (
       <div className="max-w-7xl">
-        <PageTitle title="Luyện nói" />
+        <PageTitle title={retryActive ? "Kết quả luyện lại" : "Luyện nói"} />
         {partTabs}
+        {retryActive && retrySourceResult && jobId && jobId !== retrySourceJobId && (
+          <div className="mb-5 space-y-4">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.06em]">
+              <span className="rounded-full bg-brand-soft px-2.5 py-1 text-brand-deep">1 · Kết quả</span>
+              <span className="text-muted">→</span>
+              <span className="rounded-full bg-brand-soft px-2.5 py-1 text-brand-deep">2 · Ghi lại</span>
+              <span className="text-muted">→</span>
+              <span className="rounded-full bg-amber-soft px-2.5 py-1 text-amber-deep">3 · So sánh</span>
+            </div>
+            <AttemptCompare
+              older={retrySourceResult}
+              newer={result}
+              olderLabel="Lần trước"
+              newerLabel="Lần này"
+              olderJobId={retrySourceJobId}
+              criterionKey={criterionForType(retryFocus?.type)}
+              fixTitle={retryFocus?.title}
+            />
+          </div>
+        )}
         <ResultPanel
           result={result}
           context={resultContext}
@@ -1066,8 +1160,44 @@ export default function PracticePage() {
   // ===== State 1: default — question + recorder + recent attempts + forecast
   return (
     <div className="max-w-7xl">
-      <PageTitle title="Luyện nói" />
+      <PageTitle title={retryActive ? "Luyện lại với một việc cần sửa" : "Luyện nói"} />
       {partTabs}
+
+      {retryActive && (
+        <div className="mb-4 rounded-card border border-brand/30 bg-brand-soft/40 p-4">
+          <div className="flex flex-wrap items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-brand-deep">
+              <MicIcon size={18} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="text-[10.5px] font-extrabold uppercase tracking-[.08em] text-muted">
+                Đang tập trung vào
+              </div>
+              <div className="mt-1 text-base font-extrabold text-ink">
+                {retryFocus?.title ?? "Lỗi đã chọn"}
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {retryFocus?.why ??
+                  "Cùng câu hỏi, cùng thang chấm — lần này bạn chỉ cần để ý một việc."}
+              </p>
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-bold text-muted">
+                <CheckIcon size={12} />
+                {account?.quota.pro_active
+                  ? "Ghi lại không giới hạn lượt (Pro)"
+                  : account?.quota.trial_active && account.quota.free_remaining_today > 0
+                    ? "Ghi lại dùng 1 lượt miễn phí hôm nay"
+                    : "Ghi lại dùng 1 lượt chấm hiện có"}
+              </div>
+            </div>
+            <Link
+              href={`/history?view=${encodeURIComponent(retrySourceJobId ?? "")}`}
+              className="shrink-0 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-ink"
+            >
+              Xem lần trước
+            </Link>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(380px,1fr)]">
         <div className="min-w-0 space-y-5">

@@ -145,6 +145,168 @@ export async function fetchVocabularyState(): Promise<ApiVocabularyState> {
   return apiFetch<ApiVocabularyState>("/api/v1/learner/vocabulary");
 }
 
+export interface OneFix {
+  source_job_id: string;
+  has_fix: boolean;
+  mistake_id: string | null;
+  type: "pronunciation" | "grammar" | "vocabulary" | null;
+  title: string | null;
+  why: string | null;
+  occurrences: number;
+  evidence: Record<string, unknown>;
+  source_question: string | null;
+  source_part: string | null;
+}
+
+export interface ApiMistake {
+  id: string;
+  type: "pronunciation" | "grammar" | "vocabulary";
+  title: string;
+  explanation: string | null;
+  status: "open" | "resolved" | "ignored";
+  source_job_id: string;
+  source_question: string;
+  source_part: string;
+  evidence: Record<string, unknown>;
+  occurrences: number;
+  first_seen_at: string;
+  last_seen_at: string;
+  resolved_at: string | null;
+  ignored_at: string | null;
+}
+
+export interface ApiMistakeCounts {
+  total: number;
+  open: number;
+  resolved: number;
+  ignored: number;
+}
+
+export interface ApiMistakeList {
+  items: ApiMistake[];
+  counts: ApiMistakeCounts;
+}
+
+export interface ApiSrsNextIntervals {
+  again: number;
+  hard: number;
+  good: number;
+  easy: number;
+}
+
+export interface ApiSrsCard {
+  card_type: "mistake" | "phrase";
+  card_id: string;
+  title: string;
+  detail: string | null;
+  ipa: string | null;
+  origin: string | null;
+  source_job_id: string | null;
+  source_question: string | null;
+  source_part: string | null;
+  evidence: Record<string, unknown>;
+  occurrences: number;
+  is_new: boolean;
+  state: "new" | "review";
+  due_at: string | null;
+  last_reviewed_at: string | null;
+  difficulty: number | null;
+  stability: number | null;
+  reps: number;
+  lapses: number;
+  next_intervals: ApiSrsNextIntervals;
+}
+
+export interface ApiSrsQueueCounts {
+  due: number;
+  total: number;
+  new_cards: number;
+  mistakes: number;
+  phrases: number;
+  due_mistakes: number;
+  due_phrases: number;
+}
+
+export interface ApiSrsQueue {
+  items: ApiSrsCard[];
+  counts: ApiSrsQueueCounts;
+  generated_at: string;
+  scheduler: string;
+  desired_retention: number;
+}
+
+export interface ApiSrsReview {
+  card_type: "mistake" | "phrase";
+  card_id: string;
+  rating: number;
+  previous_difficulty: number | null;
+  previous_stability: number | null;
+  difficulty: number;
+  stability: number;
+  reps: number;
+  lapses: number;
+  next_interval_days: number;
+  due_at: string;
+  reviewed_at: string;
+  scheduler: string;
+  first_review: boolean;
+}
+
+export function getOneFix(sourceJobId: string) {
+  return apiFetch<OneFix>(
+    `/api/v1/learner/mistakes/one-fix?source_job_id=${encodeURIComponent(sourceJobId)}`
+  );
+}
+
+export function listMistakes(params: {
+  type?: string;
+  status?: string;
+  from?: string;
+  to?: string;
+} = {}) {
+  const query = new URLSearchParams();
+  if (params.type) query.set("type", params.type);
+  if (params.status) query.set("status", params.status);
+  if (params.from) query.set("from", params.from);
+  if (params.to) query.set("to", params.to);
+  const suffix = query.toString();
+  return apiFetch<ApiMistakeList>(`/api/v1/learner/mistakes${suffix ? `?${suffix}` : ""}`);
+}
+
+export function updateMistakeStatusApi(
+  mistakeId: string,
+  status: "open" | "resolved" | "ignored"
+) {
+  return apiFetch<ApiMistake>(
+    `/api/v1/learner/mistakes/${encodeURIComponent(mistakeId)}`,
+    { method: "PATCH", body: { status } }
+  );
+}
+
+export function getSrsQueue(params: {
+  source?: "all" | "mistakes" | "phrases";
+  mode?: "due" | "all";
+  limit?: number;
+} = {}) {
+  const query = new URLSearchParams();
+  if (params.source) query.set("source", params.source);
+  if (params.mode) query.set("mode", params.mode);
+  if (params.limit) query.set("limit", String(params.limit));
+  const suffix = query.toString();
+  return apiFetch<ApiSrsQueue>(`/api/v1/learner/srs/due${suffix ? `?${suffix}` : ""}`);
+}
+
+export function reviewSrsCardApi(input: {
+  card_type: "mistake" | "phrase";
+  card_id: string;
+  rating: 1 | 2 | 3 | 4;
+}) {
+  return apiFetch<ApiSrsReview>("/api/v1/learner/srs/reviews", {
+    method: "POST",
+    body: input,
+  });
+}
+
 export async function createVocabNotebookApi(input: {
   id: string;
   name: string;

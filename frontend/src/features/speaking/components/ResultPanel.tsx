@@ -12,6 +12,7 @@ import type {
 import { ListIcon, MicIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
 import { PronunciationModal } from "@/features/vocabulary/components/PronunciationModal";
 import { SavePhrasePopover } from "./SavePhrasePopover";
+import { OneFixCard } from "./OneFixCard";
 import { EnglaVoxMascot, type EnglaVoxMascotState } from "@/shared/ui/EnglaVoxMascot";
 import { loadVocabWithMigration, saveEntries, loadEntries, saveNotebooks, loadNotebooks, type VocabEntry, type VocabNotebook } from "@/features/vocabulary/lib/vocab";
 import { getSubmissionAudio } from "@/features/speaking/api";
@@ -1237,6 +1238,8 @@ export function ResultPanel(
     /** Label / handler for the button that leaves forecast mode back to the result. */
     onBackFromForecast?: () => void;
     forecastBackLabel?: string;
+    /** Where the result is being viewed, used only for H2.7 analytics. */
+    oneFixEntry?: "result" | "history";
   }
 ) {
   const {
@@ -1249,6 +1252,7 @@ export function ResultPanel(
     leftExtra,
     onBackFromForecast,
     forecastBackLabel,
+    oneFixEntry = "result",
   } = props;
   const grading = result.grading;
   const feedback = grading.detailed_feedback ?? {};
@@ -1706,6 +1710,12 @@ export function ResultPanel(
             />
           </div>
         </div>
+        <OneFixCard
+          sourceJobId={context?.audioJobId}
+          part={context?.part}
+          question={context?.question}
+          entry={oneFixEntry}
+        />
         {leftExtra}
         </div>
 

@@ -9,7 +9,8 @@ import { useHistoryLayer } from "@/shared/hooks/useHistoryLayer";
 import type { HistoryItem, SubmissionResult } from "@/shared/types";
 import { Card, NotesEmptyIllustration, Skeleton } from "@/shared/ui/ui";
 import { ResultPanel } from "@/features/speaking/components/ResultPanel";
-import { CloseIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
+import { AttemptCompare } from "@/features/speaking/components/AttemptCompare";
+import { AlertTriangleIcon, CloseIcon, PauseIcon, PlayIcon } from "@/shared/ui/Icons";
 import HistoryTabs, { type HistoryTab } from "./HistoryTabs";
 import MockHistoryPanel from "./MockHistoryPanel";
 import RoleplayHistoryPanel from "./RoleplayHistoryPanel";
@@ -28,6 +29,8 @@ export default function HistoryPage() {
   const tabParam = searchParams.get("tab");
   const activeTab: HistoryTab = tabParam === "roleplay" ? "roleplay" : tabParam === "mock" ? "mock" : "speaking";
   const viewJobId = searchParams.get("view");
+  const compareJobId = searchParams.get("compare");
+  const compareCriterion = searchParams.get("criterion");
   const [part, setPart] = useState("All");
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
@@ -104,8 +107,28 @@ export default function HistoryPage() {
     const item = history.data?.find((entry) => entry.job_id === viewJobId);
     if (!item) return;
     void openAttempt(item);
-    router.replace("/history", { scroll: false });
-  }, [activeTab, history.data, router, selectedJobId, viewJobId]);
+    router.replace(
+      compareJobId ? `/history?compare=${encodeURIComponent(compareJobId)}` : "/history",
+      { scroll: false }
+    );
+  }, [activeTab, compareJobId, history.data, router, selectedJobId, viewJobId]);
+
+  useEffect(() => {
+    if (!compareJobId || compareJobId in results) return;
+    const item = history.data?.find((entry) => entry.job_id === compareJobId);
+    if (!item || item.status !== "COMPLETED") return;
+    let cancelled = false;
+    getStatus(compareJobId)
+      .then((status) => {
+        if (!cancelled) setResults((current) => ({ ...current, [compareJobId]: status.result ?? null }));
+      })
+      .catch(() => {
+        if (!cancelled) setResults((current) => ({ ...current, [compareJobId]: null }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [compareJobId, history.data, results]);
 
   const toggleGroup = (key: string) => {
     setOpenGroups((prev) => {
@@ -156,6 +179,18 @@ export default function HistoryPage() {
   };
 
   if (selected) {
+    const selectedResult = results[selected.h.job_id];
+    const compareAttempt = compareJobId
+      ? history.data?.find((entry) => entry.job_id === compareJobId) ?? null
+      : null;
+    const compareResult = compareJobId ? results[compareJobId] : null;
+    const selectedIsOlder = compareAttempt
+      ? new Date(selected.h.created_at).getTime() <= new Date(compareAttempt.created_at).getTime()
+      : false;
+    const olderEntry = selectedIsOlder ? selected.h : compareAttempt;
+    const newerEntry = selectedIsOlder ? compareAttempt : selected.h;
+    const olderResult = selectedIsOlder ? selectedResult : compareResult;
+    const newerResult = selectedIsOlder ? compareResult : selectedResult;
     return (
       <div className="max-w-6xl">
         <button
@@ -166,6 +201,25 @@ export default function HistoryPage() {
           <CloseIcon size={16} /> Quay lại lịch sử
         </button>
 
+        {compareJobId && compareAttempt && olderResult && newerResult && olderEntry && newerEntry && (
+          <div className="mb-5 space-y-4">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.06em]">
+              <span className="rounded-full bg-brand-soft px-2.5 py-1 text-brand-deep">1 · Kết quả</span>
+              <span className="text-muted">→</span>
+              <span className="rounded-full bg-brand-soft px-2.5 py-1 text-brand-deep">2 · Ghi lại</span>
+              <span className="text-muted">→</span>
+              <span className="rounded-full bg-amber-soft px-2.5 py-1 text-amber-deep">3 · So sánh</span>
+            </div>
+            <AttemptCompare
+              older={olderResult as SubmissionResult}
+              newer={newerResult as SubmissionResult}
+              olderLabel="Lần trước"
+              newerLabel="Lần này"
+              olderJobId={olderEntry.job_id}
+              criterionKey={compareCriterion}
+            />
+          </div>
+        )}
         {loadingId === selected.h.job_id ? (
           <div className="space-y-3">
             <Skeleton className="h-16" />
@@ -181,6 +235,7 @@ export default function HistoryPage() {
               audioJobId: selected.h.job_id,
               hasAudio: selected.h.has_audio,
             }}
+            oneFixEntry="history"
           />
         ) : (
           <Card className="p-5 text-sm text-muted">
@@ -207,11 +262,21 @@ export default function HistoryPage() {
   return (
     <div className="max-w-6xl">
       <div className="mb-4">
-        <h1 className="text-2xl font-extrabold text-ink">Lịch sử</h1>
-        <p className="mt-1 text-sm text-muted">
-          <span className="sm:hidden">{mobileHistorySub}</span>
-          <span className="hidden sm:inline">{historySub}</span>
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-ink">Lịch sử</h1>
+            <p className="mt-1 text-sm text-muted">
+              <span className="sm:hidden">{mobileHistorySub}</span>
+              <span className="hidden sm:inline">{historySub}</span>
+            </p>
+          </div>
+          <Link
+            href="/mistakes"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink hover:bg-surface-3"
+          >
+            <AlertTriangleIcon size={14} /> Sổ lỗi
+          </Link>
+        </div>
       </div>
       <HistoryTabs active={activeTab} />
 
@@ -428,6 +493,18 @@ export default function HistoryPage() {
                                         </>
                                       )}
                               </button>
+                            )}
+                            {done && g.attempts.some((other) => other.h.job_id !== h.job_id && other.h.status === "COMPLETED") && (
+                              <Link
+                                href={`/history?view=${encodeURIComponent(h.job_id)}&compare=${encodeURIComponent(
+                                  g.attempts.find(
+                                    (other) => other.h.job_id !== h.job_id && other.h.status === "COMPLETED"
+                                  )!.h.job_id
+                                )}`}
+                                className="rounded-lg bg-amber-soft px-2.5 py-1.5 text-xs font-bold text-amber-deep"
+                              >
+                                So sánh
+                              </Link>
                             )}
                           </div>
                         </div>

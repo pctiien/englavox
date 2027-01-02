@@ -10,6 +10,12 @@ public record FlashcardReviewResponse(
         int again,
         int streak,
         Instant last_reviewed_at,
-        Instant due_at
+        Instant due_at,
+        Double difficulty,
+        Double stability,
+        int reps,
+        int lapses,
+        String scheduler,
+        Integer last_rating
 ) {
 }

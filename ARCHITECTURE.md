@@ -268,6 +268,35 @@ app through thin route files:
   transcripts remain text-only and never show an audio player.
 - **Boundaries:** intentional H1b edges are `history → learner/roleplay/speaking` and
   `account → learner/speaking`; `scripts/check-architecture.mjs` is the canonical list.
+
+### I. H2 Frontend Surface (one-fix, retry, Sổ lỗi and SRS)
+
+H2 frontend work reaches the app through existing routes plus `/mistakes`:
+
+- **Result one-fix:** `OneFixCard` renders inside `ResultPanel` for practice and history results.
+  It fetches the deterministic one-fix response, emits UI `feedback_viewed` / `fix_selected` events,
+  and links to focused retry `/practice?part=…&q=…&retry=<sourceJobId>&fix=<mistakeId>`.
+- **Focused retry and compare:** Practice locks the source question while retry metadata is present
+  and forwards `retry_source_job_id` / `retry_fix_id` on the existing submit call. After completion,
+  `AttemptCompare` shows absolute overall/criterion values and deltas without creating new scores.
+  History links two completed attempts with `?view=<attempt>&compare=<otherAttempt>`.
+- **Sổ lỗi (`/mistakes`):** default OPEN/newest list with type/status/date filters, whole-account
+  counts, source links, resolve/ignore/reopen and a primary “Luyện lỗi này” action on every row. It
+  returns a 404-state and an error/retry state without replacing cached rows.
+- **Flashcard (`/flashcard`):** the shared FSRS-5 due queue from `/api/v1/learner/srs/due` replaces
+  the old fixed 1/3/7-day phrase-only queue. Tabs are “Đến hạn hôm nay” / “Tất cả thẻ”, source filter
+  is all/phrases/mistakes, and each card exposes four ratings with server-computed next intervals.
+  The standalone grammar quiz was removed from Flashcard by owner request (2027-01-02); the page is now focused on the shared due queue only.
+- **Library vs review:** Sổ lỗi is the full management list; Flashcard is the daily due-review
+  session. This division is intentional: every normalized OPEN mistake can be listed and managed
+  in Sổ lỗi, while Flashcard only shows cards due today for spaced review. New cards are due
+  immediately, so a new mistake can appear in both. Flashcard mistake cards show one “Điều cần nhớ”
+  (no duplicate description) plus a primary “Luyện lỗi này” CTA.
+- **Visual tokens:** the Sổ lỗi nav/link icon is the mockup alert-triangle. Type chips follow the
+  mockup tokens: pronunciation purple, grammar blue, vocabulary orange (with light/dark variants).
+- **Boundaries:** intentional H2 frontend edges are `speaking → learner` (one-fix/read APIs),
+  `practice → learner` (selected fix), `mistakes → learner`, `flashcard → learner` and `history →
+  learner/speaking`. `scripts/check-architecture.mjs` is the canonical list.
   History and privacy components live under their feature folders; the new app routes are thin
   re-exports.
 
@@ -287,6 +316,76 @@ app through thin route files:
 | `mock_sessions` | Mock-session composition and result references | UUID id, `user_id`, `client_ref`, `mode`, `status`, `questions (JSONB)`, `answers (JSONB)` |
 | `roleplay_sessions` / `roleplay_messages` | Text roleplay history | Session metadata plus ordered `role`/`content` messages with a unique sequence per session |
 | `learning_events` | Versioned product events | `event_name`, `schema_version`, `properties (JSONB)`, `occurred_at`, `received_at`; PII-free by contract |
+| `mistake_reviews` | H2.5 FSRS memory state for normalized mistake cards | `mistake_id` PK/FK cascade, `user_id`, scheduler, difficulty, stability, reps, lapses, last_rating, last_reviewed_at, due_at, elapsed_days |
+| `srs_review_logs` | Append-only audit of accepted SRS ratings | owner, opaque `card_type`/`card_id`, scheduler, rating, elapsed days, previous/next difficulty and stability, next interval, timestamps; no card text or PII |
+| `learner_mistake_ingestions` | Marker that a completed result was normalized (including zero-mistake results) | `submission_id` PK/FK cascade, `user_id`, `ingested_at`; drives bounded historical backfill without re-processing empty results |
+| `learner_mistakes` / `learner_mistake_occurrences` | H2 normalized speaking mistakes and their distinct source attempts | `user_id`, `type`, `normalized_key`, title/explanation, source submission/question/part, structured `evidence (JSONB)`, status, occurrence count and first/last seen; unique per user+key and per mistake+submission |
+
+H2.1 adds `V7__learner_mistakes.sql`. The normalizer reads only the structured result contract
+(pronunciation priority words and acoustic scores, grammar corrections, upgraded vocabulary). The
+completed-grading callback calls mistake ingestion after persisting the grade; it runs in a
+separate transaction and a normalization failure is logged without turning a completed grade into
+a failed job. Re-processing the same submission is idempotent through the occurrence table. Source
+submission rows cascade to their occurrences and mistakes. SRS scheduling tables and migration of
+the existing flashcard state are separate H2 slices, not part of V7.
+
+H2.2 adds `GET /api/v1/learner/mistakes/one-fix?source_job_id=<jobId>`. It considers only OPEN
+mistakes that have an occurrence for that source attempt, then selects exactly one deterministically:
+recurrence (occurrences) first, then pronunciation priority/type severity, then the lower
+pronunciation score, then latest source time, then the normalized key. It returns explicit
+`has_fix: false` when no eligible mistake exists; the why-copy is built from the stored structured
+evidence and recurrence, not from free-form LLM prose. The endpoint is owner-scoped and adds no
+schema change.
+
+H2.4 adds the Sổ lỗi API: `GET /api/v1/learner/mistakes` (optional `type`, `status` defaulting to
+`open`, `from`/`to` on last-seen time; `all` means no filter) returns owner-scoped items newest
+first plus whole-account status counts that do not change with filters. `PATCH
+/api/v1/learner/mistakes/{id}` accepts `open`, `resolved` or `ignored`; transitions clear the
+unrelated timestamp, reopening clears both, and repeating the current status is idempotent. Unknown
+ids or another user's mistake return 404. Both endpoints are authenticated and add no schema change.
+
+Learning event names live in `LearningEventName` (learner/events/entity), not in a service-local
+string set. The enum preserves every existing lowercase wire value exactly, rejects unknown names
+and differently-cased input, and the service stores `wireName()` so the API, database and frontend
+names remain unchanged.
+
+H2.5 adds `V8__srs_fsrs5.sql` and `V9__srs_rating_integer.sql`. Saved phrases keep their
+`flashcard_reviews` row and gain FSRS-5 memory columns; existing rows are backfilled in place so
+`due_at`, `last_reviewed_at`, `known`, `again` and `streak` are unchanged. Stability is the existing
+scheduled interval in days (so reviewing at the old due date keeps the same interval at 0.9
+retention), difficulty is derived from the historical again ratio, reps/lapses keep the totals, and
+the unknown last rating stays NULL. No card is copied or reset. Mistake cards use a separate
+`mistake_reviews` row keyed by mistake id; a new row is created on the first rating and cascade
+deletes with the mistake. Every accepted rating also appends to `srs_review_logs`.
+
+The shared SRS API is `GET /api/v1/learner/srs/due` (source all|mistakes|phrases, mode due|all,
+limit 1..100) and `POST /api/v1/learner/srs/reviews` (card_type, card_id, rating 1..4). The queue is
+owner-scoped, contains only OPEN mistakes and all saved phrases, treats cards without FSRS state as
+new/due now, and returns per-rating next-interval previews. The legacy vocabulary boolean review
+endpoint remains and maps known=true to Good (3), known=false to Again (1), updating the same FSRS
+state and audit log.
+
+H2.7 uses the hybrid delivery recorded in GUIDELINE. UI-origin `feedback_viewed` and `fix_selected`
+continue through `POST /api/v1/learner/events`. Server-side events go through
+`LearningEventDomainListener`: the business service publishes a domain event inside its transaction,
+the listener runs after commit, and `LearningEventRecorder` writes through the validated event
+service in a `REQUIRES_NEW` transaction. This prevents an after-commit insert from joining the
+already-completed business transaction. Event failures are logged and never affect grading,
+scheduling or review responses. `srs_reviewed` comes from accepted SRS ratings. `retry_started`
+comes from `/api/v1/speaking/submit` when the optional, owner-validated `retry_source_job_id` and
+`retry_fix_id` form fields identify a linked mistake. On callback completion, `retry_completed` is
+derived from the stored retry-start event plus the two results' scores; it is not emitted again if
+an event for that retry already exists. Properties contain opaque IDs, type strings and numeric
+deltas only.
+
+H2.1 historical backfill is lazy and owner-scoped. `MistakeBackfillService` asks the
+`HistoricalResultSource` port for one requested source attempt or a bounded batch of the current
+user's completed results that lack an ingestion marker, then runs the same idempotent normalizer and
+transactional ingestion used by callbacks. The one-fix endpoint backfills its source attempt; the
+Sổ lỗi list and SRS queue backfill up to 20 recent results for the current user. There is no startup
+scan across users. `V10__mistake_ingestion_markers.sql` records processed submissions, backfills
+markers for existing occurrences, and prevents results with no structured mistakes from being
+retried forever.
 
 ---
 

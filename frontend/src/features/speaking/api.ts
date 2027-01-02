@@ -6,11 +6,15 @@ export function submitAudio(params: {
   filename: string;
   ieltsPart: string;
   question: string;
+  retrySourceJobId?: string | null;
+  retryFixId?: string | null;
 }) {
   const fd = new FormData();
   fd.append("ielts_part", params.ieltsPart);
   fd.append("question", params.question);
   fd.append("audio", params.audio, params.filename);
+  if (params.retrySourceJobId) fd.append("retry_source_job_id", params.retrySourceJobId);
+  if (params.retryFixId) fd.append("retry_fix_id", params.retryFixId);
   return apiFetch<{ job_id: string; status: string }>("/api/v1/speaking/submit", {
     method: "POST",
     formData: fd,
