@@ -64,7 +64,7 @@ class PronunciationCheckServiceTest {
 
         ResponseStatusException tooLong = assertThrows(
                 ResponseStatusException.class,
-                () -> service.requestPhraseCheck(USER, "one two three four five six seven eight nine", audio));
+                () -> service.requestPhraseCheck(USER, "word ".repeat(81).trim(), audio));
         assertEquals(HttpStatus.BAD_REQUEST, tooLong.getStatusCode());
 
         MockMultipartFile emptyAudio = new MockMultipartFile(

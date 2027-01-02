@@ -88,8 +88,8 @@ public class PronunciationCheckService {
                 .replaceAll("[^a-zA-Z' ]", " ")
                 .replaceAll("\\s+", " ")
                 .trim();
-        if (cleanPhrase.isBlank() || cleanPhrase.length() > 120 || cleanPhrase.split(" ").length > 8) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phrase must be 1 to 8 words.");
+        if (cleanPhrase.isBlank() || cleanPhrase.length() > 600 || cleanPhrase.split(" ").length > 80) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phrase must be 1 to 80 words.");
         }
 
         String checkId = UUID.randomUUID().toString();
